@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1022</div>
+    <div class="ver" id="verT">v0.8.0.1023</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -2147,7 +2147,7 @@ const cardP=p=>{ const w=p&&p.eq&&p.eq.weapon; if(!w||!w.pk||!w.sk||!w.gm||!w.gm
 function cardRoll(ck,x,y){ if(!me||G.mode==='guest'||Math.random()>=CARD_P)return; const it=mkCard(ck); it.isNew=1;
   if(gemFit(me,it)>=1)gemPut(me,it,1,true); else dropItem(it,x+rand(-20,20),y+rand(-20,20));
   if(!me.dc)me.dc={}; if(!(me.dc[ck]|0)){ if(!me.dcn)me.dcn={}; me.dcn[ck]=1; } me.dc[ck]=Math.min(9999,(me.dc[ck]|0)+1);   /* 카드 도감: 이 캐릭터가 직접 얻은 횟수 */
-  later(.5,()=>{ announce(`🃏 ${CARD_DEF[ck].n}를 얻었어요!`,CARD_DEF[ck].c); sfx('rare'); }); saveChar(); uiDirty=true; }
+  later(.5,()=>{ announce(`🃏 ${CARD_DEF[ck].n}를 얻었어요!`,CARD_DEF[ck].c); sfx('rare'); }); try{ headTag(gemPng(it),`🃏 ${CARD_DEF[ck].n} 획득!`,CARD_DEF[ck].c); }catch(e){} saveChar(); uiDirty=true; }   /* 머리 위 토스트 */
 let rkRe=null;   /* 지금 열린 랭킹 장비 창을 다시 그리는 함수 */
 function gemIconRedraw(){ clearTimeout(gemRdT); gemRdT=setTimeout(()=>{ try{ const sh=$('#sheet'); if(sh&&!sh.hidden&&(sheetMode==='bag'||sheetMode==='store'))rerender(); if(rkRe&&document.querySelector('.rkpb,.rkit'))rkRe(); }catch(e){} },60); }   /* 보석 그림이 늦게 도착하면 열려 있는 가방·보관함의 소켓 보석 그림을 다시 그림 */
 /* 유니크 전용 그림: 이름이 정확히 같은 유니크는 img/ 의 그림을 쓰고(그림이 없거나 아직 불러오는 중이면 기존 그림) — 새 이름 그림은 여기에 한 줄만 추가 */
@@ -4770,7 +4770,7 @@ function pickUp(g){
   const i=me.inv.indexOf(null);
   if(i<0){toast('가방이 가득 찼어요','#e07060');return;}
   const it=g.it; it.isNew=1; me.inv[i]=it; ground.splice(ground.indexOf(g),1); if(it.pk)later(.4,pickStory);   /* 곡괭이: 그라크 대화 */ { const gx=(G.stGot||(G.stGot=[0,0,0,0,0,0])), gi=it.ep?5:(it.rar|0); gx[gi]=(gx[gi]|0)+1; }
-  sfx('pick'); if(it.rar>=((G.coop||G.mode==='guest')?3:2))toast(`획득: ${it.name}`,rcol(it),'get',it.rar>=4);   /* 협동 중엔 유니크 이상만 알림 */
+  sfx('pick'); if(it.rar>=((G.coop||G.mode==='guest')?3:2))toast(`획득: ${it.name}`,rcol(it),'get',it.rar>=4); if(it.rar>=4){ try{ headTag(itemIcon(it).url,'영웅 아이템 획득! '+it.name,rcol(it)); }catch(e){} }   /* 영웅 등급 이상: 머리 위 토스트 */   /* 협동 중엔 유니크 이상만 알림 */
   if(it.rar>=3){ annQ.push([++annSeq,it.name.slice(0,16),it.rar,it.ep?1:0]); if(annQ.length>4)annQ.shift(); }   /* 협동: 동료에게 알리는 획득은 유니크 이상만 */
   const key=it.slot==='ring'?(!me.eq.ring1?'ring1':!me.eq.ring2?'ring2':null):(me.eq[it.slot]?null:it.slot);
   if(key&&canWear(it)){ const cp0=calcCP(me); delete it.isNew; me.eq[key]=it; me.inv[i]=null; const hr=me.hp/me.D.maxHp, mr=me.mp/me.D.maxMp; me.D=derive(me); me.hp=me.D.maxHp*hr; me.mp=me.D.maxMp*mr; buildSkills(); cpMsg(cp0,calcCP(me)); toast(`자동 장착: ${it.name}`,'#9fd18b'); }
@@ -9913,6 +9913,15 @@ function drawItemsScreen(t){
     if(me.pickT===g){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(lx-1.5,ly-1.5,tw+13,20);}
   }
 }
+/* ===== 머리 위 획득 토스트: 영웅 등급 장비·카드를 얻으면 캐릭터 머리 위에 큰 아이콘 + 윤곽 글자가 잠깐 떠올랐다 사라져요 (최대 3개 · 그림은 처음 한 번만 불러와 다시 써요) ===== */
+const headTags=[], HT_IMG={};
+function headTag(url,txt,col){ if(!me||!G.inGame&&!G.mine)return; let im=HT_IMG[url]; if(!im){ im=HT_IMG[url]=new Image(); im.src=url; } headTags.push({im,txt,col,t0:performance.now()}); if(headTags.length>3)headTags.shift(); }
+function drawHeadTags(){ if(!headTags.length||!me)return; const now=performance.now(), L=2200; ctx.save(); ctx.textAlign='center'; ctx.lineJoin='round';
+  for(let i=headTags.length-1;i>=0;i--){ const T=headTags[i], u=(now-T.t0)/L; if(u>=1){ headTags.splice(i,1); continue; } }
+  const n=headTags.length; for(let i=0;i<n;i++){ const T=headTags[i], u=(now-T.t0)/L, a=u<.08?u/.08:u>.78?Math.max(0,1-(u-.78)/.22):1, rise=26*(1-Math.pow(1-Math.min(1,u*1.4),2)), sx=(me.x-camX)*ZOOM, sy=(me.y-camY)*ZOOM-96-rise-(n-1-i)*58;
+    ctx.globalAlpha=a; if(T.im.complete&&T.im.naturalWidth)ctx.drawImage(T.im,sx-17,sy-40,34,34);
+    ctx.font='900 15px "Noto Sans KR",sans-serif'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.9)'; ctx.strokeText(T.txt,sx,sy+12); ctx.fillStyle=T.col; ctx.fillText(T.txt,sx,sy+12); }
+  ctx.restore(); }
 function drawNums(){
   if(!hudOn('num'))return;
   ctx.textAlign='center';
@@ -10089,7 +10098,7 @@ function render(t){
   else { const vg=ctx.createRadialGradient(px,py,Math.min(VW,VH)*.35,px,py,Math.max(VW,VH)*.75);
   vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.45)'); ctx.fillStyle=vg; ctx.fillRect(0,0,VW,VH); } { const tn=TH().tint; if(tn){ ctx.fillStyle=tn; ctx.fillRect(0,0,VW,VH); } }
   if(G.aim){ const sx=(me.x-camX)*ZOOM, sy=(me.y-camY)*ZOOM, rr=(240+4*G.aim.lv)*ZOOM; ctx.save(); ctx.strokeStyle='rgba(185,139,255,.9)'; ctx.lineWidth=2.5; ctx.setLineDash([10,8]); ctx.lineDashOffset=-t*40; ctx.beginPath(); ctx.arc(sx,sy,rr,0,6.283); ctx.stroke(); ctx.fillStyle='rgba(185,139,255,.08)'; ctx.fill(); ctx.restore(); }
-  drawItemsScreen(t); drawNums(); drawGobHud(t); drawOffscreen(t); drawAllyArrow(t); drawLanesEdge(t); drawBossBar(); drawMinimap();
+  drawItemsScreen(t); drawNums(); drawHeadTags(); drawGobHud(t); drawOffscreen(t); drawAllyArrow(t); drawLanesEdge(t); drawBossBar(); drawMinimap();
   if(G.castle&&G.castle.hp>0&&G.inGame&&G.castle.hp/G.castle.max<=.2){ const a=.1+.08*Math.sin(t*6), g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.45,VW/2,VH/2,Math.max(VW,VH)*.75); g.addColorStop(0,'rgba(255,40,30,0)'); g.addColorStop(1,`rgba(255,40,30,${a*2})`); ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH); }   /* 성 체력 20% 이하 */
   if(G.flash>0){ctx.fillStyle=`rgba(255,215,140,${G.flash*.35})`;ctx.fillRect(0,0,VW,VH);}
   if(me.dead){ctx.fillStyle='rgba(60,0,0,.25)';ctx.fillRect(0,0,VW,VH);
