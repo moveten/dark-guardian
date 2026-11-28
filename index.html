@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1021</div>
+    <div class="ver" id="verT">v0.8.0.1022</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -2126,7 +2126,7 @@ function jewelApply(d,g,p){ const k=gemTier(g)-1, v=JW_V[g.gk]&&JW_V[g.gk][k];
     case 'obsidian':{ const j=g.jv||[30,3]; d.dmg+=j[0]; d.ias+=j[1]; } break; }
   if(g.jc&&p&&p.cls===g.jc)d.cls+=1; }
 const gmOf=g=>g.cd?{gk:g.gk,ilvl:25,jw:1,jt:1,cd:1}:g.jw?{gk:g.gk,ilvl:g.ilvl,jw:1,jt:g.jt,jc:g.jc,jv:g.jv}:{gk:g.gk,ilvl:g.ilvl};
-const gemNm=g=>g.cd?(CARD_DEF[g.gk]||{}).n:g.jw?JW_N[g.gk]:GEM_N[g.gk], gemSellV=it=>it.cd?0:it.jw?JW_SELL:GEM_TIER[gemTier(it)-1].g, gemPng=g=>g.cd?'img/card_'+g.gk+'.png':g.jw?'img/jewel_'+g.gk+'.png':'img/gem_'+g.gk+'_'+gemTier(g)+'.png';
+const gemNm=g=>g.cd?(CARD_DEF[g.gk]||{}).n:g.jw?JW_N[g.gk]:GEM_N[g.gk], gemSellV=it=>it.cd?CARD_SELL:it.jw?JW_SELL:GEM_TIER[gemTier(it)-1].g, gemPng=g=>g.cd?'img/card_'+g.gk+'.png':g.jw?'img/jewel_'+g.gk+'.png':'img/gem_'+g.gk+'_'+gemTier(g)+'.png';
 GEM_C.obsidian='#a58bd0';
 function mkGem(gk,t){ t=Math.max(1,Math.min(3,t|0)); return {id:++ITEMID,slot:'mat',mat:'gem',gk,rar:0,name:gemName(gk,t),base:'',ilvl:25*t,aff:[]}; }
 const GEMIMG={};
@@ -2138,7 +2138,7 @@ for(const k of JW_KINDS)gemImg({jw:1,gk:k});   /* 주얼 그림 미리 불러오
 const CARD_DEF={trio:{n:'삼남매 카드',p:5,c:'#c9a0ff',b:'그림자 삼남매',ds:'세 갈래 길을 지키던 그림자 남매의 힘이 깃든 카드예요.'},
   awk:{n:'각성 그림자 카드',p:10,c:'#7f8cff',b:'각성 그림자',ds:'봉인의 심연에서 깨어난 첫 수호자의 그림자가 깃든 카드예요.'},
   cas:{n:'수문장 카드',p:15,c:'#e0b070',b:'수문장 카스텔',ds:'움직이는 성채, 수문장 카스텔의 군기가 깃든 카드예요.'}};
-const CARD_P=.001;   /* 영웅 보스 처치 카드 드랍 확률: 삼남매는 보스 한 마리마다 · 각성 그림자·수문장은 처치 때 한 번 */
+const CARD_P=.03, CARD_SELL=10000;   /* 영웅 보스 처치 카드 드랍 확률: 삼남매는 보스 한 마리마다 · 각성 그림자·수문장은 처치 때 한 번 */
 for(const k in CARD_DEF)GEM_C[k]=CARD_DEF[k].c;
 const cardOptText=g=>`곡괭이질 때 ${(CARD_DEF[g.gk]||{p:0}).p}% 확률로 한 번 더 타격`;
 function mkCard(ck){ const D=CARD_DEF[ck]; return {id:++ITEMID,slot:'mat',mat:'gem',jw:1,cd:1,gk:ck,rar:0,name:D.n,base:'',ilvl:25,jt:1,aff:[],lock:true}; }
@@ -6888,8 +6888,8 @@ function sellShard(){ const P=selItem&&selItem.store?getStore():me; const it=sel
     m.querySelector('#ssGo').onclick=()=>{ const q=get(); if(P.misc[ix]!==it||q>(it.n|0))return; const v=q*SHARD_SELL; it.n-=q; if(it.n<=0)P.misc[ix]=null; P.gold=(P.gold|0)+v; selItem=null; shopMsg=`${K.n} ${q}개 판매 +${v.toLocaleString()}G`; saveSrc(P); uiDirty=true; sfx('coin'); closeModal(); rerender(); };
   });
 }
-const gemSellBtn=it=>it.cd?'':`<button class="btn tlb" id="aGemSell"${it.lock?' style="opacity:.45"':''}><span class="ti ph">💰</span><span class="tx">판매 ${gemSellV(it)}G</span></button>`;
-function sellGem(){ const P=selItem&&selItem.store?getStore():me; const it=selItem&&selItem.it, ix=selItem&&selItem.misc; if(!isGem(it)||it.cd||ix===undefined||P.misc[ix]!==it)return;
+const gemSellBtn=it=>`<button class="btn tlb" id="aGemSell"${it.lock?' style="opacity:.45"':''}><span class="ti ph">💰</span><span class="tx">판매 ${gemSellV(it)}G</span></button>`;
+function sellGem(){ const P=selItem&&selItem.store?getStore():me; const it=selItem&&selItem.it, ix=selItem&&selItem.misc; if(!isGem(it)||ix===undefined||P.misc[ix]!==it)return;
   if(it.lock){ sheetToast('🔒 잠긴 보석이에요. 잠금을 먼저 풀어 주세요','#ff8a7a'); return; }
   const max=gnOf(it), g=gemSellV(it);
   if(max<=1){ P.misc[ix]=null; P.gold=(P.gold|0)+g; selItem=null; shopMsg=`${it.name} 판매 +${g}G`; sfx('coin'); saveSrc(P); uiDirty=true; rerender(); return; }
@@ -7008,7 +7008,7 @@ const setKind=x=>x&&x.sp&&SPFX[x.sp]?(SPFX[x.sp].cs?'cs6':SPFX[x.sp].aw?'aw':SPF
 const ringPair=(a,b,sep)=>itemLines(a)+sep+itemLines(b,setKind(a)&&setKind(a)===setKind(b)?{noSet:1}:undefined);   /* 두 반지가 같은 세트면 세트 효과는 한 번만 */
 function itemLines(it,opt){
   if(isOreFr(it)){ const O=ORES[it.ok]; return `<div style="display:flex;gap:10px;align-items:center"><div style="position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center;background:#0a0807;border:1px solid #5a5044;border-radius:8px"><img src="img/frag_${it.ok}.webp" alt="" style="width:48px;height:48px;object-fit:contain"><span style="position:absolute;right:4px;bottom:2px;font:800 11px/1 'Noto Sans KR',sans-serif;color:#fff;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000">Lv${O.lv}</span></div><div><div class="in" style="color:${O.c}">${esc(it.name)}</div><div class="meta">수량 <b style="color:#fff">${it.n}</b> / ${SHARD_MAX} (한 칸 최대)</div></div></div><div class="meta" style="margin:6px 0">광산에서 ${esc(O.n)}을(를) 캐면 얻는 조각이에요. 광부 경험치와 레벨업에 쓰이고, 아직 다른 쓰임새는 없어요.</div>`; }
-  if(it.cd){ const D=CARD_DEF[it.gk]||{n:'?',p:0,ds:''}; return `<div class="cpA"><div class="im"><img class="cf" alt="" src="${gemPng(it)}" onerror="this.onerror=null;this.src='${itemIcon(it).url}'">${opt&&opt.lk?`<button class="lkb${it.lock?' on':''}" data-lk="1" aria-label="${it.lock?'잠금 해제':'잠금'}">${lockSvg(!!it.lock)}</button>`:''}</div><div class="tx"><div class="nm">${esc(D.n)}</div><div class="rg">영웅 카드 · 곡괭이 전용</div><div class="fx">⛏️ ${esc(cardOptText(it))}</div><div class="ds">${esc(D.ds)}</div></div></div><div class="pmeta">곡괭이의 카드칸에 박아서 써요. 한 번 박으면 빼지 못하고, 장인의 집에서 카드칸을 비우면 사라져요. 판매 불가${opt&&opt.st?'<br>가방으로 옮긴 후 사용':''}</div>`; }
+  if(it.cd){ const D=CARD_DEF[it.gk]||{n:'?',p:0,ds:''}; return `<div class="cpA"><div class="im"><img class="cf" alt="" src="${gemPng(it)}" onerror="this.onerror=null;this.src='${itemIcon(it).url}'">${opt&&opt.lk?`<button class="lkb${it.lock?' on':''}" data-lk="1" aria-label="${it.lock?'잠금 해제':'잠금'}">${lockSvg(!!it.lock)}</button>`:''}</div><div class="tx"><div class="nm">${esc(D.n)}</div><div class="rg">영웅 카드 · 곡괭이 전용</div><div class="fx">⛏️ ${esc(cardOptText(it))}</div><div class="ds">${esc(D.ds)}</div></div></div><div class="pmeta">곡괭이의 카드칸에 박아서 써요. 한 번 박으면 빼지 못하고, 장인의 집에서 카드칸을 비우면 사라져요. 판매 ${CARD_SELL.toLocaleString()}G (잠금을 풀어야 팔 수 있어요)${opt&&opt.st?'<br>가방으로 옮긴 후 사용':''}</div>`; }
   if(isGem(it)){ const t=gemTier(it), gc=GEM_C[it.gk]||'#fff'; return `<div style="display:flex;gap:10px;align-items:center"><span style="position:relative;flex:none;display:flex"><img src="${itemIcon(it).url}" alt="" style="width:56px;height:56px;flex:none;background:#0a0807;border:1px solid ${gc};border-radius:8px">${opt&&opt.lk?`<button class="lkb${it.lock?' on':''}" data-lk="1" aria-label="${it.lock?'잠금 해제':'잠금'}">${lockSvg(!!it.lock)}</button>`:''}</span><div><div class="in" style="color:${gc}">${esc(it.name)}</div><div class="meta" style="color:#fff">${it.cd?'영웅 보스 카드 · 곡괭이 전용':it.jw?'주얼 · 옵션 2개':'아이템 레벨 '+(it.ilvl|0)+' · '+GEM_TIER[t-1].n}</div></div></div><ul>${gemOptText(it).split(' / ').map(x=>'<li style="color:#afeeee">'+esc(x)+'</li>').join('')}${opt&&opt.st?'<li style="color:#707070;list-style:none;font-size:12px">가방으로 옮긴 후 사용</li>':''}</ul><div class="meta" style="margin:4px 0">${it.cd?esc(CARD_DEF[it.gk].ds)+'<br>곡괭이의 카드칸에 박아서 써요. 한 번 박으면 빼지 못하고, 장인의 집에서 카드칸을 비우면 사라져요. 판매 불가':`장비의 빈 소켓에 박아서 쓰는 ${it.jw?'주얼':'보석'}이에요. 판매가 ${gemSellV(it).toLocaleString()}G`}</div>`; }
   if(isShard(it)) return `<div style="display:flex;gap:10px;align-items:center"><div style="width:56px;height:56px;flex:none;display:grid;place-items:center;background:#0a0807;border:1px solid ${RARC[4]};border-radius:8px">${shardOrb(it.n,32,shMat(it))}</div><div><div class="in" style="color:${RARC[4]}">${SHDK[shMat(it)].n}</div><div class="meta">수량 <b style="color:#fff">${it.n}</b> / ${SHARD_MAX} (한 칸 최대)</div></div></div><div class="meta" style="margin:6px 0">${SHDK[shMat(it)].src} 얻는 재료예요. ${SHDK[shMat(it)].N()}개로 ${SHDK[shMat(it)].to} 하나를 교환할 수 있어요. 개당 ${SHARD_SELL.toLocaleString()}G에 판매할 수도 있어요.</div>`;
   let s=`<div style="display:flex;gap:10px;align-items:center"><span style="position:relative;flex:none;display:flex"><img src="${itemIcon(it).url}" alt="" style="width:56px;height:56px;flex:none;background:#0a0807;border:${HSET(it)?'2px solid '+HSET(it).c:'1px solid '+rcol(it)};border-radius:8px">${opt&&opt.lk?`<button class="lkb${it.lock?' on':''}" data-lk="1" aria-label="${it.lock?'잠금 해제':'잠금'}">${lockSvg(!!it.lock)}</button>`:''}</span><div><div class="in" style="color:${rcol(it)}">${nameTag(it.enh>0?'+'+it.enh+' ':'',it.name,it)}</div>${hsetChip(it)}<div class="meta" style="color:#fff">아이템 레벨 ${ilvOf(it)}${opt&&(opt.lk||opt.lv)?lvArrow(it):''}${it.enh>0?` <span style="color:#ffd84a">(기본 ${it.ilvl} + 강화 ${it.enh})</span>`:''}</div>${ownTag(it)}<div class="meta">${reqHtml(it)}</div></div></div>`+(opt&&opt.noCmp?'':lvCmp(it));   /* noCmp: 장인의 집처럼 장비를 바꾸는 화면이 아니면 '교체했을 때 전투력' 줄을 숨김 */
