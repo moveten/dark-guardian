@@ -247,3 +247,4 @@
 - v0.8.0.1011: 더 까마쿤 전용 그림 img/pet_kamakun2.png(사용자 생성, 투명 PNG를 여백 잘라 433×420) 적용 — PETS.kamakun2.im·조합법 img 교체, 인게임은 높이 35(까마쿤 32). 걷기·스킬 시트는 없어 코드 모션(pet_kamakun2_walk/_cast.png를 넣으면 자동 사용).
 - v0.8.0.1012: pet_kamakun2_walk.png(2682×403, 6컷 449폭, 배경 체크무늬를 코드로 제거·눈 폭 기준으로 기본 그림과 크기 맞춤) · pet_kamakun2_cast.png(470×475) 추가. drawPet의 까마쿤 계열 높이 KH(더 까마쿤 35 / 까마쿤 32) 공통 적용.
 - v0.8.0.1013: pet_kamakun2_walk.png 교체(보석 주머니가 6컷 모두 나오는 수정본, 2634×389, 같은 방식으로 배경 제거·눈 폭 기준 크기 맞춤).
+- v0.8.0.1014: 7스테이지 전용 상태 정리를 gmWipe() 하나로 통일(gmArena·gmTel·gmB·gmCut·gmFl·gmc·gal·galDone·gmTomb·rift·gmDoor·gmDoorT·gmStones·gmDw·gmCnTip·gmKills·gmDone·gmPen·gmSp) — startStage·resetWorld·quitToTitle·gmArenaClear(광산·훈련장)에서 호출. 원인: gmStones·gmDw가 스테이지 시작 때만 비워져 광산·훈련장에 남음. 그리기에도 7스테이지에서만 그리는 이중 안전장치. **새 G.gm… 상태를 만들면 gmWipe에 꼭 추가.**
