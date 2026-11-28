@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1024</div>
+    <div class="ver" id="verT">v0.8.0.1025</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -2144,7 +2144,7 @@ const cardOptText=g=>`곡괭이질 때 ${(CARD_DEF[g.gk]||{p:0}).p}% 확률로 �
 function mkCard(ck){ const D=CARD_DEF[ck]; return {id:++ITEMID,slot:'mat',mat:'gem',jw:1,cd:1,gk:ck,rar:0,name:D.n,base:'',ilvl:25,jt:1,aff:[],lock:true}; }
 for(const k in CARD_DEF)gemImg({cd:1,jw:1,gk:k});   /* 카드 그림 미리 불러오기 (img/card_trio·awk·cas.png) */
 const cardP=p=>{ const w=p&&p.eq&&p.eq.weapon; if(!w||!w.pk||!w.sk||!w.gm||!w.gm.cd)return 0; const D=CARD_DEF[w.gm.gk]; return D?D.p/100:0; };   /* 지금 든 곡괭이의 카드가 주는 '한 번 더 타격' 확률 */
-function cardRoll(ck,x,y){ if(!me||G.mode==='guest'||Math.random()>=CARD_P)return; const it=mkCard(ck); it.isNew=1;
+function cardRoll(ck,x,y,pp){ if(!me||G.mode==='guest'||Math.random()>=(pp==null?CARD_P:pp))return;   /* pp: 카드별 확률(삼남매는 보스 3마리 각각 1%) */ const it=mkCard(ck); it.isNew=1;
   if(gemFit(me,it)>=1)gemPut(me,it,1,true); else dropItem(it,x+rand(-20,20),y+rand(-20,20));
   if(!me.dc)me.dc={}; if(!(me.dc[ck]|0)){ if(!me.dcn)me.dcn={}; me.dcn[ck]=1; } me.dc[ck]=Math.min(9999,(me.dc[ck]|0)+1);   /* 카드 도감: 이 캐릭터가 직접 얻은 횟수 */
   later(.5,()=>{ announce(`🃏 ${CARD_DEF[ck].n}를 얻었어요!`,CARD_DEF[ck].c); sfx('rare'); }); try{ headTag(gemPng(it),`🃏 ${CARD_DEF[ck].n} 획득!`,CARD_DEF[ck].c); }catch(e){} saveChar(); uiDirty=true; }   /* 머리 위 토스트 */
@@ -4431,7 +4431,7 @@ function onKill(x,y,xp,tier,ilvl,type,lf){
   { const RK=MT[type].raid; if(RK==='awk'){ const n=ri(3,7); shardAdd(me,n,'ashard'); later(.4,()=>toast(`✦ 각성 그림자 조각 +${n} (보유 ${shardCount(me,'ashard')})${(me.ashard|0)>0?' · 기타 칸이 가득 차서 일부는 보관 중':''}`,'#d8b0ff')); if(Math.random()<AW_P){ const hit=genHero(awKey(pick(['weapon','helm','armor','amulet','ring','shield']))); if(hit)dropItem(hit,x+rand(-20,20),y+rand(-20,20)); } cardRoll('awk',x,y); saveChar(); }
     if(RK==='cas'){ { const n=ri(CAS_CFG.shard[0],CAS_CFG.shard[1]); shardAdd(me,n,'cshard'); later(.4,()=>toast(`🏰 수문장 조각 +${n} (보유 ${shardCount(me,'cshard')})${(me.cshard|0)>0?' · 기타 칸이 가득 차서 일부는 보관 중':''}`,'#ffc870')); saveChar(); } if(Math.random()<CAS_CFG.heroDrop()){ const hit=genHero(csKey(pick(['weapon','helm','armor','amulet','ring','shield']))); if(hit)dropItem(hit,x+rand(-20,20),y+rand(-20,20)); saveChar(); } cardRoll('cas',x,y); }   /* 수문장 세트: 처치 시 영웅 장비 확률 드랍(부위 무작위) */
     if(RK&&RK!=='awk'&&RK!=='cas'){ const n=ri(1,3); shardAdd(me,n); later(.4,()=>toast(`🌑 그림자 조각 +${n} (보유 ${shardCount(me)})${(me.shard|0)>0?' · 기타 칸이 가득 차서 일부는 보관 중':''}`,'#c9a0ff'));
-      if(Math.random()<HERO_P){ const hit=genHero(heroKey(pick(HDROP[RK]))); if(hit)dropItem(hit,x+rand(-20,20),y+rand(-20,20)); } cardRoll('trio',x,y); saveChar(); } }
+      if(Math.random()<HERO_P){ const hit=genHero(heroKey(pick(HDROP[RK]))); if(hit)dropItem(hit,x+rand(-20,20),y+rand(-20,20)); } cardRoll('trio',x,y,.01); saveChar(); } }
   lf=lf>1?lf:1; const rolls=(tier>=2?4:tier>=1?2:1)+(tier<2?(Math.floor(lf-1)+(Math.random()<(lf-1)%1?1:0)):0);
   const cap0=tier<1?1-Math.pow(1-Math.min(1,DROP_BASE+(me.D.mf||0)/1000),1/rolls):1;   /* 일반 몹: 몇 번을 굴리든 '한 마리가 아이템을 하나라도 떨굴 확률' = 17.8% + 드롭률÷10 %p (상한 없음) */
   for(let i=0;i<rolls;i++){
@@ -7066,7 +7066,7 @@ function calcCP(p0){ let p=p0; if(p.cls==='druid'&&(p.skills&&p.skills.bearform|
   const mv=Math.max(.5,1+(D.ms||0)*.002), M=D.maxMp+30*(D.maxMp*.009+.2)*(1+(D.mr||0)/100)*(D.mrx||1), mana=1+.1*M/(M+15*Math.max(1,p.lvl|0));
   return Math.round(Math.ceil(Math.max(1,p.lvl|0)/5)*Math.sqrt(A*S)*mv*mana); }
 let stT=null;
-function sheetToast(msg,col){ const e=$('#stoast'); e.textContent=msg; e.style.color=col||'#eadfcc'; e.classList.add('on'); clearTimeout(stT); stT=setTimeout(()=>e.classList.remove('on'),2600); }
+function sheetToast(msg,col){ let e=$('#stoast'); if(!e.getClientRects().length){ e=$('#stoastT'); if(!e){ e=document.createElement('div'); e.id='stoastT'; e.style.cssText='position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:200;pointer-events:none;background:rgba(12,9,8,.94);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:700;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:90vw;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis'; document.body.appendChild(e); } e._t=1; }   /* 캐릭터 선택(타이틀) 화면에서 연 정비창엔 게임 화면의 알림 칸이 안 보여서, 화면 위에 따로 띄워요 */ e.textContent=msg; e.style.color=col||'#eadfcc'; if(e._t)e.style.opacity=1; else e.classList.add('on'); clearTimeout(stT); stT=setTimeout(()=>{ e.classList.remove('on'); if(e._t)e.style.opacity=0; },2600); }
 function cpMsg(a,b){ const d=b-a; sheetToast(`전투력 ${a.toLocaleString()} → ${b.toLocaleString()} (${d>0?'▲ +':d<0?'▼ ':'± '}${d})`,d>0?'#9fd18b':d<0?'#ff8a7a':'#eadfcc'); }
 function eqKeyFor(it){ if(it.slot!=='ring')return it.slot; return !me.eq.ring1?'ring1':!me.eq.ring2?'ring2':'ring1'; }
 function curCmpHtml(){ if(!selItem||selItem.inv===undefined)return ''; const it=selItem.it; if(it.slot==='ring'&&me.eq.ring1&&me.eq.ring2) return ringPair(me.eq.ring1,me.eq.ring2,'<hr style="border:0;border-top:1px dashed var(--line2);margin:8px 0">'); const cur=me.eq[eqKeyFor(it)]; return cur?itemLines(cur):''; }
@@ -8986,7 +8986,7 @@ const gemTgt=(it,g)=>!!(it&&it.sk&&!it.gm&&SMITH_SLOTS.includes(it.slot)&&!it.ma
 const gemSockN=g=>me.inv.filter(x=>gemTgt(x,g)).length+Object.values(me.eq).filter(x=>gemTgt(x,g)).length;
 function gemApply(d,g,p){ if(g.cd)return; if(g.jw){ jewelApply(d,g,p); return; } const k=gemTier(g); switch(g.gk){ case 'ruby':d.ls+=k; break; case 'sapphire':d.mana+=40*k; break; case 'topaz':d.mf+=10*k; break; case 'emerald':d.ms+=2*k; break; case 'amethyst':d.crit+=k+1; break; case 'diamond':{ const v=k+1; d.str+=v; d.dex+=v; d.vit+=v; d.ene+=v; } break; } }
 function gemSockStart(){ const it=selItem&&selItem.it; if(!isGem(it)||selItem.store||selItem.misc===undefined||me.misc[selItem.misc]!==it)return;
-  if(!gemSockN(it)){ sheetToast(it.cd?'카드칸이 빈 곡괭이가 없어요':'빈 소켓이 있는 장비가 없어요 · 마을의 장인의 집에서 소켓을 뚫어 주세요','#ffb259'); return; }
+  if(!gemSockN(it)){ const hasPk=it.cd&&[...me.inv,...Object.values(me.eq)].some(x=>x&&x.pk); sheetToast(it.cd?(hasPk?'카드칸이 빈 곡괭이가 없어요 (모두 카드가 박혀 있어요)':'카드를 박을 곡괭이가 없어요'):'빈 소켓이 있는 장비가 없어요 · 마을의 장인의 집에서 소켓을 뚫어 주세요','#ffb259'); return; }
   gemSock={it,ix:selItem.misc}; selItem=null; bagTab='eq'; rerender(); }
 const gemSockBar=()=>{ const g=gemSock.it; return `<div class="gsb"><span style="flex:1;min-width:0;font-size:12.5px;line-height:1.4">💎 <b style="color:${GEM_C[g.gk]}">${esc(g.name)}</b> <span style="color:#afeeee">${esc(gemOptText(g))}</span><br><span class="meta">${g.cd?'박을 곡괭이를 고르세요 (카드칸이 빈 곡괭이만)':'박을 장비를 고르세요 (빈 소켓이 있는 장비만)'}</span></span><button class="btn sm" id="gsNo" style="flex:none;padding:8px 14px">취소</button></div>`; };
 function gemSockUi(b){ if(!gemSock)return; const g=gemSock.it;
