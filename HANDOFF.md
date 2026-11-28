@@ -249,3 +249,4 @@
 - v0.8.0.1013: pet_kamakun2_walk.png 교체(보석 주머니가 6컷 모두 나오는 수정본, 2634×389, 같은 방식으로 배경 제거·눈 폭 기준 크기 맞춤).
 - v0.8.0.1014: 7스테이지 전용 상태 정리를 gmWipe() 하나로 통일(gmArena·gmTel·gmB·gmCut·gmFl·gmc·gal·galDone·gmTomb·rift·gmDoor·gmDoorT·gmStones·gmDw·gmCnTip·gmKills·gmDone·gmPen·gmSp) — startStage·resetWorld·quitToTitle·gmArenaClear(광산·훈련장)에서 호출. 원인: gmStones·gmDw가 스테이지 시작 때만 비워져 광산·훈련장에 남음. 그리기에도 7스테이지에서만 그리는 이중 안전장치. **새 G.gm… 상태를 만들면 gmWipe에 꼭 추가.**
 - v0.8.0.1015: ORES.shadow.g 1→200 (사용자 지정 — 서리 미스릴 200/300 안 중 그림자 결정만 200으로 결정, 300G 광석은 아직 미정). 대기: 기타탭 광석 조각 상세(itemLines isOreFr, 7005행 부근) 그림에 '필요 광부 Lv' 표시 — 시안 A(그림 아래 가운데 알약) / B(왼쪽 위 모서리 초록 리본) 사용자 선택 대기. 상세 설명 '아직 다른 쓰임새는 없어요' 문구가 재료로 쓰이는 광석(그림자 결정 등)에는 맞지 않음 — 수정 여부 확인 필요.
+- v0.8.0.1016: ORES.thunder.g 1→300(뇌정석, 사용자 지정) · 기타탭 광석 조각 상세(itemLines isOreFr)에 그림 좌하단 'Lv{O.lv}' 글자(알약 아님, 검은 테두리 흰 글씨) — 위 1015 항목의 '시안 A/B 대기'는 사용자가 좌하단 간단 표시로 직접 지정해 해결. 상세 설명 '아직 다른 쓰임새는 없어요' 문구는 아직 그대로(재료로 쓰이는 광석엔 어색).
