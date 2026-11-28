@@ -253,3 +253,4 @@
 - v0.8.0.1017: 광석 조각 필요 레벨 글씨 위치 좌하단 → 우하단(사용자 요청).
 - v0.8.0.1018: 창 닫을 때 상세 팝업 잔존 점검(사용자 요청) — closeSheet()가 selItem=null + #itemPop 비움, markTabs()도 #itemPop 내용 비움. 점검 결과: 레벨 라벨은 itemLines 문자열에만 있고 별도 DOM 없음, 보내기/판매 모달(z30)이 팝업(z5) 위를 덮음, hoverTip은 closeSheet·pointerleave로 숨김. 직접 숨기는 다른 경로는 없음(closeSheet 하나).
 - v0.8.0.1019: 광산 전 층 공개(사용자 요청) — MINE_PUB 11, mineFlN()=MINE_FL.length(rsOn 무관), 서리 곡괭이 lock/ds의 rsOn 조건 제거. 황금 곡괭이는 여전히 준비 중. 이제 청옥·영혼석·멸화석·성운석(전설 6~10강 재료)도 일반 유저가 얻을 수 있음.
+- v0.8.0.1020: mineRecipes 창 높이 상한 innerHeight-28 → innerHeight*0.72 (사용자가 A안 선택: 바깥 터치로 닫을 여백 확보).
