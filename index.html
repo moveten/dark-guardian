@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1029</div>
+    <div class="ver" id="verT">v0.8.0.1030</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -7983,8 +7983,9 @@ function oreHit(m,fx){ if(m.dead||(fx&&(fx.mk||fx.pet||fx.sm)))return; const O=O
   if(minerLv(me)<O.lv){ m.flash=.1; oreHitFx(m,O); sfx('mineno'); if(T-(M.tl||-9)>1.2){ M.tl=T; addNum(m.x,m.y-m.r-10,`광부 Lv${O.lv} 필요`,'#ff8a7a',false); } return; }   /* 레벨이 모자라도 캐는 이펙트는 나오지만 깎이지 않음 */
   const ef=O.sp?1:mineEff(O,me), d=O.sp?1:Math.max(1,Math.round(minePow(me)*ef));   /* 특수광석: 곡괭이 위력과 상관없이 맞은 횟수만 셈 */ m.hp-=d; m.flash=.1; oreHitFx(m,O);
   if(ef<=.65){ const lf=G.lowFx?.5:1; for(let i=0;i<Math.round(8*lf);i++)parts.push({x:m.x+(me.x-m.x)*.35,y:m.y-m.r*.4,vx:rand(-260,260),vy:-rand(150,380),g:700,dm:.9,t:0,life:rand(.25,.4),col:Math.random()<.5?'#fff3c0':'#ffc455',r:rand(3,5),glow:1});   /* 힘겨운 광석(주황·노랑): 쇳불꽃 + 캐릭터 뒤통수 땀 */
-    if(T-((M.sw&&M.sw.t)||-9)>1.1)M.sw={t:T,d:me.x>=m.x?1:-1}; } sfx('mine',.92+Math.random()*.16); addNum(m.x,m.y-m.r-6,d,'#e8dcc0',false);
-  if(m.hp>0){ const cp=cardP(me); if(cp>0&&Math.random()<cp){ m.hp-=d; m.flash=.1; const cc=(CARD_DEF[me.eq.weapon.gm.gk]||{}).c||'#ffe27a'; later(.13,()=>{ sfx('mine',1.12); addNum(m.x+14,m.y-m.r-22,d,'#ffe27a',true); m.flash=.14; efx.push({k:'ring',x:m.x,y:m.y,r0:m.r*.12,r1:m.r*2.6,t:0,life:.5,col:cc,w:2.5,a:.55}); later(.09,()=>efx.push({k:'ring',x:m.x,y:m.y,r0:m.r*.12,r1:m.r*2.1,t:0,life:.45,col:'#fff3c0',w:2,a:.5})); }); } }   /* 곡괭이 카드: 확률로 같은 피해를 한 번 더 (특수광석은 맞은 횟수 +1) */
+    if(T-((M.sw&&M.sw.t)||-9)>1.1)M.sw={t:T,d:me.x>=m.x?1:-1}; } sfx('mine',.92+Math.random()*.16); const cp=m.hp>0?cardP(me):0, px=cp>0&&Math.random()<cp;
+  if(px)nums.push({x:m.x,y:m.y-m.r-6,v:d,col:'#ffe27a',big:true,xl:1,t:0}); else addNum(m.x,m.y-m.r-6,d,'#e8dcc0',false);   /* 카드 발동: 첫 숫자도 노란 큰 글씨 */
+  if(px){ { m.hp-=d; m.flash=.1; const cc=(CARD_DEF[me.eq.weapon.gm.gk]||{}).c||'#ffe27a'; later(.13,()=>{ sfx('mine',1.12); nums.push({x:m.x,y:m.y-m.r-40,v:d,col:'#ffe27a',big:true,xl:1,t:0}); m.flash=.14;   /* 두 번째 숫자: 첫 숫자 바로 위에 쌓여 같이 위로 떠올라요 (A안) */ efx.push({k:'ring',x:m.x,y:m.y,r0:m.r*.12,r1:m.r*2.6,t:0,life:.5,col:cc,w:2.5,a:.55}); later(.09,()=>efx.push({k:'ring',x:m.x,y:m.y,r0:m.r*.12,r1:m.r*2.1,t:0,life:.45,col:'#fff3c0',w:2,a:.5})); }); } }   /* 곡괭이 카드: 확률로 같은 피해를 한 번 더 (특수광석은 맞은 횟수 +1) */
   if(m.hp<=0)oreBreak(m); }
 let _puff=null;
 function puffSpr(){ if(_puff)return _puff; const k=document.createElement('canvas'); k.width=k.height=64; const g=k.getContext('2d'), r=g.createRadialGradient(32,32,0,32,32,32); r.addColorStop(0,'rgba(215,198,170,.9)'); r.addColorStop(.55,'rgba(200,183,155,.5)'); r.addColorStop(1,'rgba(200,183,155,0)'); g.fillStyle=r; g.fillRect(0,0,64,64); return _puff=k; }   /* 흐린 둥근 먼지 그림: 한 번만 만들어 재사용 */
@@ -9930,7 +9931,7 @@ function drawNums(){
   if(!hudOn('num'))return;
   ctx.textAlign='center';
   for(const n of nums){ const p=n.t/.9, sx=(n.x-camX)*ZOOM, sy=(n.y-camY)*ZOOM-p*30, pop=1+(n.big?.6:.3)*Math.max(0,1-n.t/.12);   /* 나타날 때 커졌다가 돌아오는 팝 */
-    ctx.globalAlpha=1-p*p; ctx.font=`700 ${Math.round((n.big?17:13)*pop)}px "Noto Sans KR",sans-serif`; ctx.fillStyle='rgba(0,0,0,.8)'; ctx.fillText(n.v,sx+1,sy+1); ctx.fillStyle=n.col; ctx.fillText(n.v,sx,sy); }
+    ctx.globalAlpha=1-p*p; ctx.font=`700 ${Math.round((n.xl?27:n.big?17:13)*(n.xl?1+.5*Math.max(0,1-n.t/.12):pop))}px "Noto Sans KR",sans-serif`; ctx.fillStyle='rgba(0,0,0,.8)'; ctx.fillText(n.v,sx+1,sy+1); ctx.fillStyle=n.col; ctx.fillText(n.v,sx,sy); }
   ctx.globalAlpha=1;
 }
 function drawBossBar(){
