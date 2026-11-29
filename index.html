@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1035</div>
+    <div class="ver" id="verT">v0.8.0.1036</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3856,7 +3856,7 @@ function drawGmTomb(z){ const fall=z.t<GMT_DROP, k=fall?z.t/GMT_DROP:1, oy=fall?
   if(z.l&&z.pct){ ctx.save(); ctx.font='bold 13px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#ffd0c0'; ctx.strokeStyle='#000'; ctx.lineWidth=3; const tx=Math.round(z.pct*100)+'%'; ctx.strokeText(tx,z.x,z.y-80); ctx.fillText(tx,z.x,z.y-80); ctx.restore(); } }
 function gmbTel(b,o){ o.t0=T; o.own=b; G.gmTel.push(o); pushEv(['e',Math.round(o.x),Math.round(o.y),Math.round(o.r||60),Math.round(o.dur*100)]); }
 function gmbInShape(o,p){ const dx=p.x-o.x, dy=p.y-o.y, d=hyp(dx,dy);
-  if(o.sh==='circ')return d<o.r+14; if(o.sh==='fan')return d<o.r+14&&angD(Math.atan2(dy,dx),o.a)<o.w;
+  if(o.sh==='circ')return d<(o.sw?gmSwR(o,Math.atan2(dy,dx)):o.r)+14; if(o.sh==='fan')return d<o.r+14&&angD(Math.atan2(dy,dx),o.a)<o.w;
   if(o.sh==='line'){ const ux=Math.cos(o.a), uy=Math.sin(o.a), pr=dx*ux+dy*uy, pd=Math.abs(dx*uy-dy*ux); return pr>0&&pr<o.r&&pd<o.lw/2+14; } return false; }
 function gmbResolve(b,c,pls){ const L=Array.isArray(c.tel)?c.tel:[c.tel];
   if(c.k==='summon'){ G.gmTel=G.gmTel.filter(q=>q.own!==b); gmbSummon(b); return; }
@@ -3894,7 +3894,7 @@ function gmbTick(m,dt,pls){ m.kx=m.ky=0; m.dvx=m.dvy=0; if(G.phase!=='boss')retu
     if(k==='slam'&&bd>440)continue; if(k==='sweep'&&bd>400)continue; if(k==='bash'&&bd>320)continue; ready.push(k); }
   if(!ready.length){ m.gap=.4; return; }
   const k=pick(ready), S=k==='wave'&&m.ph>=3?{...GMB_SK[k],tel:1.1}:GMB_SK[k], ta=Math.atan2(best.y-m.y,best.x-m.x); m.cdk[k]=k==='summon'?S.cd:S.cd*GMB_CF[m.ph-1]; m.fa=ta;
-  let tel; if(k==='slam')tel={sh:'fan',x:m.x,y:m.y,a:ta,w:.7,r:420,dur:S.tel}; else if(k==='sweep')tel={sh:'circ',x:m.x,y:m.y,r:340,dur:S.tel}; else if(k==='wave')tel={sh:'line',x:m.x,y:m.y,a:ta,r:760,lw:76,dur:S.tel};
+  let tel; if(k==='slam')tel={sh:'fan',x:m.x,y:m.y,a:ta,w:.7,r:420,dur:S.tel}; else if(k==='sweep')tel={sh:'circ',x:m.x,y:m.y,r:300,rs:GMB_SWR[0],re:GMB_SWR[1],sw:Math.random()<.5?1:-1,dur:S.tel};   /* 휩쓸기: 50% 확률로 오른쪽→왼쪽(sw 1) / 왼쪽→오른쪽(sw -1). 시작 쪽은 좁고 끝 쪽으로 갈수록 넓은 달걀 모양 */ else if(k==='wave')tel={sh:'line',x:m.x,y:m.y,a:ta,r:760,lw:76,dur:S.tel};
   else if(k==='bash')tel={sh:'fan',x:m.x,y:m.y,a:ta,w:.95,r:280,dur:S.tel};
   else if(k==='roar')tel={sh:'circ',x:m.x,y:m.y,r:560,dur:S.tel};
   else if(k==='tomb'){ tel=[{sh:'circ',x:best.x,y:best.y,r:64,dur:S.tel}]; for(let i=0;i<4;i++){ const a=rand(0,6.283), d=rand(90,300); tel.push({sh:'circ',x:best.x+Math.cos(a)*d,y:best.y+Math.sin(a)*d,r:64,dur:S.tel}); } for(const o of tel){ const q=hyp(o.x-GM_ARENA.x,o.y-GM_ARENA.y); if(q>400){ o.x=GM_ARENA.x+(o.x-GM_ARENA.x)/q*400; o.y=GM_ARENA.y+(o.y-GM_ARENA.y)/q*400; } if(o.y<GM_CLIFF+o.r+8)o.y=GM_CLIFF+o.r+8; } }   /* 묘비 예고 원이 절벽 쪽에 생기지 않게 */
@@ -3903,15 +3903,20 @@ function gmbTick(m,dt,pls){ m.kx=m.ky=0; m.dvx=m.dvy=0; if(G.phase!=='boss')retu
   else tel={sh:'circ',x:best.x,y:best.y,r:62,dur:S.tel};
   { const N=GMB_NM[k]; if(k==='tomb')gmTombCut(); else if(k==='flame')gmFlameCut(); else if(N)casBan(N[0],N[1],1.6); }   /* 기술 이름 표시 (카스텔 철퇴 회전처럼) */
   m.cs={k,t:0,dur:S.tel,mult:S.mult,stun:k==='bash'?2:0,fear:S.fear||0,bleed:S.bleed||0,tel}; for(const o of (Array.isArray(tel)?tel:[tel]))gmbTel(m,o); if(k==='flame'){ m.cs.dur=99; m.cs.n=0; G.gmFl=[]; } }
+const GMB_SWR=[200,400];   /* 휩쓸기 범위: 시작 쪽 반지름 200 → 끝 쪽 400 */
+function gmSwR(o,a){ const c=Math.cos(a), f=o.sw>0?(1-c)/2:(1+c)/2; return o.rs+(o.re-o.rs)*f; }
 function drawGmTel(){ for(let i=G.gmTel.length-1;i>=0;i--){ const o=G.gmTel[i], p=Math.min(1,(T-o.t0)/o.dur); if(p<0){ continue; }
     ctx.save(); ctx.translate(o.x,o.y); ctx.fillStyle='rgba(255,60,50,.15)'; ctx.strokeStyle='rgba(255,90,70,.55)'; ctx.lineWidth=2;
-    if(o.sh==='circ'){ const rr=o.fl?o.r*Math.min(1,.2+.8*Math.min(1,(T-o.t0)/.2)):o.r;   /* 불꽃 원: 생길 때 0.2초 동안 작은 원에서 커짐 */ ctx.beginPath(); ctx.arc(0,0,rr,0,6.283); ctx.fill(); ctx.stroke(); ctx.fillStyle='rgba(255,70,50,.28)'; ctx.beginPath(); ctx.arc(0,0,rr*p,0,6.283); ctx.fill(); }
+    if(o.sh==='circ'&&o.sw){ ctx.beginPath(); for(let i=0;i<=72;i++){ const a=i/72*6.283, r=gmSwR(o,a); ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); } ctx.closePath(); ctx.fill(); ctx.stroke();   /* 휩쓸기: 시작 쪽부터 아래를 지나 진한 빨강이 채워지고, 흰 선이 칼끝 위치 */
+      const a0=o.sw>0?0:Math.PI, sg=o.sw>0?1:-1, n=Math.max(1,Math.round(72*p)); ctx.fillStyle='rgba(255,50,40,.42)'; ctx.beginPath(); ctx.moveTo(0,0); for(let i=0;i<=n;i++){ const a=a0+sg*i/72*6.283, r=gmSwR(o,a); ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); } ctx.closePath(); ctx.fill();
+      { const a=a0+sg*n/72*6.283, r=gmSwR(o,a); ctx.strokeStyle='rgba(255,230,200,.9)'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); ctx.stroke(); } }
+    else if(o.sh==='circ'){ const rr=o.fl?o.r*Math.min(1,.2+.8*Math.min(1,(T-o.t0)/.2)):o.r;   /* 불꽃 원: 생길 때 0.2초 동안 작은 원에서 커짐 */ ctx.beginPath(); ctx.arc(0,0,rr,0,6.283); ctx.fill(); ctx.stroke(); ctx.fillStyle='rgba(255,70,50,.28)'; ctx.beginPath(); ctx.arc(0,0,rr*p,0,6.283); ctx.fill(); }
     else if(o.sh==='ustrip'){ ctx.fillStyle='rgba(255,40,40,.2)'; ctx.strokeStyle='rgba(255,70,60,.9)'; ctx.lineWidth=3; ctx.fillRect(-o.lw/2,-GMU_R,o.lw,GMU_R*2); ctx.strokeRect(-o.lw/2,-GMU_R,o.lw,GMU_R*2); ctx.fillStyle='rgba(255,40,40,'+(.15+.4*p).toFixed(2)+')'; ctx.fillRect(-o.lw/2,-GMU_R,o.lw,GMU_R*2); }
     else if(o.sh==='urest'){ ctx.fillStyle='rgba(255,40,40,'+(.12+.38*p).toFixed(2)+')'; ctx.strokeStyle='rgba(255,70,60,.9)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(GM_ARENA.x-o.x,0,GMU_R,0,6.283); ctx.rect(-o.lw/2,-GMU_R,o.lw,GMU_R*2); ctx.fill('evenodd'); ctx.stroke(); }
     else if(o.sh==='fan'){ ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,o.r,o.a-o.w,o.a+o.w); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle='rgba(255,70,50,.28)'; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,o.r*p,o.a-o.w,o.a+o.w); ctx.closePath(); ctx.fill(); }
     else { ctx.rotate(o.a); ctx.fillRect(0,-o.lw/2,o.r,o.lw); ctx.strokeRect(0,-o.lw/2,o.r,o.lw); ctx.fillStyle='rgba(255,70,50,.28)'; ctx.fillRect(0,-o.lw/2,o.r*p,o.lw); }
     ctx.restore(); } }
-const GMB_NM={slam:['⚔️ 내려찍기','붉은 부채꼴 밖으로 피하세요'],sweep:['🌀 휩쓸기','붉은 원 밖으로 벗어나세요'],wave:['🌊 검기 파동','붉은 직선 밖으로 피하세요 · 출혈'],bash:['🛡️ 방패 후려치기','맞으면 2초 기절'],flame:['🔥 연옥의 불꽃','발밑 원이 차례로 터져요 · 맞으면 최대 생명력 33%'],roar:['📢 왕의 포효','범위 안에 있으면 공포'],summon:['💀 소환','소환된 적을 처리하세요']};
+const GMB_NM={slam:['⚔️ 내려찍기','붉은 부채꼴 밖으로 피하세요'],sweep:['🌀 휩쓸기','좁은 쪽으로 붉은 범위를 벗어나세요'],wave:['🌊 검기 파동','붉은 직선 밖으로 피하세요 · 출혈'],bash:['🛡️ 방패 후려치기','맞으면 2초 기절'],flame:['🔥 연옥의 불꽃','발밑 원이 차례로 터져요 · 맞으면 최대 생명력 33%'],roar:['📢 왕의 포효','범위 안에 있으면 공포'],summon:['💀 소환','소환된 적을 처리하세요']};
 const GMB_SW=.36;   /* 칼날 기술(내려찍기·휩쓸기·파동) 직후 휘두름 3컷: 휘두르는 중 → 내려친 순간 → 복귀 (그림만 바뀜) */
 function drawGmb(m,t){ const x=m.x, y=m.y, base=GM_ARENA.y-20, atk=m.cs||m.atk>0, hurt=m.flash>0&&!atk, ult=m.cs&&m.cs.k==='ult', swt=m.sw&&!m.cs?m.sw.t:-1, im=sprGet(ult?'boss_7_ult':swt>=0?(swt<.06?'boss_7_sw1':swt<.18?'boss_7_sw2':'boss_7_sw3'):hurt?'boss_7_hurt':atk?'boss_7_atk':'boss_7')||sprGet('boss_7'); const W=ult?300:(swt>=.06&&swt<.18?376:360);   /* 내려치는 순간 4% 커졌다 돌아와 타격감을 줘요 */
   ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x,base,W*.42,34,0,0,6.283); ctx.fill();
