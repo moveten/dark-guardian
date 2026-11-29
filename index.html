@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1033</div>
+    <div class="ver" id="verT">v0.8.0.1034</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3576,7 +3576,18 @@ function gmcMob(m){ const C=GM_MOB[m.gmc], pn=1+(G.gmPen||0), o=spawnMob(C.ty,m.
 function gmcTick(m,dt){ m.x=m.hx; m.y=m.hy; m.kx=m.ky=0; if(G.phase!=='wave')return;
   if(m.el&&m.el.dead){ m.el=null; m.elT=45; } if(!m.el&&m.elT>0)m.elT-=dt;
   m.sp-=dt; if(m.sp>0)return; m.sp=GMC_IV; for(let i=0;i<GMC_N&&G.mobs.length<GMC_CAP;i++)gmcMob(m); }
-function gmcKill(m){ if(m.dead)return; m.dead=true; burst(m.x,m.y,'#8a7a60',40,320); spark(m.x,m.y,'#fff0c0',24); for(let i=0;i<3;i++)later(i*.15,()=>efx.push({k:'ring',x:m.x,y:m.y,r0:10,r1:170,t:0,life:.7,col:'#cdb9a0',w:12})); sfx('kill'); pushEv(['bx',Math.round(m.x),Math.round(m.y),70]); announce(`💥 ${m.gn} 파괴!`,'#ffd860'); if(!G.galDone){ G.galDone=1; galSpawn(); } castleRepair();   /* 성벽 수리 규칙대로 우리 성 회복 */
+/* 부서진 성채 자리: 무너진 더미 위에 그 성채의 유물(칼날→검 · 방패→방패 · 투구→투구)이 놓여 있다가, 전환 연출이 시작되면 떠올라요 */
+function drawGmRuin(a,t){ const W=250, x=a.x, y=a.y, al=Math.min(1,(T-a.t0)/.6), ri={blade:0,shield:1,helm:2}[a.k]|0, rl=sprGet('relics_s7');
+  ctx.save(); ctx.globalAlpha=al;
+  const rubble0=true;
+  const im=sprGet('castle_s7_'+a.k); if(im){ const g0=ctx.createRadialGradient(x,y+58,6,x,y+58,W*.62); g0.addColorStop(0,'rgba(10,6,4,.55)'); g0.addColorStop(1,'rgba(10,6,4,0)'); ctx.fillStyle=g0; ctx.beginPath(); ctx.ellipse(x,y+58,W*.62,40,0,0,6.283); ctx.fill(); const cw=im.width/3, h=W*im.height/cw; ctx.drawImage(im,2*cw,0,cw,im.height,x-W/2,y+66-h,W,h); }   /* 무너진 성채 더미 + 그을린 바닥 */
+   if(!rubble0){ ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x,y+40,W*.30,18,0,0,6.283); ctx.fill(); }
+  if(rl&&!G.gmCut){ const cw=rl.width/3, sc=.16, RW=cw*sc, RH=rl.height*sc, pu=.45+.2*Math.sin(t*2.4+ri);
+    ctx.save(); ctx.globalAlpha=al*pu; ctx.globalCompositeOperation='lighter'; const g=ctx.createRadialGradient(x,y,4,x,y,RW*.75); g.addColorStop(0,'rgba(160,230,255,.55)'); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,RW*.75,0,6.283); ctx.fill(); ctx.restore();   /* 푸른 빛 숨쉬기 */
+    ctx.drawImage(rl,ri*cw,0,cw,rl.height,x-RW/2,y-RH/2,RW,RH); }
+  for(let i=0;i<3;i++){ const p=((t*.22+i/3)%1); ctx.globalAlpha=al*.28*(1-p); ctx.fillStyle='#9a9288'; ctx.beginPath(); ctx.arc(x+(i-1)*38+Math.sin(t*1.3+i*2)*8,y+30-p*100,14+p*20,0,6.283); ctx.fill(); }   /* 피어오르는 먼지 연기 */
+   ctx.restore(); }
+function gmcKill(m){ if(m.dead)return; m.dead=true; (G.gmRuins=G.gmRuins||[]).push({k:m.gmc,x:m.x,y:m.y,t0:T}); burst(m.x,m.y,'#8a7a60',40,320); spark(m.x,m.y,'#fff0c0',24); for(let i=0;i<3;i++)later(i*.15,()=>efx.push({k:'ring',x:m.x,y:m.y,r0:10,r1:170,t:0,life:.7,col:'#cdb9a0',w:12})); sfx('kill'); pushEv(['bx',Math.round(m.x),Math.round(m.y),70]); announce(`💥 ${m.gn} 파괴!`,'#ffd860'); if(!G.galDone){ G.galDone=1; galSpawn(); } castleRepair();   /* 성벽 수리 규칙대로 우리 성 회복 */
   for(const g of G.mobs){ if(g.gmg===m.gmc&&!g.dead)gmStone(g); } }   /* 수문장보다 성채를 먼저 부수면 수문장은 그 자리에서 돌이 돼요 (전리품 없음 · 공격 대상도 충돌도 없는 장식) */
 function gmStone(g){ g.dead=true; (G.gmStones=G.gmStones||[]).push({k:g.gmg,x:g.x,y:g.y,t0:T}); burst(g.x,g.y,'#bdb09a',30,260); spark(g.x,g.y-40,'#e6e0d0',14); efx.push({k:'ring',x:g.x,y:g.y,r0:8,r1:90,t:0,life:.6,col:'#cfc4ae',w:8}); sfx('block'); later(.9,()=>announce('🗿 "성채를 지키지 못했다…" 성채 정예가 그 자리에서 돌로 굳었어요','#c9b99a')); }
 const STONE_C={};
@@ -3745,7 +3756,7 @@ function gmCutUi(on){ let el=document.getElementById('gmCut'); if(!on){ if(el)el
   el.innerHTML='<div class="gt" style="position:absolute;left:0;right:0;top:0;height:0;background:#000"></div><div class="gb" style="position:absolute;left:0;right:0;bottom:0;height:0;background:#000"></div><div class="gf" style="position:absolute;inset:0;background:#000;opacity:0"></div><div class="gw" style="position:absolute;inset:0;background:#dff4ff;opacity:0"></div><button type="button" class="gs" style="position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 54px);pointer-events:auto;padding:7px 14px;border-radius:16px;border:1px solid #8a7a60;background:rgba(10,8,7,.7);color:#e9d9b4;font-size:13px">건너뛰기 ⏭</button>';
   document.body.appendChild(el); el.querySelector('.gs').onclick=()=>{ if(G.gmCut)G.gmCut.t=Math.max(G.gmCut.t,GM_CUT_T); }; }
 function gmCutStart(){ G.gmCut={t:0,cam:{x:500,y:330},sw:0,sh:0}; gmCutUi(true); for(const k of ['relics_s7','boss_7_bare'])sprGet(k); try{ const im=new Image(); im.src='img/field_7_2.jpg'; }catch(e){} G.mobs.length=0; me.god=Math.max(me.god||0,GM_CUT_T+3); }
-function gmArenaSwap(){ const c=G.gmCut; c.sw=1; G.gmArena=1; VY=GM_ARENA.y; CAS_T.y=VY+CAS_Y; CAS_HY=VY+14; G.castle=null; G.gmDw=null; G.gmc=[]; G.gmDoor=null; G.gmStones=null; G.mobs.length=0; me.x=500; me.y=1020; me.dead=false;
+function gmArenaSwap(){ const c=G.gmCut; c.sw=1; G.gmArena=1; VY=GM_ARENA.y; CAS_T.y=VY+CAS_Y; CAS_HY=VY+14; G.castle=null; G.gmDw=null; G.gmc=[]; G.gmDoor=null; G.gmStones=null; G.gmRuins=null; G.mobs.length=0; me.x=500; me.y=1020; me.dead=false;
   if(G.gal){ let n=0; for(const a of G.gal){ if(a.dead)continue; a.x=500+(n-1)*70; a.y=1080; a.seal=null; n++; } } try{ fieldGet(themeIdx); }catch(e){} c.cam={x:500,y:690}; }
 function gmCutTick(dt){ const c=G.gmCut; c.t+=dt; const t=c.t, el=document.getElementById('gmCut'); if(!el){ gmCutUi(true); return; }
   if(t>=3.3&&!c.sw&&t>=4.2)gmArenaSwap(); if(t>=4.2&&!c.sw)gmArenaSwap();
@@ -7922,7 +7933,7 @@ zones.push=function(...a){ if(G.train)for(const z of a)if(z&&z.sk==null)z.sk=TR.
 const TR_CN=[0,-480];   /* 반격 허수아비: 중심에서 위로 480 */
 const TR_D=45.25, TR_POS=[[-320,0],[320,0],[320-TR_D,-TR_D],[320+TR_D,-TR_D],[320-TR_D,TR_D],[320+TR_D,TR_D]];   /* 왼쪽 1기 · 오른쪽 X자 5기(반경 64) */
 /* 7스테이지 전용 상태를 한곳에서 모두 비움 — 새 상태(G.gm…)를 만들면 여기에도 꼭 추가 */
-function gmWipe(){ G.gmArena=0; G.gmTel=[]; G.gmB=null; G.gmCut=null; G.gmFl=[]; G.gmc=null; G.gal=[]; G.galDone=0; G.gmTomb=[]; G.rift=null; G.gmDoor=null; G.gmDoorT=0; G.gmStones=null; G.gmDw=null; G.gmCnTip=0; G.gmKills=0; G.gmDone=0; G.gmPen=0; G.gmSp=null; }
+function gmWipe(){ G.gmArena=0; G.gmTel=[]; G.gmB=null; G.gmCut=null; G.gmFl=[]; G.gmc=null; G.gal=[]; G.galDone=0; G.gmTomb=[]; G.rift=null; G.gmDoor=null; G.gmDoorT=0; G.gmStones=null; G.gmRuins=null; G.gmDw=null; G.gmCnTip=0; G.gmKills=0; G.gmDone=0; G.gmPen=0; G.gmSp=null; }
 function gmArenaClear(){ gmWipe(); if(!G.mine)worldSet(null); }   /* 광산·훈련장 들어갈 때 7스테이지 아레나 흔적 한 번 더 정리 */
 function startTraining(){
   if(!rsLab()||G.inGame||!selId)return; if(hcDead(loadChar(selId)))return;
@@ -10083,6 +10094,7 @@ function render(t){
   if(G.gmTomb&&G.gmTomb.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm)for(const z of G.gmTomb)actors.push({y:z.y,f:()=>drawGmTomb(z)});
   const gm7=!!(G.stg&&G.stg.gm&&!G.mine&&!G.train);   /* 7스테이지에서만 그림 (다른 맵으로 흔적이 넘어가도 안 보이게 이중 안전장치) */
   if(gm7&&G.gmStones)for(const a of G.gmStones)actors.push({y:a.y,f:()=>drawGmStone(a)});
+  if(gm7&&G.gmRuins)for(const a of G.gmRuins)actors.push({y:a.y-30,f:()=>drawGmRuin(a,t)});   /* 부서진 성채 자리에 거인왕 유물이 남아요 */
   if(gm7&&G.gmDw)actors.push({y:G.gmDw.y,f:()=>drawGmDoorDead(G.gmDw)});
   if(me.spirit&&me.spirit.t>0&&!me.dead)actors.push({y:me.y+30,f:()=>drawSpirit(me,t,me.spirit.t,me.spirit.m)});
   if(ally&&!ally.lobby&&!ally.dead&&ally.sp>0&&ally.x!==undefined)actors.push({y:ally.y+30,f:()=>drawSpirit(ally,t,0,0)});
