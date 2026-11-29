@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1027</div>
+    <div class="ver" id="verT">v0.8.0.1028</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -2310,7 +2310,7 @@ const SPFX={
  gmoff_druid:{n:'뿌리 토템',slot:'shield',base:'정령 토템',il:999,hero:1,gm:1,fcls:'druid',d:'변신 중 받는 피해 -15%, 피해 +15%',ap:d=>{d.dmgPct+=15;}}};
 /* ===== 영웅 아이템: 아이템 레벨 100 · 착용 Lv 90 · 기본 수치 ×1.6 (유니크 ×1.3) · 옵션 종류 고정, 수치만 변동 =====
    fx: [옵션, 최소, 최대] · clsR = 무작위 직업의 '+N 직업 스킬' · clsM = 착용 직업의 '+N 직업 스킬' */
-const HERO_IL=100, HERO_REQ=90, HERO_P=.02, SHARD_N=120, SHARD_MAX=999, RAID_UQ=.6;   /* HERO_P=레이드 보스 한 마리당 영웅 아이템 추가 드랍 확률, SHARD_N=교환에 필요한 개수, SHARD_MAX=가방 한 칸에 쌓이는 최대 수량, RAID_UQ=레이드 스테이지 일반 드랍의 유니크 비율(나머지는 레어) */
+const HERO_IL=100, HERO_REQ=90, HERO_P=.02, SHARD_N=120, SHARD_MAX=999, RAID_UQ=.6, TRIO_UQ=.3, GMG_HERO_P=.01, GMG_UQ=.3-GMG_HERO_P;   /* RAID_UQ=각성·수문장 유니크 확률 · TRIO_UQ=삼남매 유니크 확률 · 성채 정예: 영웅 1% + 유니크 (30−1)% · 나머지 레어 */    /* HERO_P=레이드 보스 한 마리당 영웅 아이템 추가 드랍 확률, SHARD_N=교환에 필요한 개수, SHARD_MAX=가방 한 칸에 쌓이는 최대 수량, RAID_UQ=레이드 스테이지 일반 드랍의 유니크 비율(나머지는 레어) */
 const HERO_AFC=[['life',150,210],['def',70,105],['vit',5,10],['mr',20,30],['dmgPct',25,50]];
 const AW_AFC=[['life',180,250],['def',85,125],['vit',6,12],['mr',25,35],['dmgPct',30,60]]; /* 각성 보조장비 공통 옵션 */
 const HERO_AFS=HERO_AFC.map(o=>o[0]==='dmgPct'?['sm',25,150]:o), AW_AFS=AW_AFC.map(o=>o[0]==='dmgPct'?['sm',30,180]:o);   /* 강령술사·드루이드 보조장비(등불·토템): 일반 옵션 '피해 +%' 자리가 '소환수 피해 +%' */ /* 보조무기 공통 옵션(+ 직업 스킬) */
@@ -4408,7 +4408,7 @@ function killMob(m){
   if(!noRew){ pushEv(['k',m.id,Math.round(m.x),Math.round(m.y),m.xp,tier,ilvl,m.type,m.lf||1]);
   onKill(Math.round(m.x),Math.round(m.y),m.xp,tier,ilvl,m.type,m.lf||1); }
   if(m.gmb&&G.mode!=='guest'&&Math.random()<GM_DROP_P){ const pt=pick(['weapon','helm','armor','amulet','ring','shield']), key=pt==='weapon'?((me.cls==='war'||me.cls==='druid')?'gm_axe':'gm_staff'):pt==='shield'?'gmoff_'+me.cls:{helm:'gm_helm',armor:'gm_armor',amulet:'gm_amu',ring:'gm_ring'}[pt], it=genHero(key); if(it){ dropItem(it,Math.round(m.x)+rand(-24,24),Math.round(m.y)+rand(60,100)); later(.4,()=>announce('✨ 거인왕의 유산이 떨어졌어요!','#6fe8ff')); } }   /* ★6: 고르무스 처치 때만(확률 4%, 6부위 각 1/6·전사/드루이드=도끼, 마법사/성기사/강령술사=지팡이) */
-  if(m.gmg&&G.mode!=='guest'&&Math.random()<.01){ const g3=pick([0,1,2]), pt=['weapon','helm','armor','amulet','ring','shield'], it=g3===0?genHero(heroKey(pick(HDROP[pick(['war','sorc','shd'])]))):g3===1?genHero(awKey(pick(pt))):genHero(csKey(pick(pt))); if(it){ dropItem(it,Math.round(m.x)+rand(-20,20),Math.round(m.y)+rand(-20,20)); later(.3,()=>announce('✨ 성채 정예가 ★5 영웅 장비를 떨어뜨렸어요!','#ff7ea0')); } }   /* 성채 수문장: ★5 영웅 전체 풀에서 1종 1% (★6은 고르무스만) */
+  if(m.gmg&&G.mode!=='guest'&&Math.random()<GMG_HERO_P){ const g3=pick([0,1,2]), pt=['weapon','helm','armor','amulet','ring','shield'], it=g3===0?genHero(heroKey(pick(HDROP[pick(['war','sorc','shd'])]))):g3===1?genHero(awKey(pick(pt))):genHero(csKey(pick(pt))); if(it){ dropItem(it,Math.round(m.x)+rand(-20,20),Math.round(m.y)+rand(-20,20)); later(.3,()=>announce('✨ 성채 정예가 ★5 영웅 장비를 떨어뜨렸어요!','#ff7ea0')); } }   /* 성채 수문장: ★5 영웅 전체 풀에서 1종 1% (★6은 고르무스만) */
   if(m.boss&&!MT[m.type].raid&&G.mode!=='guest'&&!G.gemDone&&/^\d-\d$/.test(S.id)){ G.gemDone=true; if(Math.random()<gemP(S)){ const gt=Math.max(1,Math.min(3,Math.ceil((S.icap+1)/40))); pushEv(['gem',gt,Math.round(m.x),Math.round(m.y)]); gemDrop(gt,Math.round(m.x),Math.round(m.y)); } }   /* 스테이지 우두머리(1-1~3-5): 방장이 한 번만 30% 굴림 → 성공하면 모두에게 보석 하나씩 (종류는 각자 무작위) */
   if(m.boss&&S.id==='1-1'&&G.mode!=='guest'&&Math.random()<MINE_PICK_P){ dropItem(mkPick(1),Math.round(m.x)+rand(-16,16),Math.round(m.y)+rand(-16,16)); later(.3,()=>announce('⛏️ 곡괭이가 떨어졌어요!','#e0c080')); }   /* 광산(관리자 시범): 1-1 보스 2% 곡괭이 */
   if(m.boss&&m.rk){ const alive=G.mobs.filter(o=>o.rk&&!o.dead); if(alive.length){ G.sib=(G.sib||0)+1; for(const o of alive){ o.dmg=o.dmg0*(1+.1*G.sib); spark(o.x,o.y,'#ff3a2a',40); }
@@ -4436,7 +4436,8 @@ function onKill(x,y,xp,tier,ilvl,type,lf){
   const cap0=tier<1?1-Math.pow(1-Math.min(1,DROP_BASE+(me.D.mf||0)/1000),1/rolls):1;   /* 일반 몹: 몇 번을 굴리든 '한 마리가 아이템을 하나라도 떨굴 확률' = 17.8% + 드롭률÷10 %p (상한 없음) */
   for(let i=0;i<rolls;i++){
     let r;
-    if(MT[type].raid) r=Math.random()<RAID_UQ?3:2;   /* 레이드 보스(삼남매) 본체만: 드랍은 레어 이상 — 유니크 60%, 나머지 레어. 보스가 소환한 몹은 일반 몹 확률 */
+    if(MT[type].raid) r=Math.random()<(MT[type].raid==='awk'||MT[type].raid==='cas'?RAID_UQ:TRIO_UQ)?3:2;   /* 레이드 보스 본체만: 드랍은 레어 이상 — 삼남매 유니크 30% · 각성·수문장 60%, 나머지 레어. 보스가 소환한 몹은 일반 몹 확률 */
+    else if(MT[type].gmg) r=Math.random()<GMG_UQ?3:2;   /* 성채 정예: 레어 이상 — 유니크 (30 − 영웅 확률)% · 나머지 레어 (영웅 1%는 따로 굴림) */
     else { r=rollRarity(tier,ilvl,cap0);
       if(tier>=1&&i===0&&r<1) r=1;
       if(tier>=2){ if(i===1&&r<1)r=1; if(i===2&&r<2)r=Math.random()<.9?2:3; } }
