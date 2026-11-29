@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1039</div>
+    <div class="ver" id="verT">v0.8.0.1040</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3781,7 +3781,7 @@ function drawGmCut(t,lay){ const c=G.gmCut; if(!c)return;   /* lay 0 = 솟는 �
    체력 4e8(입장 패널티 적용) · 기본 피해 = RAIDB×3.7 · 페이즈 문턱 70% / 35% · 페이즈별 피해 ×1 / ×1.3 / ×1.6 · 기술 대기(1페이즈 기준 표 값) ×1 / .83 / .67
    (부위 파괴 없음) */
 const GMB_HP=4e8, GMB_RDM=5.55, GMB_PM=[1,1.3,1.6], GMB_CF=[1,5/6,2/3];
-const GMB_SK={slam:{cd:8,tel:1.8,mult:3.2,part:'sword'},sweep:{cd:10,tel:1.8,mult:3.6,part:'sword',minPh:2},wave:{cd:12,tel:1.3,mult:3.0,part:'sword',bleed:3},bash:{cd:14,tel:1.7,mult:3.0,part:'shield'},flame:{cd:16,tel:1.7,mult:0,part:'helm',minPh:2,fix:.33,blk:7},tomb:{cd:19,tel:1.8,mult:0,part:'shield'},roar:{cd:22,tel:1.8,mult:.1,part:'helm',fear:3},summon:{cd:40,tel:1.2,mult:0,part:null,minPh:2}};
+const GMB_SK={slam:{cd:8,tel:1.8,mult:3.2,part:'sword'},sweep:{cd:10,tel:1.6,mult:3.6,part:'sword',minPh:2},wave:{cd:12,tel:1.3,mult:3.0,part:'sword',bleed:3},bash:{cd:14,tel:1.7,mult:3.0,part:'shield'},flame:{cd:16,tel:1.7,mult:0,part:'helm',minPh:2,fix:.33,blk:7},tomb:{cd:19,tel:1.8,mult:0,part:'shield'},roar:{cd:22,tel:1.8,mult:.1,part:'helm',fear:3},summon:{cd:40,tel:1.2,mult:0,part:null,minPh:2}};
 const GMF_N=6, GMF_IV=.4, GMF_FUSE=1.2, GMF_R=62, gmfN=m=>m.ph>=3?GMF_N:GMF_N-1;   /* 불꽃: 내 발밑에 원이 0.4초마다 생기고(1·2페이즈 5개 · 3페이즈 6개), 각 원은 생기고 1.2초 뒤 번호 순서대로 터져요 */
 const gmbTy=()=>MT.findIndex(t=>t.gmb);
 const angD=(a,b)=>{ let d=a-b; while(d>Math.PI)d-=6.283; while(d<-Math.PI)d+=6.283; return Math.abs(d); };
@@ -3893,7 +3893,7 @@ function gmbTick(m,dt,pls){ m.kx=m.ky=0; m.dvx=m.dvy=0; if(G.phase!=='boss')retu
   const ready=[]; for(const k in GMB_SK){ const S=GMB_SK[k]; if(m.cdk[k]>0)continue; if(S.minPh&&m.ph<S.minPh)continue; if(k==='summon'&&G.mobs.filter(q=>q.tsd&&!q.dead).length>=3)continue;
     if(k==='slam'&&bd>440)continue; if(k==='sweep'&&bd>400)continue; if(k==='bash'&&bd>320)continue; ready.push(k); }
   if(!ready.length){ m.gap=.4; return; }
-  const k=pick(ready), S=k==='wave'&&m.ph>=3?{...GMB_SK[k],tel:1.1}:GMB_SK[k], hu=pls.filter(q=>q.i<=2), wb=(k==='wave'&&hu.length)?hu.reduce((u,q)=>hyp(q.x-m.x,q.y-m.y)<hyp(u.x-m.x,u.y-m.y)?q:u):best, ta=Math.atan2(wb.y-m.y,wb.x-m.x); m.cdk[k]=k==='summon'?S.cd:S.cd*GMB_CF[m.ph-1]; m.fa=ta;
+  const k=pick(ready), S=m.ph>=3&&GMB_TEL3[k]?{...GMB_SK[k],tel:GMB_TEL3[k]}:GMB_SK[k], hu=pls.filter(q=>q.i<=2), wb=(k==='wave'&&hu.length)?hu.reduce((u,q)=>hyp(q.x-m.x,q.y-m.y)<hyp(u.x-m.x,u.y-m.y)?q:u):best, ta=Math.atan2(wb.y-m.y,wb.x-m.x); m.cdk[k]=k==='summon'?S.cd:S.cd*GMB_CF[m.ph-1]; m.fa=ta;
   let tel; if(k==='slam')tel={sh:'fan',x:m.x,y:m.y,a:ta,w:.7,r:420,dur:S.tel}; else if(k==='sweep')tel={sh:'circ',x:m.x,y:m.y,r:300,rs:GMB_SWR[0],re:GMB_SWR[1],sw:Math.random()<.5?1:-1,hy:GM_CLIFF-m.y,hr:GMB_SWH,dur:S.tel};   /* 휩쓸기: 50% 확률로 오른쪽→왼쪽(sw 1) / 왼쪽→오른쪽(sw -1). 시작 쪽은 좁고 끝 쪽으로 갈수록 넓은 달걀 모양 */ else if(k==='wave')tel={sh:'line',x:m.x,y:m.y,a:ta,r:760,lw:76,dur:S.tel};
   else if(k==='bash')tel={sh:'fan',x:m.x,y:m.y,a:ta,w:.95,r:280,dur:S.tel};
   else if(k==='roar')tel={sh:'circ',x:m.x,y:m.y,r:560,dur:S.tel};
@@ -3903,6 +3903,7 @@ function gmbTick(m,dt,pls){ m.kx=m.ky=0; m.dvx=m.dvy=0; if(G.phase!=='boss')retu
   else tel={sh:'circ',x:best.x,y:best.y,r:62,dur:S.tel};
   { const N=GMB_NM[k]; if(k==='tomb')gmTombCut(); else if(k==='flame')gmFlameCut(); else if(N)casBan(N[0],N[1],1.6); }   /* 기술 이름 표시 (카스텔 철퇴 회전처럼) */
   m.cs={k,t:0,dur:S.tel,mult:S.mult,stun:k==='bash'?2:0,fear:S.fear||0,bleed:S.bleed||0,tel}; for(const o of (Array.isArray(tel)?tel:[tel]))gmbTel(m,o); if(k==='flame'){ m.cs.dur=99; m.cs.n=0; G.gmFl=[]; } }
+const GMB_TEL3={wave:1.1,sweep:1.5};   /* 3페이즈 시전 시간 (검기 1.1초 · 휩쓸기 1.5초) */
 const GMB_SWR=[200,400], GMB_SWH=80;   /* 휩쓸기 범위: 시작 쪽 반지름 200 → 끝 쪽 400 · 보스 정면(절벽선 가운데)에 반지름 80 반원은 비어 있는 안전지대 */
 function gmSwR(o,a){ const c=Math.cos(a), f=o.sw>0?(1-c)/2:(1+c)/2; return o.rs+(o.re-o.rs)*f; }
 function drawGmTel(){ for(let i=G.gmTel.length-1;i>=0;i--){ const o=G.gmTel[i], p=Math.min(1,(T-o.t0)/o.dur); if(p<0){ continue; }
