@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1046</div>
+    <div class="ver" id="verT">v0.8.0.1047</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3883,7 +3883,7 @@ function gmbFlame(m,c,best,pls){   /* 불꽃: 0.4초마다 대상의 발밑에 �
     efx.push({k:'gmfl',x:o.x,y:o.y,t:0,life:.4}); efx.push({k:'ring',x:o.x,y:o.y,r0:10,r1:o.r+20,t:0,life:.22,col:'#9ad0ff',w:8}); sfx('slam'); G.shake=Math.max(G.shake,.3); }
   if(c.n>=gmfN(m)&&!L.length){ m.cs=null; m.gap=rand(.6,1.1); m.atk=.35; } }
 function gmbTick(m,dt,pls){ m.kx=m.ky=0; m.dvx=m.dvy=0; if(G.phase!=='boss')return; gmTombTick(m,dt); if(m.inv>0)m.inv-=dt; if(m.sw){ m.sw.t+=dt; if(m.sw.t>=GMB_SW)m.sw=null; }
-  const r=m.hp/m.max, np=r>.7?1:r>.35?2:3; if(np!==m.ph){ if(m.ph<2&&np>=2)m.cdk.ult=Math.max(m.cdk.ult,10); m.ph=np; m.dmg=m.dmg0*GMB_PM[np-1]; m.inv=1.5; announce(np===2?'💢 고르무스가 격노했다! 피해 ×1.3':'⚡ 고르무스가 최후의 힘을 끌어올린다! 피해 ×1.6','#ff7a5a'); efx.push({k:'ring',x:m.x,y:m.y,r0:20,r1:300,t:0,life:.7,col:'#9ad0ff',w:14}); G.shake=Math.max(G.shake,.8); sfx('boss'); m.gap=Math.max(m.gap,1.2); if(np===3)m.cdk.ult=6; }
+  const r=m.hp/m.max, np=r>.7?1:r>.35?2:3; if(np!==m.ph){ if(m.ph<2&&np>=2)m.cdk.ult=Math.max(m.cdk.ult,10); m.ph=np; m.dmg=m.dmg0*GMB_PM[np-1]; m.inv=1.5; { const t=np===2?['💢 2페이즈 · 격노','고르무스가 격노했어요 — 피해 ×1.3']:['⚡ 3페이즈 · 최후의 힘','고르무스가 최후의 힘을 끌어올려요 — 피해 ×1.6']; banner(t[0],t[1]); announce(t[0]+' · '+t[1],'#ff7a5a'); }   /* 페이즈 전환: 화면 가운데 큰 글자 배너 + 알림 */ efx.push({k:'ring',x:m.x,y:m.y,r0:20,r1:300,t:0,life:.7,col:'#9ad0ff',w:14}); G.shake=Math.max(G.shake,.8); sfx('boss'); m.gap=Math.max(m.gap,1.2); if(np===3)m.cdk.ult=6; }
   if(m.stn>0){ m.stn-=dt; for(const k in m.cdk)m.cdk[k]-=0; return; }
   for(const k in m.cdk)m.cdk[k]-=dt;
   let best=null,bd=1e9; const tz=m.taunt&&m.taunt.t>0&&pls.find(q=>q.i===m.taunt.i); if(tz){ best=tz; bd=hyp(tz.x-m.x,tz.y-m.y); } else for(const p of pls){ const d=hyp(p.x-m.x,p.y-m.y); if(d<bd){ bd=d; best=p; } }
@@ -9992,7 +9992,7 @@ function drawBossBar(){
   const p=b.hpp!==undefined?b.hpp/100:b.hp/b.max, w=Math.min(300,VW*.4), x=(VW-w)/2, y=72;
   ctx.fillStyle='rgba(0,0,0,.75)'; ctx.fillRect(x-2,y-2,w+4,14); ctx.fillStyle='#7a1f3a'; ctx.fillRect(x,y,w*p,10);
   if(b.gmb){ for(const q of [.7,.35]){ ctx.fillStyle='#e9d9b4'; ctx.fillRect(x+w*q-1,y-4,2,18); } }   /* 거인왕: 70%·35% 페이즈 구분선만 */
-  ctx.font='700 13px "Nanum Myeongjo",serif'; ctx.textAlign='center'; ctx.fillStyle='#e9d9b4'; ctx.fillText((G.stg&&G.stg.bn)||MT[b.type].n,VW/2,y+26);
+  ctx.font='700 13px "Nanum Myeongjo",serif'; ctx.textAlign='center'; ctx.fillStyle='#e9d9b4'; ctx.fillText(((G.stg&&G.stg.bn)||MT[b.type].n)+(b.gmb?` · ${b.ph|0||1}페이즈${b.inv>0?' · 무적':''}`:''),VW/2,y+26);   /* 거인왕: 이름 뒤에 · N페이즈 · 무적 (각성 그림자·수문장과 같은 표기) */
   { const pc=Math.max(1,Math.round(p*100))+'%'; ctx.font='700 11px "Noto Sans KR",sans-serif'; ctx.textAlign='left'; ctx.lineWidth=3; ctx.strokeStyle='#000'; ctx.strokeText(pc,x+w+7,y+9); ctx.fillStyle='#e9d9b4'; ctx.fillText(pc,x+w+7,y+9); }   /* 삼남매처럼 체력바 오른쪽에 남은 체력 % */
 }
 function drawAllyArrow(t){
