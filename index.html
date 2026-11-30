@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1042</div>
+    <div class="ver" id="verT">v0.8.0.1043</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -8346,6 +8346,22 @@ function mineRecipes(o){
   modal(`${o.back?'<button type="button" class="btn" id="mkB" style="margin-bottom:8px">‹ 뒤로</button>':''}<h3 style="margin:0 0 10px;text-align:center">${o.title||'📜 조합법'}</h3><div class="mkr"></div><div style="font-size:11px;color:#8a7a68;margin-top:8px;text-align:center">${o.only?'재료가 모이면 「만들기」를 눌러요':'곡괭이·펫·주얼 모두 이 창에서 만들 수 있어요'}</div>`,m=>{ draw(m); { const cd=m.querySelector('.card'), h=Math.min(cd.offsetHeight,Math.round(innerHeight*.72)); cd.style.cssText+=`;height:${h}px;max-height:${h}px;display:flex;flex-direction:column;overflow:hidden`; const k=cd.querySelector('.mkr'); k.style.cssText+=';flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain'; mkMore(k); }   /* 펼쳐도 창 크기는 그대로 → 바깥을 눌러 닫을 수 있어요 */
     const bb=m.querySelector('#mkB'); if(bb)bb.onclick=()=>{ closeModal(); o.back(); }; });
 }
+/* ===== 펫 진화 연출: 보라색 전체 화면 오버레이(빛줄기·번쩍임·이름 표시) · 약 2.8초 뒤 자동으로 닫히고 탭하면 바로 닫혀요 · CSS 애니메이션만 써서 가벼워요 ===== */
+function evCss(){ if(document.getElementById('evCss'))return; const st=document.createElement('style'); st.id='evCss'; st.textContent=`
+@keyframes evIn{from{opacity:0}to{opacity:1}}@keyframes evOut{to{opacity:0}}@keyframes evSpin{to{transform:rotate(360deg)}}
+@keyframes evOld{0%{transform:scale(1);filter:none;opacity:1}55%{transform:scale(1.18);filter:brightness(1) drop-shadow(0 0 14px #fff)}78%{transform:scale(1.3);filter:brightness(9);opacity:1}100%{transform:scale(1.5);filter:brightness(9);opacity:0}}
+@keyframes evNew{0%,60%{transform:scale(.3);opacity:0;filter:brightness(9)}78%{transform:scale(1.25);opacity:1;filter:brightness(4)}100%{transform:scale(1);opacity:1;filter:none}}
+@keyframes evTx{0%,62%{opacity:0;transform:translateY(12px) scale(.9)}100%{opacity:1;transform:none}}
+#evfx{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:"Noto Sans KR",sans-serif;animation:evIn .25s ease-out;background:radial-gradient(circle at 50% 46%,#3a2266f0 0,#120a1ef2 62%,#06030af5 100%)}
+#evfx.out{animation:evOut .4s forwards}
+#evfx .ray{position:absolute;left:50%;top:46%;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(from 0deg,#c9a0ff55 0 7deg,#c9a0ff00 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 68%);mask:radial-gradient(circle,#000 0,#0000 68%);animation:evSpin 9s linear infinite}
+#evfx .mid{position:relative;width:170px;height:170px}#evfx .mid img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#evfx .o{animation:evOld 1.1s ease-in forwards}#evfx .n{opacity:0;animation:evNew 1.5s ease-out forwards;filter:drop-shadow(0 0 16px #c9a0ff)}
+#evfx .tt{position:relative;font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 14px #c9a0ff,0 2px 0 #000;animation:evTx 1.5s ease-out both}
+#evfx .sb{position:relative;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:17px;color:#fff;font-weight:800;animation:evTx 1.5s ease-out both}#evfx .sb .ar{color:#c9a0ff}`; document.head.appendChild(st); }
+function petEvoFx(P0,P1){ try{ evCss(); const o=document.getElementById('evfx'); if(o)o.remove(); const d=document.createElement('div'); d.id='evfx';
+  d.innerHTML=`<div class="ray"></div><div class="mid"><img class="o" src="img/${P0.im}.png" alt=""><img class="n" src="img/${P1.im}.png" alt=""></div><div class="tt">✨ 진화!</div><div class="sb"><span>${P0.n}</span><span class="ar">→</span><span style="color:${P1.col}">${P1.n}</span></div>`;
+  document.body.appendChild(d); const kill=()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),420); }; d.onclick=kill; setTimeout(kill,2800); }catch(e){} }
 /* ===== 펫 진화 (조합법 펫 탭): 확인 창(조합법 위에 겹쳐 뜸) → 재료 사용 · 원래 펫은 사라지고 진화한 펫 Lv1 (함께 다니던 펫이면 그대로 함께 다녀요) ===== */
 function petEvoAsk(m,r,have,gemOk,done){ const P0=PETS[r.evo], P1=PETS[r.pet], v=document.createElement('div'), jb=(w,a,b)=>{ const c=w.charCodeAt(w.length-1)-0xAC00; return w+(c>=0&&c<=11171&&c%28?a:b); }; v.className='pipop';   /* jb: 받침에 맞는 조사 */
   v.innerHTML=`<div class="pic"><h3>✨ ${jb(P1.n,'으로','로')} 진화할까요?</h3><div style="text-align:center"><img src="img/${P1.im}.png" alt="" style="height:72px;object-fit:contain"></div><div class="fx">• <b style="color:#ff9a8a">${jb(P0.n,'은','는')} 사라지고</b> ${P1.n} <b>Lv1</b>이 돼요</div><div class="fx">• 스킬은 ${P0.n} 최대치 그대로 이어받아요</div><div class="fx">• 재료와 골드는 되돌릴 수 없어요</div><div style="display:flex;gap:8px"><button type="button" class="btn" data-ev="0" style="flex:1">취소</button><button type="button" class="btn primary" data-ev="1" style="flex:1">✨ 진화하기</button></div></div>`;
@@ -8356,7 +8372,7 @@ function petEvoAsk(m,r,have,gemOk,done){ const P0=PETS[r.evo], P1=PETS[r.pet], v
     for(const x of r.mat)if(x[0]==='gold')aPayGold(x[2]);
     if(me.pet&&me.pet.id===r.evo)me.pet={id:r.pet,xp:0,lv:1}; else { if(me.pets)delete me.pets[r.evo]; (me.pets||(me.pets={}))[r.pet]={id:r.pet,xp:0,lv:1}; }
     petNorm(me); ttfPet(r.pet,me,true); if(G.inGame&&me.pet&&me.pet.id===r.pet)petStart();
-    recalc(); saveChar(); mineHud(); sfx('lvl'); toast(`✨ ${jb(P0.n,'이','가')} 「${P1.n}」${jb(P1.n,'으로','로').slice(P1.n.length)} 진화했어요!`,P1.col); done(); };
+    recalc(); saveChar(); mineHud(); sfx('lvl'); petEvoFx(P0,P1); toast(`✨ ${jb(P0.n,'이','가')} 「${P1.n}」${jb(P1.n,'으로','로').slice(P1.n.length)} 진화했어요!`,P1.col); done(); };
   m.appendChild(v); }
 /* ===== 주얼 조합 (관리자 모드): 같은 종류 상급 보석 3개 + 광석 조각 → 주얼 1개. 색 주얼 90% / 칠흑 주얼 10%. 재료·확률은 이 표만 고치면 돼요 ===== */
 const JW_MAKE={same:.40, mat:[['rust',50],['frost',50],['star',100]], black:.10};
