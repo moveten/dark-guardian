@@ -289,3 +289,4 @@
 - v0.8.0.1051: sortMisc key에 카드(it.cd) 최우선 [-1, 전설0/영웅1, CARD_DEF 순서 역순] 추가 → 기타 탭 정렬에서 카드가 맨 앞.
 - v0.8.0.1052: 거인왕 조각(gshard) 신설 — GM_CFG={shard:[3,7],exch:120}, GM_DROP_P .04→.03, SHDK/isShard/shMat/shardOrb(청백)/shardRepack/packChar·loadChar/6809/6834 연결, gshardModal(★6 장비 교환), shExModal 목록에서 제외(미공개). 교환 120은 임시값(미확정).
 - v0.8.0.1053: sortMisc 조각 순서 gshard(-1) → cshard → ashard → shard. 검토 대기: 협동 게스트는 거인왕 조각·★6·카드 못 받음(killMob guest 제외, 수문장 조각은 onKill이라 게스트도 받음), 조각 판매가 SHARD_SELL 공통, 공개 시 shExModal 목록 포함 필요.
+- v0.8.0.1054: gshardModal 무기 목록을 gm_axe·gm_staff 둘 다(수문장 교환의 철퇴·대검처럼). 처치 드랍(GM_DROP_P)은 여전히 전사·드루이드=도끼 / 나머지=지팡이.
