@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1056</div>
+    <div class="ver" id="verT">v0.8.0.1057</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4499,7 +4499,7 @@ function recalc(){me.D=derive(me); me.hp=Math.min(me.hp??me.D.maxHp,me.D.maxHp);
 function spawnMe(){
   me.x=VX+rand(-30,30); me.y=VY+VR+30; me.dead=false; me.stun=me.slowP=me.poison=me.sil=me.fear=0; me.respawn=0; me.cds={}; me.buffs={}; me.aura=me.aura&&SKBY[me.aura]&&SKBY[me.aura].aura&&skLv(me,me.aura)?me.aura:0;
   me.face=-Math.PI/2; me.swing=0; me.atkCd=0; me.pot=3; me.leap=null; me.pickT=null;
-  me.form=''; me.spirit=null; me.formLock=0; me.D=derive(me); me.hp=me.D.maxHp; me.mp=me.D.maxMp; autoSummon(); if(me.cls==='druid')crackImg(); if(me.cls==='necro')for(const k of ['guard','caster','colossus','dragon','fusion']){ sprGet('mn_'+k); sprGet('mn_'+k+'_atk'); } if(me.cls==='druid'){ for(const k of ['papa','mama','baby']){ sprGet('mn_'+k); sprGet('mn_'+k+'_atk'); sprGet('mn_'+k+'_walk'); } sprGet('spirit_druid'); }
+  me.form=''; me.spirit=null; me.formLock=0; me.D=derive(me); me.hp=me.D.maxHp; me.mp=me.D.maxMp; autoSummon(); if(me.cls==='druid'){ crackImg(); sprGet('hero_druid_bear_roar'); } if(me.cls==='necro')for(const k of ['guard','caster','colossus','dragon','fusion']){ sprGet('mn_'+k); sprGet('mn_'+k+'_atk'); } if(me.cls==='druid'){ for(const k of ['papa','mama','baby']){ sprGet('mn_'+k); sprGet('mn_'+k+'_atk'); sprGet('mn_'+k+'_walk'); } sprGet('spirit_druid'); }
 }
 function zealMul(){const l=me.cls==='pal'?skLv(me,'zeal'):0; return l?{d:1+(15+5*l)/100,t:1+(10+4*l)/100}:{d:1,t:1};}
 const PPR_MB=['shout','berserk','rage','fury'];   /* (현재 buffMul은 묶음 계산을 직접 해요) */   /* 곱연산 버프: 전투 함성 · 광폭화 · 광전사 폭주 · 광란 (+ 영혼 정령) */
@@ -5324,6 +5324,7 @@ function druidCast(o,key,real,lv,tgt,tx,ty,ang){
     }
     break;
   case 'roar':
+    o.roarAt=T;
     efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:320,t:0,life:.6,col,w:8}); impact(o.x,o.y,'255,190,100',110); burst(o.x,o.y,'#ffcf8a',20,200);
     if(real){ if(def2On())roarDebuff(o,lv); else me.buffs.roar={v:Math.min(.45,(20+1.5*lv)/100),t:6+Math.floor(lv/4),m:6+Math.floor(lv/4)}; const sk=new Set(), n=3+Math.floor(lv/3); for(let i=0;i<n;i++){ const q=nearestMob(o.x,o.y,320,sk); if(!q)break; sk.add(q); hitMob(q,physDmg(.6+.08*lv),0,1); knock(q,o.x,o.y,8); efx.push({k:'ring',x:q.x,y:q.y,r0:6,r1:34,t:0,life:.35,col,w:5}); } }
     else if(!def2On()&&!me.dead&&hyp(me.x-o.x,me.y-o.y)<320){ me.buffs.roar={v:Math.min(.45,(20+1.5*lv)/100),t:6+Math.floor(lv/4),m:6+Math.floor(lv/4)}; toast('동료의 곰 포효: 받는 피해 감소','#e0a050'); }
@@ -9288,6 +9289,7 @@ function sprGet(k){ let e=SPR[k]; if(!e){ e=SPR[k]={ok:false,im:null}; sprLoad(k
 const BWALKS={boss_shadow:{n:6,k:.75,cyc:2.6},hero_war:{n:6,k:.75,cyc:2.6},hero_sorc:{n:6,k:.75,cyc:2.6},boss_3_5:{n:6,k:1,cyc:2.6},mob_grak:{n:6,k:.75,cyc:2.6},mob_malek:{n:6,k:.75,cyc:2.6},mob_morg:{n:6,k:.75,cyc:2.6},mob_kargon:{n:6,k:.75,cyc:2.6}};
 /* 보스 준비 자세: <보스 그림 이름>_wu.png (스킬 예고 앞 70% 동안 몸을 낮추고 힘을 모은 자세, 뒤 30%와 돌진 중엔 _sk). 그림이 있는 보스만 등록 */
 const BWU={mob_morg:1,mob_kargon:1};
+const ROAR_ANI={dur:.7,t:[.18,.62],k:1};   /* 곰 포효 시트: 보여 주는 시간(초) · 칸 넘어가는 진행도 · 저장 배율(시트 1px = 대기 그림 1px) */
 const HATK={druid:{n:5,k:1.024,t:[.10,.30,.66,.84]},druid_bear:{n:4,k:.75,t:[.12,.45,.75]},pal:{n:6,k:1,t:[.06,.14,.24,.50,.76],dy:19.5,src:'_atk2'},war:{n:5,k:1,t:[.08,.26,.38,.70],dy:0,src:'_atk2',sc:[1.29,1.26,1.22,1.18,1.25],fx:[-1.4,-4.3,-4.1,-6,-1.2]},sorc:{n:5,k:1,t:[.06,.16,.50,.78],dy:0,src:'_atk2'}}; /* 영웅 공격 시트 hero_<키>_atk.png (가로 n칸: 준비→타격→follow→복귀). t=칸 넘어가는 진행도(0~1, 공격 0.36초). src=파일 이름 꼬리(바꾸면 캐시된 옛 그림과 안 섞임) · dy=그림 아래 여백(시트 px, 발 높이 맞춤). 파일이 없으면 기존 동작.
    팔라딘: 6칸 = 젖힘→치켜듦→내려침 가속→타격(초승달 궤적·불꽃, 가장 오래 보임)→휘둘러 지나감→복귀
    전사: 5칸 = 젖힘→치켜듦→내려침→타격(가장 오래 보임)→복귀 (hero_war_atk2.png, 이펙트는 그림에 없음)
@@ -9688,8 +9690,9 @@ function drawPlayer(o,isMe,t){
   if(isMe&&G.mine&&drawMiner(o,x,y,t)){ }   /* 광산: 광부 외형으로 겹쳐 그림 (그림이 없으면 아래 예전 방식) */
   else if(HS){ const A=heroAnim(o,t,meleeOf(o),WK?.4:1); if(RG){ ctx.save(); ctx.shadowColor='rgba(255,45,25,.95)'; ctx.shadowBlur=11+4*Math.sin(t*9); }   /* 폭주: 몸 테두리에 붉은 기운 */
     if(WK){ if(A.wa>.35)o._wkOn=true; else if(A.wa<.15)o._wkOn=false; }   /* 걷기 시트 ↔ 대기 그림 전환 (깜빡임 방지용 히스테리시스) */
-    const HA=HATK[hk], AK=(HA&&HS)?sprGet('hero_'+hk+(HA.src||'_atk')):null;
-    if(AK&&A.ap<1){ const cw=AK.width/HA.n; let fi=0; while(fi<HA.t.length&&A.ap>=HA.t[fi])fi++; const asc=HA.sc?HA.sc[fi]:1; sprDraw(AK,x,y+16+(HA.dy||0)*hh/(HA.k*HS.height),hh*asc*(AK.height/HA.k)/HS.height,o.face,{flip:A.flip,tint:RG,fx:HA.fx?HA.fx[fi]*hh/78:0,fr:[fi*cw,cw,AK.height]}); }   /* sc/fx: 공격 그림 속 캐릭터가 대기·걷기보다 작게 그려져 있어 칸마다 키우고(얼굴 크기 기준) 가로 위치를 맞춤 */   /* 공격 시트: 그림 자체에 동작이 있어서 코드 흔들림은 끔 */
+    const HA=HATK[hk], AK=(HA&&HS)?sprGet('hero_'+hk+(HA.src||'_atk')):null, RR=(hk==='druid_bear'&&o.roarAt!=null&&T-o.roarAt<ROAR_ANI.dur)?sprGet('hero_druid_bear_roar'):null;
+    if(RR){ const p=(T-o.roarAt)/ROAR_ANI.dur, fi=p<ROAR_ANI.t[0]?0:p<ROAR_ANI.t[1]?1:2, cw=RR.width/3; sprDraw(RR,x,y+16,hh*RR.height/(ROAR_ANI.k*HS.height),o.face,{flip:A.flip,tint:RG,fr:[fi*cw,cw,RR.height]}); }   /* 곰 포효 동작: 숨 들이켜기 → 포효 → 포효 유지 (hero_druid_bear_roar.png 3칸) */
+    else if(AK&&A.ap<1){ const cw=AK.width/HA.n; let fi=0; while(fi<HA.t.length&&A.ap>=HA.t[fi])fi++; const asc=HA.sc?HA.sc[fi]:1; sprDraw(AK,x,y+16+(HA.dy||0)*hh/(HA.k*HS.height),hh*asc*(AK.height/HA.k)/HS.height,o.face,{flip:A.flip,tint:RG,fx:HA.fx?HA.fx[fi]*hh/78:0,fr:[fi*cw,cw,AK.height]}); }   /* sc/fx: 공격 그림 속 캐릭터가 대기·걷기보다 작게 그려져 있어 칸마다 키우고(얼굴 크기 기준) 가로 위치를 맞춤 */   /* 공격 시트: 그림 자체에 동작이 있어서 코드 흔들림은 끔 */
     else if(WK&&o._wkOn){ const cw=WK.width/WC.n, fi=Math.floor((((o._wp||0)/.2/WC.cyc)%1+1)%1*WC.n); sprDraw(WK,x,y+16,hh*(WK.height/WC.k)/HS.height,o.face,{...A,tint:RG,eye:RG&&o.cls==='war'?RGW[fi]:null,fr:[fi*cw,cw,WK.height]}); }
     else if(IK){ const cw=IK.width/ID.n, ph=o._ip===undefined?(o._ip=Math.random()*ID.cyc):o._ip, fi=ID.seq[Math.floor(((t+ph)/ID.cyc%1+1)%1*ID.seq.length)]; sprDraw(IK,x,y+16,hh*(IK.height/ID.k)/HS.height,o.face,{...A,sy:1,tint:RG,eye:RG&&ID.eye?ID.eye[fi]:null,fr:[fi*cw,cw,IK.height]}); }   /* 대기 시트: 숨쉬기 칸을 왕복 재생 (그림 자체에 동작이 있어서 코드 숨쉬기는 끔) */
     else sprDraw(HS,x,y+16,hh,o.face,RG?{...A,tint:1}:A);
