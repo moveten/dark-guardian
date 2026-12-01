@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1049</div>
+    <div class="ver" id="verT">v0.8.0.1050</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -10230,7 +10230,7 @@ async function clPut(force){  /* 서버에 올리기. 성공 true / 충돌 'conf
   const code=clCode(); if(!code)return false; if(clBusy){ clAgain=true; return false; } clBusy=true;
   try{ const snap=clSnap(), hh=clHash(snap); if(!force&&hh===lsGet('dkdef2.cl.h'))return true; const phOld=clPh(); lsSet('dkdef2.cl.ph',[hh].concat(phOld.filter(x=>x!==hh)).slice(0,4).join(','));   /* 올리는 중인 내용의 지문(최근 몇 개) — 응답이 끊겨도 서버 내용이 내 것인지 알 수 있음 */
     const res=await clSave(code,snap,clVer());
-    if(res&&res.ok){ clHook=null; lsSet('dkdef2.cl.h',hh); lsSet('dkdef2.cl.ph',''); lsSet('dkdef2.cl.ver',String(res.ver)); lsSet('dkdef2.cl.at',res.at||new Date().toISOString()); clHook=clDirty; clMsg=''; return true; }
+    if(res&&res.ok){ clHook=null; lsSet('dkdef2.cl.h',hh); lsSet('dkdef2.cl.ph',''); lsSet('dkdef2.cl.ver',String(res.ver)); lsSet('dkdef2.cl.at',res.at||new Date().toISOString()); lsDel('dkdef2.cl.offh'); clHook=clDirty; clMsg=''; return true; }
     if(res&&res.conflict){ lsSet('dkdef2.cl.ph',phOld.join(',')); clMsg='conflict'; return 'conflict'; }
     return false; }
   catch(e){ clMsg='fail'; return false; }
@@ -10238,10 +10238,10 @@ async function clPut(force){  /* 서버에 올리기. 성공 true / 충돌 'conf
 /* 서버 버전이 더 높아도 내용이 이 기기와 똑같으면(저장 응답이 끊겨 버전만 못 받은 경우 등) 물어보지 않고 버전만 맞춘다 */
 async function clResolve(v){ if(clBusy)return; clBusy=true; let same=false, sv=v||null, redo=false, fail=false;
   try{ const res=await clRpc('dd_save_get',{p_code:clCode()});
-    if(res&&res.data){ sv={ver:res.ver}; const a=clSnap(), b={}; for(const k in res.data){ if(k.indexOf('dkdef2.')===0&&!CLSKIP.test(k)&&typeof res.data[k]==='string')b[k]=res.data[k]; }
+    if(res&&res.data){ sv={ver:res.ver,at:res.at}; const a=clSnap(), b={}; for(const k in res.data){ if(k.indexOf('dkdef2.')===0&&!CLSKIP.test(k)&&typeof res.data[k]==='string')b[k]=res.data[k]; }
       const ka=Object.keys(a), kb=Object.keys(b); same=ka.length===kb.length&&ka.every(k=>a[k]===b[k]);
       /* 서버 내용이 이 기기가 올렸던 것과 똑같으면(응답이 끊겨 버전만 못 받은 경우) 다른 기기가 쓴 게 아니라서 묻지 않고 버전만 맞춰요. 그 뒤로 이 기기에서 바뀐 게 있으면 다시 올려요 */
-      const sh=clHash(b); if(same||clPh().includes(sh)||sh===lsGet('dkdef2.cl.h')){ redo=!same; same=true; clHook=null; lsSet('dkdef2.cl.h',sh); lsSet('dkdef2.cl.ver',String(res.ver)); lsSet('dkdef2.cl.at',res.at||''); clHook=clDirty; } }
+      const sh=clHash(b), oh=lsGet('dkdef2.cl.offh'); if(oh&&sh===oh){ same=false; lsDel('dkdef2.cl.offh'); } if(same||clPh().includes(sh)||sh===lsGet('dkdef2.cl.h')||(oh&&sh===oh)){ redo=!same; same=true; clHook=null; lsSet('dkdef2.cl.h',sh); lsSet('dkdef2.cl.ver',String(res.ver)); lsSet('dkdef2.cl.at',res.at||''); clHook=clDirty; } }
     else fail=true; }
   catch(e){ fail=true; } finally{ clBusy=false; if(clAgain){ clAgain=false; setTimeout(clUrgent,0); } }
   if(redo)clDirty();
@@ -10263,10 +10263,10 @@ function clApply(res,code){ clHook=null; clCancel(); const L4=localStorage.getIt
     for(const k in res.data){ if(k.indexOf('dkdef2.')===0&&!CLSKIP.test(k)&&typeof res.data[k]==='string')localStorage.setItem(k,res.data[k]); }
     if(L4)localStorage.setItem('dkdef2.last4',L4);
     const b={}; for(const k in res.data){ if(k.indexOf('dkdef2.')===0&&!CLSKIP.test(k)&&typeof res.data[k]==='string')b[k]=res.data[k]; } if(L4)b['dkdef2.last4']=L4;
-    localStorage.setItem('dkdef2.cl.code',code); localStorage.setItem('dkdef2.cl.ver',String(res.ver)); localStorage.setItem('dkdef2.cl.at',res.at||''); localStorage.setItem('dkdef2.cl.h',clHash(b)); localStorage.removeItem('dkdef2.cl.ph'); localStorage.removeItem('dkdef2.cl.prev'); }catch(e){}
+    localStorage.setItem('dkdef2.cl.code',code); localStorage.setItem('dkdef2.cl.ver',String(res.ver)); localStorage.setItem('dkdef2.cl.at',res.at||''); localStorage.setItem('dkdef2.cl.h',clHash(b)); localStorage.removeItem('dkdef2.cl.ph'); localStorage.removeItem('dkdef2.cl.prev'); localStorage.removeItem('dkdef2.cl.offh'); }catch(e){}
   location.reload(); }
 function clConflict(v){ if(!$('#modal').hidden&&G.inGame)return;
-  modal(`<h3>☁️ 다른 기기에서 저장한 데이터가 있어요</h3><p style="margin:0 0 12px;font-size:14px;line-height:1.5">서버에 더 최근 데이터가 있어요. 어느 쪽을 쓸까요?</p><div class="col"><button class="btn primary" id="cfSv">서버 데이터 불러오기</button><button class="btn" id="cfMe">이 기기 데이터로 덮어쓰기</button><button class="btn" id="cfNo">나중에</button></div><p class="note" style="margin-top:8px">'불러오기'를 하면 이 기기의 현재 캐릭터는 서버 데이터로 바뀌어요.</p>`,m=>{
+  modal(`<h3>☁️ 서버와 이 기기의 데이터가 달라요</h3><p style="margin:0 0 12px;font-size:14px;line-height:1.5">서버의 저장 내용이 이 기기에서 마지막으로 맞춘 내용과 달라요. 다른 기기에서 저장했을 수 있어요.${v&&v.at?`<br><span class="meta">서버 마지막 저장 · ${clFmt(v.at)}</span>`:''}<br>어느 쪽을 쓸까요?</p><div class="col"><button class="btn primary" id="cfSv">서버 데이터 불러오기</button><button class="btn" id="cfMe">이 기기 데이터로 덮어쓰기</button><button class="btn" id="cfNo">나중에</button></div><p class="note" style="margin-top:8px">'불러오기'를 하면 이 기기의 현재 캐릭터는 서버 데이터로 바뀌어요.</p>`,m=>{
     m.querySelector('#cfNo').onclick=()=>{ clLater=(v&&v.ver)|0; closeModal(); };
     m.querySelector('#cfSv').onclick=async()=>{ const b=m.querySelector('#cfSv'); b.disabled=true; b.textContent='불러오는 중…'; try{ const res=await clRpc('dd_save_get',{p_code:clCode()}); if(res&&res.data)clApply(res,clCode()); else { b.textContent='불러오지 못했어요'; } }catch(e){ b.textContent='연결 실패 · 다시 눌러보세요'; b.disabled=false; } };
     m.querySelector('#cfMe').onclick=async()=>{ const b=m.querySelector('#cfMe'); b.disabled=true; b.textContent='저장 중…'; try{ const v=await clRpc('dd_save_ver',{p_code:clCode()}); if(v){ clHook=null; lsSet('dkdef2.cl.ver',String(v.ver)); clHook=clDirty; } const r=await clPut(); if(r===true){ closeModal(); cloudModal(); } else { b.textContent='저장 실패 · 다시 눌러보세요'; b.disabled=false; } }catch(e){ b.textContent='연결 실패 · 다시 눌러보세요'; b.disabled=false; } }; }); }
@@ -10275,7 +10275,7 @@ function clCopy(t,btn){ const done=()=>{ if(btn){ const o=btn.textContent; btn.t
 /* 저장 다시 시작: (A) 이전에 쓰던 코드가 서버에 남아 있으면 먼저 '그대로 사용'을 물어요 → (B) 그래도 새 코드를 받겠다면 저장본이 있음과 유실 위험을 한 번 더 알려요 */
 const clTail=c=>String(c||'').slice(-5);
 async function clStartNew(b){ if(b){ b.disabled=true; b.textContent='저장하는 중…'; } const c=clGen(), snap=clSnap();
-  try{ const res=await clSave(c,snap,0); if(res&&res.ok){ clHook=null; lsSet('dkdef2.cl.code',c); lsSet('dkdef2.cl.ver',String(res.ver)); lsSet('dkdef2.cl.at',res.at||new Date().toISOString()); lsSet('dkdef2.cl.h',clHash(snap)); lsSet('dkdef2.cl.ph',''); lsDel('dkdef2.cl.prev'); clHook=clDirty; cloudModal(); clShowNew(c); } else if(b){ b.textContent='저장하지 못했어요 · 다시 눌러보세요'; b.disabled=false; } else cloudModal(); }
+  try{ const res=await clSave(c,snap,0); if(res&&res.ok){ clHook=null; lsSet('dkdef2.cl.code',c); lsSet('dkdef2.cl.ver',String(res.ver)); lsSet('dkdef2.cl.at',res.at||new Date().toISOString()); lsSet('dkdef2.cl.h',clHash(snap)); lsSet('dkdef2.cl.ph',''); lsDel('dkdef2.cl.prev'); lsDel('dkdef2.cl.offh'); clHook=clDirty; cloudModal(); clShowNew(c); } else if(b){ b.textContent='저장하지 못했어요 · 다시 눌러보세요'; b.disabled=false; } else cloudModal(); }
   catch(e){ if(b){ b.textContent='연결 실패 · 다시 눌러보세요'; b.disabled=false; } else cloudModal(); } }
 function clReuse(prev,v){ clHook=null; lsSet('dkdef2.cl.code',prev); lsSet('dkdef2.cl.ver','0'); lsSet('dkdef2.cl.at',v.at||''); lsSet('dkdef2.cl.h',''); lsSet('dkdef2.cl.ph',''); lsDel('dkdef2.cl.prev'); clHook=clDirty; cloudModal(); clResolve({ver:v.ver}); }   /* 버전을 0 으로 두면 서버 내용과 이 기기 내용을 비교해서, 다르면 '서버/이 기기 중 어느 쪽?' 창이 떠요 */
 function clReuseModal(prev,v){
@@ -10302,7 +10302,7 @@ function cloudModal(){
     m.querySelector('#clNow').onclick=async e=>{ const b=e.currentTarget; b.disabled=true; b.textContent='저장하는 중…'; clCancel(); const r=await clPut(true); if(r==='conflict'){ clConflict(); return; } if(r===true)clNowAt=Date.now(); closeModal(); cloudModal(); };
     { const nb=m.querySelector('#clNow'), tick=()=>{ const left=299-Math.floor((Date.now()-clNowAt)/1000); if(!clNowAt||left<0){ clNowAt=0; nb.disabled=false; nb.textContent='지금 저장'; return false; } nb.disabled=true; nb.textContent=`지금 저장(${left}s)`; return true; };   /* 눌러서 저장하면 '지금 저장(299s)'로 바뀌고 1초마다 줄어들어요 */
       if(tick()){ const iv=setInterval(()=>{ if(!nb.isConnected||!tick())clearInterval(iv); },1000); } }
-    m.querySelector('#clOff').onclick=()=>modal(`<h3>연결을 해제할까요?</h3><p style="margin:0 0 12px;font-size:14px;line-height:1.5">이 기기는 더 이상 자동 저장하지 않아요. 서버에 저장된 데이터는 남아 있고, 코드로 다시 불러올 수 있어요.</p><div class="row2"><button class="btn" id="offN">취소</button><button class="btn primary" id="offY">해제</button></div>`,mm=>{ mm.querySelector('#offN').onclick=cloudModal; mm.querySelector('#offY').onclick=()=>{ clHook=null; clCancel(); try{ localStorage.setItem('dkdef2.cl.prev',code); }catch(e){}   /* 다시 시작할 때 '이전 코드 그대로 사용'을 먼저 물어보려고 기억해 둬요 */
+    m.querySelector('#clOff').onclick=()=>modal(`<h3>연결을 해제할까요?</h3><p style="margin:0 0 12px;font-size:14px;line-height:1.5">이 기기는 더 이상 자동 저장하지 않아요. 서버에 저장된 데이터는 남아 있고, 코드로 다시 불러올 수 있어요.</p><div class="row2"><button class="btn" id="offN">취소</button><button class="btn primary" id="offY">해제</button></div>`,mm=>{ mm.querySelector('#offN').onclick=cloudModal; mm.querySelector('#offY').onclick=()=>{ clHook=null; clCancel(); try{ localStorage.setItem('dkdef2.cl.prev',code); const oh=lsGet('dkdef2.cl.h'); if(oh)localStorage.setItem('dkdef2.cl.offh',oh); else localStorage.removeItem('dkdef2.cl.offh'); }catch(e){}   /* 다시 시작할 때 '이전 코드 그대로 사용'을 먼저 물어보려고 기억해 둬요 */
       ['dkdef2.cl.code','dkdef2.cl.ver','dkdef2.cl.at','dkdef2.cl.h','dkdef2.cl.ph'].forEach(lsDel); clHook=clDirty; cloudModal(); }; }); }); }
 function clShowNew(c){ modal(`<h3>✅ 저장을 시작했어요</h3><p style="margin:0 0 8px;font-size:14px;line-height:1.55">아래가 <b>복구 코드</b>예요. 새 폰이나 새 아이콘에서 이 코드를 입력하면 캐릭터를 불러올 수 있어요. <b style="color:#ffb14a">메모앱 등에 꼭 적어 두세요.</b></p><div style="text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:17px;font-weight:800;color:#ffe27a;margin:10px 0;user-select:all;-webkit-user-select:all">${esc(c)}</div><div class="row2"><button class="btn primary" id="ncCp">코드 복사</button><button class="btn" id="ncX">확인</button></div>`,m=>{ m.querySelector('#ncCp').onclick=e=>clCopy(c,e.currentTarget); m.querySelector('#ncX').onclick=closeModal; }); }
 function clLoadModal(){
