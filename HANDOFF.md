@@ -295,3 +295,4 @@
 - v0.8.0.1057: 곰 포효 동작 — img/hero_druid_bear_roar.png(3칸 가로, 칸 517×405, 대기 그림 1px 기준 k=1, 발 아래 정렬). druidCast 'roar'에서 o.roarAt=T, drawPlayer에서 ROAR_ANI{dur:.7,t:[.18,.62]} 동안 공격 시트보다 우선. 드루이드 진입 시 미리 불러옴. 충격파 강화는 미정(시안 대기).
 - v0.8.0.1058: 포효 충격파 A안 — efx k:'warp'(t:-.12 지연, life .62, r 24→320), warpRing(x,y,r,w,z)는 현재 캔버스를 고리 클립 안에서 중심 기준 z배 확대 복사(getTransform으로 화면 좌표 변환). 기존 주황 ring 대체. 캐릭터도 같이 휘어 보임(그리기 순서상 이펙트가 유닛 뒤).
 - v0.8.0.1059: HDROP.shd에 amulet 추가(['weapon','ring','amulet']) → 그림자 보스 단검 1/2→1/3. 목걸이는 마법사·그림자 보스 두 곳에서 나옴(처치당 약 1.33%).
+- v0.8.0.1060: 칭호 lode(광부 Lv100·모든 능력치+8)·dig(7스테이지 100회·이동속도+7%)·jug(카드 4종·쿨감+7%) — ttfAuto에서 판정, TT_S7·ttCardN 추가. 훈련장 trPet 버튼 삭제(petNow=petOf(me)), trCrit 토글(critRoll: !G.train||G.trCrit). 미해결: 6스테이지 군단 석궁병 순간이동처럼 빠른 이동 — casLegTick의 mv()가 속도 max(sp,d*3)라 진형 붕괴 후 도망/접근 시 초당 수백 px(수정 대기).
