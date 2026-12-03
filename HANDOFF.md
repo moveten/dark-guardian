@@ -302,3 +302,4 @@
 - v0.8.0.1064: 전사·드루이드 '거인왕 공격이 안 들어옴' — 원인은 기절: 몹 루프에서 stunT>0이면 gmbTick 전에 continue → 시전 중 예고가 멈추고 공격 수 최대 약 46% 감소(시뮬 39→21회/120초). casBusy에 gmb&&m.cs 추가(시전 중 기절 무시), GMB_STUN=.5로 거인왕 기절 상한. 수정 후 상시 기절 최악 조건에서도 39→32회. 참고: 휩쓸기는 보스 바로 아래 빈 반원(안전지대)이라 근접이 딱 붙어 있으면 원래 안 맞음(설계).
 - v0.8.0.1065: bRetry에서 prepMe 전에 saveChar()+autoBuyShop() (원래 quitToTitle에서만 호출).
 - v0.8.0.1066: 진짜 초반 원인 — gmCutStart의 me.god=GM_CUT_T+3(12초)가 컷신 건너뛰기(.gs) 때 그대로 남음 → gmbSpawn에서 me.god=2로 덮어씀. 우두머리는 플레이어 기절(fx.stun) 완전 무시(GMB_STUN 삭제). 각성 그림자 '성공 기절'(AWK.okStun 직접 대입)은 그대로 작동.
+- v0.8.0.1067: gmCutStart 무적 제거, gmbSpawn me.god=0. bossBusy(m)=casBusy||boss&&(cs|tel|cast|charge|ch|et|dash|spin) — 시전 중이면 기절 안 걸리고 걸려 있던 기절도 풀림(각성 성공 기절은 m.stunHard로 예외). applyDmg의 거인왕 기절 면역 제거(둔화 면역만 유지). 참고: 1064의 '기절 때문'은 거인왕이 원래 기절 면역이라 틀린 분석이었음. 가만히 선 시뮬(실제 updateMobs 루프·우리 편 정예 포함)에선 기술이 모두 맞음 → '중간중간 안 맞음'은 상황 정보 필요.

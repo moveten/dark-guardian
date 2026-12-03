@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1066</div>
+    <div class="ver" id="verT">v0.8.0.1067</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3286,7 +3286,8 @@ const casIv=m=>CAS_CFG.iv[Math.min(3,Math.max(1,m.ph|0||1))-1];
 function casFlash(m,col,nm,rgb,big){ const r0=m.r; efx.push({k:'ring',x:m.x,y:m.y,r0:r0*.5,r1:r0*3.2,t:0,life:.45,col,w:14}); later(.12,()=>efx.push({k:'ring',x:m.x,y:m.y,r0:r0*.5,r1:r0*4.6,t:0,life:.5,col,w:8}));
   burst(m.x,m.y,col,big?46:28,380); impact(m.x,m.y,rgb||'230,170,90',big?320:220); spark(m.x,m.y,'#fff0c0',16); G.shake=Math.max(G.shake,big?.8:.5); sfx('boss'); if(nm)addNum(m.x,m.y-m.r-34,nm,col,true); }
 const casBan=(t,s,du)=>{ banner(t,s); bannerT=du||1.8; };
-const casBusy=m=>(m.rk==='cas'&&!!(m.spin||m.hide||m.tel||m.charge||m.gt>0))||(!!m.gmb&&!!m.cs);   /* 거인왕도 기술 준비·시전 중에는 기절하지 않아요 (예고 범위가 멈춘 채 남지 않게) */   /* 카스텔이 기술을 쓰는 동안(준비·돌진·회전·숨기·성문)에는 기절해도 멈추지 않아요 */
+const casBusy=m=>(m.rk==='cas'&&!!(m.spin||m.hide||m.tel||m.charge||m.gt>0))||(!!m.gmb&&!!m.cs);   /* 거인왕도 기술 준비·시전 중에는 기절하지 않아요 (예고 범위가 멈춘 채 남지 않게) */
+const bossBusy=m=>casBusy(m)||(!!m.boss&&!!(m.cs||m.tel||m.cast||m.charge||m.ch||m.et||m.dash||m.spin));   /* 우두머리 공통: 기술 준비·시전 중에는 기절이 안 통해요 */   /* 카스텔이 기술을 쓰는 동안(준비·돌진·회전·숨기·성문)에는 기절해도 멈추지 않아요 */
 const casStat=(p,st,du)=>{ if(p.i===1)applyStatus(st,du); else if(p.i===2)pushEv(['x',2,st,du]); };
 /* ---- 공성장치 3종 ---- */
 const CAS_DV=['weak','slow','arrow'], CAS_DVN={weak:'파갑의 탑',slow:'족쇄의 탑',arrow:'공성 화살탑'}, CAS_DVC={weak:'#ff9a4a',slow:'#6fb8ff',arrow:'#ffd860'};
@@ -3499,7 +3500,7 @@ function awkSealEnd(m){ const c=m.cast||{k:'seal',abs:0}, left=G.mobs.filter(o=>
     else if(c.k==='lantern'){ awkAllStatus('doom',0); msg='☠️ 등불 실패! 그림자가 모두를 집어삼켰어요'; banner('☠️ 그림자 등불','등불을 끄지 못해 모두 쓰러졌어요'); }
     else { const hl=heal(.15); awkAllStatus('hblockp',10); awkAllStatus('mblock',10); msg=`💔 파편 ${fail}개 흡수! 보스 체력 +${Math.round(hl/m.max*100)}% · 10초 봉쇄(물약·치유 오라만 회복)`; if(fail>=2){ awkAllStatus('erode',10); msg+=' · 그림자 잠식 10초'; } if(fail>=3){ awkAllStatus('stun',2); msg+=' · 그림자 사슬 2초'; } banner('💔 심장 파편 흡수',`${fail}개가 보스에게 닿았어요`); }
     announce(msg,'#c090ff'); burst(m.x,m.y,'#8a6cff',50,360); impact(m.x,m.y,'160,120,255',260); G.shake=1; sfx('boss'); pushEv(['asf',c.k==='seal'?1:c.k==='lantern'?2:3,fail]); }
-  else { m.stunT=AWK.okStun; m.stunImm=0; awkCutinOk(c.k,m.ph); announce(`✨ ${AWCN[c.k]} 성공! 각성 그림자가 잠시 쓰러졌어요`,'#9fe08a'); burst(m.x,m.y,'#cfe0ff',30,300); G.shake=Math.max(G.shake,.6); pushEv(['asf',0,0,m.ph|0,c.k==='seal'?1:c.k==='lantern'?2:3]); }
+  else { m.stunT=AWK.okStun; m.stunHard=1; m.stunImm=0; awkCutinOk(c.k,m.ph); announce(`✨ ${AWCN[c.k]} 성공! 각성 그림자가 잠시 쓰러졌어요`,'#9fe08a'); burst(m.x,m.y,'#cfe0ff',30,300); G.shake=Math.max(G.shake,.6); pushEv(['asf',0,0,m.ph|0,c.k==='seal'?1:c.k==='lantern'?2:3]); }
   m.bt=Math.max(m.bt,1.2); m.sealT=AWK.sealCd*rand(.9,1.1); }
 /* 공허의 낙인: 플레이어마다 발밑에 원 → 안에 있으면 5초간 생명력(💔) 또는 마나(💧) 회복 봉쇄. 2페이즈 번갈아(18초) · 3페이즈 둘 다(14초) */
 function awkBrand(m,best){ const pl1=playersForAI().filter(p=>p.i<10); if(!pl1.length){ m.brT=4; return; }
@@ -3760,7 +3761,7 @@ function gmCutUi(on){ let el=document.getElementById('gmCut'); if(!on){ if(el)el
   if(el)return; el=document.createElement('div'); el.id='gmCut'; el.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none';
   el.innerHTML='<div class="gt" style="position:absolute;left:0;right:0;top:0;height:0;background:#000"></div><div class="gb" style="position:absolute;left:0;right:0;bottom:0;height:0;background:#000"></div><div class="gf" style="position:absolute;inset:0;background:#000;opacity:0"></div><div class="gw" style="position:absolute;inset:0;background:#dff4ff;opacity:0"></div><button type="button" class="gs" style="position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 54px);pointer-events:auto;padding:7px 14px;border-radius:16px;border:1px solid #8a7a60;background:rgba(10,8,7,.7);color:#e9d9b4;font-size:13px">건너뛰기 ⏭</button>';
   document.body.appendChild(el); el.querySelector('.gs').onclick=()=>{ if(G.gmCut)G.gmCut.t=Math.max(G.gmCut.t,GM_CUT_T); }; }
-function gmCutStart(){ G.gmCut={t:0,cam:{x:500,y:330},sw:0,sh:0}; gmCutUi(true); for(const k of ['relics_s7','boss_7_bare'])sprGet(k); try{ const im=new Image(); im.src='img/field_7_2.jpg'; }catch(e){} G.mobs.length=0; me.god=Math.max(me.god||0,GM_CUT_T+3); gmLootSweep(); }
+function gmCutStart(){ G.gmCut={t:0,cam:{x:500,y:330},sw:0,sh:0}; gmCutUi(true); for(const k of ['relics_s7','boss_7_bare'])sprGet(k); try{ const im=new Image(); im.src='img/field_7_2.jpg'; }catch(e){} G.mobs.length=0; gmLootSweep(); }
 /* 성채 구역에 떨어진 아이템은 거인왕 전장(절벽 아래)으로 넘어가지 않게: 성채가 모두 무너지는 순간 자동으로 줍고, 가방이 가득 차서 못 주운 건 절벽 아래 입구 쪽에 모아 둬요 */
 function gmLootSweep(){ if(G.mode==='guest')return; const L=ground.filter(g=>!g.carry); if(!L.length)return; const T0=toast, S0=AUD.sfx; let got=0, left=0;
   toast=()=>{}; AUD.sfx=()=>{}; try{ for(const g of L){ pickUp(g); if(ground.includes(g)){ g.x=clamp(GM_ARENA.x-150+(left%8)*42,40,WW-40); g.y=Math.min(WH-30,GM_CLIFF+150+Math.floor(left/8)*34); left++; } else got++; } } finally{ toast=T0; AUD.sfx=S0; }
@@ -3843,7 +3844,7 @@ function gmArenaClamp(o){ if(o.y<GM_CLIFF+20)o.y=GM_CLIFF+20; const dx=o.x-GM_AR
 function gmbSpawn(){ const pn=1+(G.gmPen||0), m=spawnMob(gmbTy(),GM_ARENA.x,GM_ARENA.y-100,false);
   m.gmb=1; m.boss=true; m.gmt=1; m.hp=m.max=GMB_HP*pn; m.dmg0=RAIDB()*GMB_RDM*pn; m.dmg=m.dmg0; m.spd=0; m.r=80; m.xp=Math.round(m.xp); m.fa=Math.PI/2; m.ph=1; m.cs=null; m.gap=2.5; m.cdk={slam:3,sweep:6,wave:5,bash:7,flame:9,tomb:11,roar:16,summon:10,ult:25}; m.stn=0; m.bt=99;
   G.gmB=m; G.gmTel=[]; G.gmTomb=[]; G.gmFl=[]; for(const k of ['boss_7','boss_7_atk','boss_7_hurt','boss_7_ult','boss_7_sw1','boss_7_sw2','boss_7_sw3','relics_s7','skill_tomb','skill_tomb_fall','skill_wave','skill_wave_crack','fx_gm_flame'])sprGet(k);
-  sfx('boss'); G.shake=Math.max(G.shake,.8); me.god=2; }   /* 등장 컷신 무적(최대 12초)을 여기서 2초로 줄여요 — 컷신을 건너뛰면 무적이 전투 초반까지 남아 기술이 안 맞았어요 */
+  sfx('boss'); G.shake=Math.max(G.shake,.8); me.god=0; }   /* 거인왕 전투는 무적 없이 바로 시작 (등장 장면 무적이 남지 않게 0으로) */
 /* ===== 묘비 (거인왕 기술) — 하늘에서 떨어져 땅에 박힌 뒤 5초간 서 있음 =====
    박힐 때 최대 체력 1% → 0.5초마다 2배씩(1·2·4·8%…) 올라가는 장판 피해 · 맞을 때마다 7초 회복 금지(물약·치유 오라만 회복) */
 const GMT_DROP=.3, GMT_LIFE=5, GMT_IV=.5, GMT_BLK=7, GMT_MAX=.32;   /* 묘비 장판 피해는 최대 체력의 32%에서 멈춤 */
@@ -4197,7 +4198,7 @@ function updateMobs(dt){
     m.cd-=dt*sf0*(m.rT>0?1-(m.rA||0):1); m.atk=Math.max(0,m.atk-dt); m.flash=Math.max(0,m.flash-dt); m.anim+=dt*sf;
     if(m.stunImm>0)m.stunImm-=dt;
     if(m.scare){ trScareTick(m,dt); continue; }
-    if(m.stunT>0){ if(casBusy(m)){ m.stunT=0; } else { m.stunT-=dt; m.cd=Math.max(m.cd,.3); continue; } }   /* 회전 기술 중에는 기절해도 멈추지 않아요 (멈추면 빨간 칸만 남고 피해가 안 들어가요) */
+    if(m.stunT>0){ if(bossBusy(m)&&!m.stunHard){ m.stunT=0; } else { m.stunT-=dt; if(m.stunT<=0)m.stunHard=0; m.cd=Math.max(m.cd,.3); continue; } }   /* 회전 기술 중에는 기절해도 멈추지 않아요 (멈추면 빨간 칸만 남고 피해가 안 들어가요) */
     if(m.dev){ casDevTick(m,dt); continue; }
     if(m.gmc){ gmcTick(m,dt); continue; }
     if(m.gmg){ gmgTick(m,dt,pls,sf); continue; }
@@ -4404,14 +4405,14 @@ function applyDmg(m,dmg,slow,fx){
   if(m.leg)dmg=casLegDmg(m,dmg);
   if(!(dmg>0))return;
   if(m.scare)m.scLast=T;
-  if(m.gmb){ slow=0; if(fx&&fx.stun){ fx={...fx}; delete fx.stun; } }
+  if(m.gmb)slow=0;   /* 거인왕: 둔화 면역 · 기절은 기술 준비·시전 중이 아닐 때만 (bossBusy) */
   if(m.dev||m.leg||m.gmc||m.gmg||m.gmo){ slow=0; if(fx&&fx.stun){ fx={...fx}; delete fx.stun; } }   /* 공성장치: 피해는 받지만 기절·둔화·밀림 등 군중 제어에는 면역 */
   if(m.dfM>1)dmg/=m.dfM;
   if(m.vuln&&m.vuln.t>0)dmg*=1+m.vuln.v;
   if(m.bar>0){ const a=Math.min(m.bar,dmg); m.bar-=a; dmg-=a; if(!(dmg>0)){ m.flash=.12; return; } }   /* 보호막 */   /* 위압 함성: 받는 모든 피해 증가 (파티원 피해 포함) */
   m.hp-=dmg; if((m.rk==='awk'&&!m.fake)||m.rk==='cas'){ const fl=m.rk==='cas'?casFloor(m):awkFloor(m); if(fl>0&&m.hp<m.max*fl)m.hp=m.max*fl-1; }   /* 다음 페이즈 문턱에서 한 번 멈춤 → 페이즈 전환 */
   m.flash=.12; if(slow){m.slowT=Math.max(m.slowT,slow); m.slowMax=Math.max(m.slowMax||0,slow);}
-  if(fx){ if(fx.stun){ if(m.boss){ /* 우두머리는 기절하지 않아요 — 기절 효과가 있어도 기술을 그대로 써요 */ } else { m.stunT=Math.max(m.stunT||0,fx.stun); if(m.et)m.et=null; if(m.ch)m.ch=null; if(m.dash)m.dash=null; } }   /* 일반·정예 몹만 기절 (우두머리는 기절 무시) */ if(fx.burn){ m.burnT=Math.max(m.burnT||0,fx.burn); m.burnD=Math.max(m.burnD||0,fx.bd||0); m.bt=m.bt>0?m.bt:.3; m.bl=fx.bl?1:0; } }
+  if(fx){ if(fx.stun){ if(m.boss){ if(!(m.stunImm>0)&&!bossBusy(m)){ m.stunT=Math.max(m.stunT||0,fx.stun); m.stunImm=fx.stun+2.5; addNum(m.x,m.y-m.r-22,'💫 기절!','#ffd84a',true); } } else { m.stunT=Math.max(m.stunT||0,fx.stun); if(m.et)m.et=null; if(m.ch)m.ch=null; if(m.dash)m.dash=null; } }   /* 우두머리도 기절함 — 단, 기술 준비·시전 중엔 안 통함 (기절이 끝난 뒤 2.5초는 다시 기절하지 않아 연속 기절 방지) */ if(fx.burn){ m.burnT=Math.max(m.burnT||0,fx.burn); m.burnD=Math.max(m.burnD||0,fx.bd||0); m.bt=m.bt>0?m.bt:.3; m.bl=fx.bl?1:0; } }
   if(m.hp<=0) killMob(m);
 }
 function killMob(m){
