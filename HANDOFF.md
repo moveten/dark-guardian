@@ -300,3 +300,4 @@
 - v0.8.0.1062: rkSnap data.ml=광부 레벨(>1일 때만, DB 스키마 변경 없음 · data 해시가 바뀌어 다음 업로드 때 반영), rkHeadHtml에서 'Lv N ⛏️ 광부 Lv M 칭호' 순. 능력 탭 이동 속도 부호 처리(랭킹 스냅샷도), 마나 회복 패널티 시 ((1+mr/100)*mrx-1)*100% + '(패널티 적용)'.
 - v0.8.0.1063: gmCutStart에서 gmLootSweep() — ground 전부 pickUp(토스트·효과음 잠시 끔, 요약 토스트 1번), 못 주운 건 GM_CLIFF+150 아래 입구에 8칸씩 줄 세움. dropItem: 7스테이지 G.gmDone 이후 y≥GM_CLIFF+24.
 - v0.8.0.1064: 전사·드루이드 '거인왕 공격이 안 들어옴' — 원인은 기절: 몹 루프에서 stunT>0이면 gmbTick 전에 continue → 시전 중 예고가 멈추고 공격 수 최대 약 46% 감소(시뮬 39→21회/120초). casBusy에 gmb&&m.cs 추가(시전 중 기절 무시), GMB_STUN=.5로 거인왕 기절 상한. 수정 후 상시 기절 최악 조건에서도 39→32회. 참고: 휩쓸기는 보스 바로 아래 빈 반원(안전지대)이라 근접이 딱 붙어 있으면 원래 안 맞음(설계).
+- v0.8.0.1065: bRetry에서 prepMe 전에 saveChar()+autoBuyShop() (원래 quitToTitle에서만 호출).
