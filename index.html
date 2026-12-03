@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1065</div>
+    <div class="ver" id="verT">v0.8.0.1066</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3843,7 +3843,7 @@ function gmArenaClamp(o){ if(o.y<GM_CLIFF+20)o.y=GM_CLIFF+20; const dx=o.x-GM_AR
 function gmbSpawn(){ const pn=1+(G.gmPen||0), m=spawnMob(gmbTy(),GM_ARENA.x,GM_ARENA.y-100,false);
   m.gmb=1; m.boss=true; m.gmt=1; m.hp=m.max=GMB_HP*pn; m.dmg0=RAIDB()*GMB_RDM*pn; m.dmg=m.dmg0; m.spd=0; m.r=80; m.xp=Math.round(m.xp); m.fa=Math.PI/2; m.ph=1; m.cs=null; m.gap=2.5; m.cdk={slam:3,sweep:6,wave:5,bash:7,flame:9,tomb:11,roar:16,summon:10,ult:25}; m.stn=0; m.bt=99;
   G.gmB=m; G.gmTel=[]; G.gmTomb=[]; G.gmFl=[]; for(const k of ['boss_7','boss_7_atk','boss_7_hurt','boss_7_ult','boss_7_sw1','boss_7_sw2','boss_7_sw3','relics_s7','skill_tomb','skill_tomb_fall','skill_wave','skill_wave_crack','fx_gm_flame'])sprGet(k);
-  sfx('boss'); G.shake=Math.max(G.shake,.8); me.god=Math.max(me.god||0,2); }
+  sfx('boss'); G.shake=Math.max(G.shake,.8); me.god=2; }   /* 등장 컷신 무적(최대 12초)을 여기서 2초로 줄여요 — 컷신을 건너뛰면 무적이 전투 초반까지 남아 기술이 안 맞았어요 */
 /* ===== 묘비 (거인왕 기술) — 하늘에서 떨어져 땅에 박힌 뒤 5초간 서 있음 =====
    박힐 때 최대 체력 1% → 0.5초마다 2배씩(1·2·4·8%…) 올라가는 장판 피해 · 맞을 때마다 7초 회복 금지(물약·치유 오라만 회복) */
 const GMT_DROP=.3, GMT_LIFE=5, GMT_IV=.5, GMT_BLK=7, GMT_MAX=.32;   /* 묘비 장판 피해는 최대 체력의 32%에서 멈춤 */
@@ -3912,7 +3912,6 @@ function gmbTick(m,dt,pls){ m.kx=m.ky=0; m.dvx=m.dvy=0; if(G.phase!=='boss')retu
   else tel={sh:'circ',x:best.x,y:best.y,r:62,dur:S.tel};
   { const N=GMB_NM[k]; if(k==='tomb')gmTombCut(); else if(k==='flame')gmFlameCut(); else if(N)casBan(N[0],N[1],1.6); }   /* 기술 이름 표시 (카스텔 철퇴 회전처럼) */
   m.cs={k,t:0,dur:S.tel,mult:S.mult,stun:k==='bash'?2:0,fear:S.fear||0,bleed:S.bleed||0,tel}; for(const o of (Array.isArray(tel)?tel:[tel]))gmbTel(m,o); if(k==='flame'){ m.cs.dur=99; m.cs.n=0; G.gmFl=[]; } }
-const GMB_STUN=.5;   /* 거인왕이 기절하는 최대 시간(초) — 기술 시전 중에는 기절하지 않음 */
 const GMB_TEL3={wave:1.1,sweep:1.3};   /* 3페이즈 시전 시간 (검기 1.1초 · 휩쓸기 1.3초) */
 const GMB_SWR=[200,400], GMB_SWH=70;   /* 휩쓸기 범위: 시작 쪽 반지름 200 → 끝 쪽 400 · 보스 정면(절벽선 가운데)에 반지름 70 반원은 비어 있는 안전지대 */
 function gmSwR(o,a){ const c=Math.cos(a), f=o.sw>0?(1-c)/2:(1+c)/2; return o.rs+(o.re-o.rs)*f; }
@@ -4412,7 +4411,7 @@ function applyDmg(m,dmg,slow,fx){
   if(m.bar>0){ const a=Math.min(m.bar,dmg); m.bar-=a; dmg-=a; if(!(dmg>0)){ m.flash=.12; return; } }   /* 보호막 */   /* 위압 함성: 받는 모든 피해 증가 (파티원 피해 포함) */
   m.hp-=dmg; if((m.rk==='awk'&&!m.fake)||m.rk==='cas'){ const fl=m.rk==='cas'?casFloor(m):awkFloor(m); if(fl>0&&m.hp<m.max*fl)m.hp=m.max*fl-1; }   /* 다음 페이즈 문턱에서 한 번 멈춤 → 페이즈 전환 */
   m.flash=.12; if(slow){m.slowT=Math.max(m.slowT,slow); m.slowMax=Math.max(m.slowMax||0,slow);}
-  if(fx){ if(fx.stun){ if(m.boss){ if(!(m.stunImm>0)&&!casBusy(m)){ const sd=m.gmb?Math.min(fx.stun,GMB_STUN):fx.stun; m.stunT=Math.max(m.stunT||0,sd); m.stunImm=sd+2.5; addNum(m.x,m.y-m.r-22,'💫 기절!','#ffd84a',true); } } else { m.stunT=Math.max(m.stunT||0,fx.stun); if(m.et)m.et=null; if(m.ch)m.ch=null; if(m.dash)m.dash=null; } }   /* 우두머리도 기절함 (기절이 끝난 뒤 2.5초는 다시 기절하지 않아 연속 기절 방지) */ if(fx.burn){ m.burnT=Math.max(m.burnT||0,fx.burn); m.burnD=Math.max(m.burnD||0,fx.bd||0); m.bt=m.bt>0?m.bt:.3; m.bl=fx.bl?1:0; } }
+  if(fx){ if(fx.stun){ if(m.boss){ /* 우두머리는 기절하지 않아요 — 기절 효과가 있어도 기술을 그대로 써요 */ } else { m.stunT=Math.max(m.stunT||0,fx.stun); if(m.et)m.et=null; if(m.ch)m.ch=null; if(m.dash)m.dash=null; } }   /* 일반·정예 몹만 기절 (우두머리는 기절 무시) */ if(fx.burn){ m.burnT=Math.max(m.burnT||0,fx.burn); m.burnD=Math.max(m.burnD||0,fx.bd||0); m.bt=m.bt>0?m.bt:.3; m.bl=fx.bl?1:0; } }
   if(m.hp<=0) killMob(m);
 }
 function killMob(m){
