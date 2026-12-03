@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1062</div>
+    <div class="ver" id="verT">v0.8.0.1063</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3760,7 +3760,11 @@ function gmCutUi(on){ let el=document.getElementById('gmCut'); if(!on){ if(el)el
   if(el)return; el=document.createElement('div'); el.id='gmCut'; el.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none';
   el.innerHTML='<div class="gt" style="position:absolute;left:0;right:0;top:0;height:0;background:#000"></div><div class="gb" style="position:absolute;left:0;right:0;bottom:0;height:0;background:#000"></div><div class="gf" style="position:absolute;inset:0;background:#000;opacity:0"></div><div class="gw" style="position:absolute;inset:0;background:#dff4ff;opacity:0"></div><button type="button" class="gs" style="position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 54px);pointer-events:auto;padding:7px 14px;border-radius:16px;border:1px solid #8a7a60;background:rgba(10,8,7,.7);color:#e9d9b4;font-size:13px">건너뛰기 ⏭</button>';
   document.body.appendChild(el); el.querySelector('.gs').onclick=()=>{ if(G.gmCut)G.gmCut.t=Math.max(G.gmCut.t,GM_CUT_T); }; }
-function gmCutStart(){ G.gmCut={t:0,cam:{x:500,y:330},sw:0,sh:0}; gmCutUi(true); for(const k of ['relics_s7','boss_7_bare'])sprGet(k); try{ const im=new Image(); im.src='img/field_7_2.jpg'; }catch(e){} G.mobs.length=0; me.god=Math.max(me.god||0,GM_CUT_T+3); }
+function gmCutStart(){ G.gmCut={t:0,cam:{x:500,y:330},sw:0,sh:0}; gmCutUi(true); for(const k of ['relics_s7','boss_7_bare'])sprGet(k); try{ const im=new Image(); im.src='img/field_7_2.jpg'; }catch(e){} G.mobs.length=0; me.god=Math.max(me.god||0,GM_CUT_T+3); gmLootSweep(); }
+/* 성채 구역에 떨어진 아이템은 거인왕 전장(절벽 아래)으로 넘어가지 않게: 성채가 모두 무너지는 순간 자동으로 줍고, 가방이 가득 차서 못 주운 건 절벽 아래 입구 쪽에 모아 둬요 */
+function gmLootSweep(){ if(G.mode==='guest')return; const L=ground.filter(g=>!g.carry); if(!L.length)return; const T0=toast, S0=AUD.sfx; let got=0, left=0;
+  toast=()=>{}; AUD.sfx=()=>{}; try{ for(const g of L){ pickUp(g); if(ground.includes(g)){ g.x=clamp(GM_ARENA.x-150+(left%8)*42,40,WW-40); g.y=Math.min(WH-30,GM_CLIFF+150+Math.floor(left/8)*34); left++; } else got++; } } finally{ toast=T0; AUD.sfx=S0; }
+  if(got)later(.6,()=>toast(`🎒 성채 구역에 떨어진 아이템 ${got}개를 주웠어요`,'#e0c080')); if(left)later(1.2,()=>toast(`가방이 가득 차서 ${left}개는 거인왕 전장 입구에 모아 두었어요`,'#e07060')); if(got)sfx('pick'); }
 function gmArenaSwap(){ const c=G.gmCut; c.sw=1; G.gmArena=1; VY=GM_ARENA.y; CAS_T.y=VY+CAS_Y; CAS_HY=VY+14; G.castle=null; G.gmDw=null; G.gmc=[]; G.gmDoor=null; G.gmStones=null; G.gmRuins=null; G.mobs.length=0; me.x=500; me.y=1020; me.dead=false;
   if(G.gal){ let n=0; for(const a of G.gal){ if(a.dead)continue; a.x=500+(n-1)*70; a.y=1080; a.seal=null; n++; } } try{ fieldGet(themeIdx); }catch(e){} c.cam={x:500,y:690}; }
 function gmCutTick(dt){ const c=G.gmCut; c.t+=dt; const t=c.t, el=document.getElementById('gmCut'); if(!el){ gmCutUi(true); return; }
@@ -4478,6 +4482,7 @@ function rollRarity(tier,ilvl,cap){
   if(r<pu)return 3; if(r<pu+pr)return 2; if(r<pu+pr+pm)return 1; if(r<pu+pr+pm+pn)return 0; return -1;
 }
 function dropItem(it,x,y){
+  if(G.stg&&G.stg.gm&&G.gmDone)y=Math.max(y,GM_CLIFF+24);   /* 거인왕 전장: 절벽 위(못 가는 곳)에 떨어지지 않게 */
   ground.push({it,x:clamp(x,20,WW-20),y:clamp(y,20,WH-20),t:0});
   G.stDrops=(G.stDrops||0)+1;
   if(it.rar>=2){ if(it.rar>=3)toast('아이템이 떨어졌습니다!',rcol(it),'drop',it.rar>=4); sfx('rare'); G.flash=Math.max(G.flash||0,it.rar>=3?.5:.2); }

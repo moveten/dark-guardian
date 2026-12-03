@@ -298,3 +298,4 @@
 - v0.8.0.1060: 칭호 lode(광부 Lv100·모든 능력치+8)·dig(7스테이지 100회·이동속도+7%)·jug(카드 4종·쿨감+7%) — ttfAuto에서 판정, TT_S7·ttCardN 추가. 훈련장 trPet 버튼 삭제(petNow=petOf(me)), trCrit 토글(critRoll: !G.train||G.trCrit). 미해결: 6스테이지 군단 석궁병 순간이동처럼 빠른 이동 — casLegTick의 mv()가 속도 max(sp,d*3)라 진형 붕괴 후 도망/접근 시 초당 수백 px(수정 대기).
 - v0.8.0.1061: casLegTick mv()에 fix 인자 — 진형 붕괴 후 방패병(58)·석궁병 도망(48)/접근(44)은 고정 속도, 진형 유지 이동만 max(sp,d*3) 유지.
 - v0.8.0.1062: rkSnap data.ml=광부 레벨(>1일 때만, DB 스키마 변경 없음 · data 해시가 바뀌어 다음 업로드 때 반영), rkHeadHtml에서 'Lv N ⛏️ 광부 Lv M 칭호' 순. 능력 탭 이동 속도 부호 처리(랭킹 스냅샷도), 마나 회복 패널티 시 ((1+mr/100)*mrx-1)*100% + '(패널티 적용)'.
+- v0.8.0.1063: gmCutStart에서 gmLootSweep() — ground 전부 pickUp(토스트·효과음 잠시 끔, 요약 토스트 1번), 못 주운 건 GM_CLIFF+150 아래 입구에 8칸씩 줄 세움. dropItem: 7스테이지 G.gmDone 이후 y≥GM_CLIFF+24.
