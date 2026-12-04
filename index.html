@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1077</div>
+    <div class="ver" id="verT">v0.8.0.1078</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4668,9 +4668,10 @@ function updateMe(dt){
   autoPick(); autoSkills(dt);
   if(me.atkCd<=0&&!(me.stun>0)&&nearestMob(me.x,me.y,atkRg(me))) tryUse('atk',true);
 }
+const LOOT_DELAY=.8;   /* 떨어진 아이템은 이 시간(초) 동안 바닥에 머문 뒤에 주워져요 — 무엇이 떨어졌는지 보이게 (펫·소환수 줍기도 같음) */
 function autoPick(){
   if(G.phase==='clear'){ for(const g of ground){ if(g.carry)continue; const d=hyp(g.x-me.x,g.y-me.y); if(d<220&&d>30){ const k=Math.min(d-28,260*.016); g.x+=(me.x-g.x)/d*k; g.y+=(me.y-g.y)/d*k; } } }
-  for(let i=ground.length-1;i>=0;i--){const g=ground[i]; if(g.carry){ if((minions.includes(g.carry)&&g.carry.fe&&g.carry.fe.g===g)||(g.carry===PET&&PET.fe&&PET.fe.g===g))continue; g.carry=null; } if(hyp(g.x-me.x,g.y-me.y)<42+(me.D.pr||0)){
+  for(let i=ground.length-1;i>=0;i--){const g=ground[i]; if(g.carry){ if((minions.includes(g.carry)&&g.carry.fe&&g.carry.fe.g===g)||(g.carry===PET&&PET.fe&&PET.fe.g===g))continue; g.carry=null; } if((g.t||0)>=LOOT_DELAY&&hyp(g.x-me.x,g.y-me.y)<42+(me.D.pr||0)){
     if(lootFull(g.it)){ if(!g.warned){g.warned=1; toast(isGem(g.it)?'기타 칸이 가득 찼어요':'가방이 가득 찼어요','#e07060');} continue; } /* 가방이 가득 차도 자동 판매 대상은 줍는 즉시 팔리므로 주울 수 있음 */
     pickUp(g);} }
 }
@@ -5092,7 +5093,7 @@ function rvFetch(mn,dt,t){
   if(t&&hyp(t.x-mn.x,t.y-mn.y)<t.r+mn.r+36)return null;   /* 몹과 맞붙은 중이면 계속 싸워요 */
   const full=me.inv.indexOf(null)<0; let best=null,bd=1e9;
   for(const g of ground){
-    if(g.carry||g.warned||me.pickT===g)continue;
+    if(g.carry||g.warned||me.pickT===g||(g.t||0)<LOOT_DELAY)continue;
     const dm=hyp(g.x-me.x,g.y-me.y); if(dm<70||dm>420)continue;   /* 드루이드가 바로 줍는 거리 안이거나 너무 먼 아이템은 제외 */
     if(lootFull(g.it))continue;
     if(minions.some(q=>q!==mn&&q.fe&&q.fe.g===g)||(PET.fe&&PET.fe.g===g))continue;
@@ -5106,7 +5107,7 @@ const PET={on:false,x:0,y:0,face:0,an:0,fe:null,cd1:0,cd2:0,fx:[],mk:[],mv:0,sca
 function petDrop(){ const f=PET.fe; PET.fe=null; if(f&&f.g&&f.g.carry===PET)f.g.carry=null; }
 function petStart(){ const e=petNow(); PET.on=!!e; PET.fe=null; PET.mk.length=0; PET.fx.length=0; PET.lg=null; PET.sq=null; PET.tc={sl:3,sd:5,ek:7}; PET.cast=0; PET.scan=0; PET.mv=0; PET.kc=3; if(e&&me){ PET.x=me.x-28; PET.y=me.y+8; PET.cd1=3; PET.cd2=5; } }
 function petFind(f){ if(!ground.length)return; let best=null,bd=1e9;
-  for(const g of ground){ if(g.carry||g.warned||me.pickT===g)continue; const dm=hyp(g.x-me.x,g.y-me.y); if(dm<70||dm>f.rad)continue;   /* 내가 바로 줍는 거리 안이거나 탐색 반경 밖은 제외 */
+  for(const g of ground){ if(g.carry||g.warned||me.pickT===g||(g.t||0)<LOOT_DELAY)continue; const dm=hyp(g.x-me.x,g.y-me.y); if(dm<70||dm>f.rad)continue;   /* 내가 바로 줍는 거리 안이거나 탐색 반경 밖은 제외 */
     if(lootFull(g.it)||minions.some(q=>q.fe&&q.fe.g===g))continue; const d=hyp(g.x-PET.x,g.y-PET.y); if(d<bd){bd=d;best=g;} }
   if(best)PET.fe={g:best,ph:0,t:0}; }
 const petCombat=()=>G.phase==='wave'||G.phase==='boss'||G.phase==='clear';
