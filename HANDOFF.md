@@ -312,3 +312,4 @@
 - v0.8.0.1074: PH_INV .5→1.
 - v0.8.0.1075: 거인왕 컷신 .gs 버튼 정중앙(left/top 50% translate), 글자 17·굵게·금색 테두리.
 - v0.8.0.1076: gmbFloor(m) 추가(70%/35%), applyDmg 문턱 멈춤에 m.gmb 포함 → 큰 피해도 문턱에서 멈추고 다음 gmbTick에서 페이즈 전환+PH_INV 무적. 카스텔·각성은 원래 문턱 멈춤 있었음.
+- v0.8.0.1077: GMB_HP 4e8→6e8. ragnarok rg/판정/이펙트 반경 380→190. gm_amu SPFX ap d.cdm+=20(fx의 cdm 굴림 삭제), gmoff_necro 이름 '거인왕의 등불'·ap d.sk.soulbolt+=4(fx skSoul 삭제). gmFix2(it)로 기존 아이템의 cdm/soulbolt 줄 삭제·이름 변경. UNQIMG에 '거인왕의 등불' 추가.
