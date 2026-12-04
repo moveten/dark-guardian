@@ -310,3 +310,4 @@
 - v0.8.0.1072: 페이즈 전환 무적 제거 — casPhase m.inv 2.2→0, awk 페이즈 전환 m.inv 2.2→0, gmbTick 페이즈 m.inv 1.5→0. 군단 숨기(casLegStart inv 1e9)·awk 시전(cast) 무적·회전(CAS_CFG.spin.inv)은 기술 일부라 유지.
 - v0.8.0.1073: PH_INV=.5 공통 상수 — casPhase·awkPhase·gmbTick 페이즈 전환 m.inv=PH_INV. 거인왕은 페이즈 문턱 멈춤 장치 없음(한 번에 70→35% 아래면 2페이즈 건너뜀) — 미결.
 - v0.8.0.1074: PH_INV .5→1.
+- v0.8.0.1075: 거인왕 컷신 .gs 버튼 정중앙(left/top 50% translate), 글자 17·굵게·금색 테두리.
