@@ -314,3 +314,4 @@
 - v0.8.0.1076: gmbFloor(m) 추가(70%/35%), applyDmg 문턱 멈춤에 m.gmb 포함 → 큰 피해도 문턱에서 멈추고 다음 gmbTick에서 페이즈 전환+PH_INV 무적. 카스텔·각성은 원래 문턱 멈춤 있었음.
 - v0.8.0.1077: GMB_HP 4e8→6e8. ragnarok rg/판정/이펙트 반경 380→190. gm_amu SPFX ap d.cdm+=20(fx의 cdm 굴림 삭제), gmoff_necro 이름 '거인왕의 등불'·ap d.sk.soulbolt+=4(fx skSoul 삭제). gmFix2(it)로 기존 아이템의 cdm/soulbolt 줄 삭제·이름 변경. UNQIMG에 '거인왕의 등불' 추가.
 - v0.8.0.1078: LOOT_DELAY=.8 — autoPick·소환수(mnFind)·petFind는 g.t<0.8인 바닥 아이템 무시. 직접 눌러 줍기(me.pickT)·gmLootSweep은 대기 없음. 금액 입력 팝업 A/B 시안은 선택 대기.
+- v0.8.0.1079: sendGold 금액 칸 readonly → 누르면 gsAmtPop(S,t,v0,done) 팝업(class ipop mdl, position fixed z40, 위쪽 11vh, inputmode numeric, 천 단위 쉼표, 보유액 초과 자동 제한). 메인 모달은 amt 변수로 관리.

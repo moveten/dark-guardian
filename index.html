@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1078</div>
+    <div class="ver" id="verT">v0.8.0.1079</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -6771,6 +6771,21 @@ function renderStore(){ const S=getStore(); markTabs(); storeHead();
   const asn=pq('#aSend'); if(asn)asn.onclick=()=>sendPick();
   const asl=pq('#aSell'); if(asl)asl.onclick=()=>sellBtn(asl);
   const ass=pq('#aShardSell'); if(ass)ass.onclick=()=>sellShard(); const aos=pq('#aOreSell'); if(aos)aos.onclick=()=>sellOre(); const ags=pq('#aGemSell'); if(ags)ags.onclick=()=>sellGem(); }
+/* 골드 보내기 · 금액 입력 팝업: 화면 위쪽(26%)에 떠서 폰 숫자 키보드에 가리지 않아요 */
+function gsAmtPop(S,t,v0,done){ const o=document.createElement('div'); o.className='ipop mdl'; o.style.cssText='position:fixed;z-index:40;align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 11vh)';
+  o.innerHTML=`<div class="card" style="border:1px solid #c9a860">
+    <h3 style="margin:0 0 4px">💰 보낼 금액</h3><p class="meta" style="margin:0 0 10px">받는 곳 · <b style="color:var(--gold)">${t?tgName(t):'-'}</b> · 보유 ${(S.gold|0).toLocaleString()}G</p>
+    <input id="gpIn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${v0>0?v0.toLocaleString():''}" placeholder="0" style="width:100%;box-sizing:border-box;padding:10px 12px;font-size:28px;font-weight:800;text-align:right;border-radius:10px;border:1px solid #c9a860;background:#0f0b09;color:#fff">
+    <div style="margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><button class="btn" data-p="10">+10%</button><button class="btn" data-p="25">+25%</button><button class="btn" data-p="all">전부</button></div>
+    <p class="meta" id="gpMsg" style="min-height:16px;margin:0 0 6px;color:#ff8a7a"></p>
+    <div class="row2"><button class="btn" id="gpNo">취소</button><button class="btn primary" id="gpOk">확인</button></div></div>`;
+  document.body.appendChild(o); const inp=o.querySelector('#gpIn'), num=()=>Math.floor(+String(inp.value).replace(/[^0-9]/g,'')||0), fmt=n=>n>0?n.toLocaleString():'';
+  inp.oninput=()=>{ const n=Math.min(num(),S.gold|0); inp.value=fmt(n); };
+  o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const p=b.dataset.p; inp.value=fmt(p==='all'?(S.gold|0):Math.min(S.gold|0,num()+Math.floor((S.gold|0)*(+p)/100))); });
+  const close=()=>{ inp.blur(); o.remove(); };
+  o.querySelector('#gpNo').onclick=close; o.onclick=e=>{ if(e.target===o)close(); };
+  o.querySelector('#gpOk').onclick=()=>{ const n=num(); if(n<=0){ o.querySelector('#gpMsg').textContent='금액을 입력해 주세요'; return; } done(Math.min(n,S.gold|0)); close(); };
+  setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} },60); }
 function sendGold(){
   const S=sheetMode==='store'?getStore():me;
   if(S===me&&G.mode!=='solo'&&!G.titleSheet&&G.inGame){ sheetToast('온라인 중에는 골드를 보낼 수 없어요','#ff8a7a'); return; }
@@ -6778,13 +6793,14 @@ function sendGold(){
   if(!tg.length){ sheetToast('보낼 곳이 없어요','#ff8a7a'); return; }
   const have=S.gold|0; let to=tg[0].id;
   const rows=tg.map(t=>`<button class="btn gsT" data-to="${t.id}" style="text-align:left">${tgLabel(t,`(${(t.o.gold|0).toLocaleString()}G)`)}</button>`).join('');
-  modal(`<h3>💰 골드 보내기</h3><p class="meta" style="margin:0 0 8px">${S===me?'보유':'공유보관함 보유'} ${have.toLocaleString()}G · 받을 곳을 고르세요</p><div class="col" style="margin-bottom:8px">${rows}</div><input id="gsAmt" type="number" inputmode="numeric" min="1" max="${have}" placeholder="보낼 금액" style="width:100%;box-sizing:border-box;padding:11px;font-size:16px;border-radius:8px;border:1px solid var(--line2);background:#0f0b09;color:#fff"><div class="row2" style="margin:8px 0"><button class="btn" data-q="p10">+10%</button><button class="btn" data-q="p25">+25%</button><button class="btn" data-q="all">전부</button></div><p class="meta" id="gsMsg" style="min-height:18px;margin:0 0 6px;color:#ff8a7a"></p><div class="row2"><button class="btn" id="gsNo">취소</button><button class="btn primary" id="gsGo">보내기</button></div>`,m=>{
+  modal(`<h3>💰 골드 보내기</h3><p class="meta" style="margin:0 0 8px">${S===me?'보유':'공유보관함 보유'} ${have.toLocaleString()}G · 받을 곳을 고르세요</p><div class="col" style="margin-bottom:8px">${rows}</div><input id="gsAmt" type="text" readonly placeholder="보낼 금액 (눌러서 입력)" style="width:100%;box-sizing:border-box;padding:11px;font-size:16px;border-radius:8px;border:1px solid var(--line2);background:#0f0b09;color:#fff;cursor:pointer"><div class="row2" style="margin:8px 0"><button class="btn" data-q="p10">+10%</button><button class="btn" data-q="p25">+25%</button><button class="btn" data-q="all">전부</button></div><p class="meta" id="gsMsg" style="min-height:18px;margin:0 0 6px;color:#ff8a7a"></p><div class="row2"><button class="btn" id="gsNo">취소</button><button class="btn primary" id="gsGo">보내기</button></div>`,m=>{
     const mark=()=>m.querySelectorAll('.gsT').forEach(b=>{ b.style.borderColor=b.dataset.to===to?'var(--gold)':''; b.style.color=b.dataset.to===to?'var(--gold)':''; }); mark();
     m.querySelectorAll('.gsT').forEach(b=>b.onclick=()=>{ to=b.dataset.to; mark(); });
-    const inp=m.querySelector('#gsAmt');
-    m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ const q=b.dataset.q, add=q[0]==='p'?Math.floor((S.gold|0)*(+q.slice(1))/100):+q; inp.value=q==='all'?(S.gold|0):Math.min(S.gold|0,(+inp.value||0)+add); });   /* +10%/+25%: 보유 골드의 비율만큼 누적 */
+    const inp=m.querySelector('#gsAmt'); let amt=0; const show=()=>{ inp.value=amt>0?amt.toLocaleString()+'G':''; };
+    m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ const q=b.dataset.q, add=q[0]==='p'?Math.floor((S.gold|0)*(+q.slice(1))/100):+q; amt=q==='all'?(S.gold|0):Math.min(S.gold|0,amt+add); show(); });   /* +10%/+25%: 보유 골드의 비율만큼 누적 */
+    inp.onclick=()=>gsAmtPop(S,tg.find(x=>x.id===to),amt,v=>{ amt=v; show(); });   /* 금액 칸을 누르면 화면 위쪽에 금액 입력 팝업 (폰 키보드에 가리지 않게) */
     m.querySelector('#gsNo').onclick=closeModal;
-    m.querySelector('#gsGo').onclick=()=>{ const v=Math.floor(+inp.value||0); if(v<=0){ m.querySelector('#gsMsg').textContent='금액을 입력해 주세요'; return; } if(v>(S.gold|0)){ m.querySelector('#gsMsg').textContent='보유 골드가 부족해요'; return; }
+    m.querySelector('#gsGo').onclick=()=>{ const v=Math.floor(amt||0); if(v<=0){ m.querySelector('#gsMsg').textContent='금액을 입력해 주세요'; return; } if(v>(S.gold|0)){ m.querySelector('#gsMsg').textContent='보유 골드가 부족해요'; return; }
       const t=tg.find(x=>x.id===to); if(!t){ m.querySelector('#gsMsg').textContent='받을 곳을 찾을 수 없어요'; return; }
       t.o.gold=(t.o.gold|0)+v; saveTarget(t); S.gold-=v; saveSrc(S); uiDirty=true; sfx('coin'); closeModal(); rerender(); toast(`${tgName(t)}에게 ${v.toLocaleString()}G를 보냈어요`,'#ffd84a'); }; });
 }
