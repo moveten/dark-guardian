@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1075</div>
+    <div class="ver" id="verT">v0.8.0.1076</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3281,6 +3281,7 @@ const CAS={ph:CAS_CFG.ph, dmgM:CAS_CFG.dmgM};
 const casType=()=>MT.findIndex(t=>t.raid==='cas');
 const casBoss=()=>G.mobs.find(m=>m.rk==='cas'&&!m.dead);
 const casFloor=m=>(m.ph||1)<3?CAS.ph[m.ph||1]:-1;
+const gmbFloor=m=>(m.ph||1)<3?[0,.7,.35][m.ph||1]:-1;   /* 거인왕도 다음 페이즈 문턱(70%·35%)에서 한 번 멈춤 → 페이즈 전환 + 무적 */
 const casIv=m=>CAS_CFG.iv[Math.min(3,Math.max(1,m.ph|0||1))-1];
 /* 화려한 시전 연출: 겹겹의 파동 + 파편 + 충격 + 화면 흔들림 + 큰 글자 */
 function casFlash(m,col,nm,rgb,big){ const r0=m.r; efx.push({k:'ring',x:m.x,y:m.y,r0:r0*.5,r1:r0*3.2,t:0,life:.45,col,w:14}); later(.12,()=>efx.push({k:'ring',x:m.x,y:m.y,r0:r0*.5,r1:r0*4.6,t:0,life:.5,col,w:8}));
@@ -4411,7 +4412,7 @@ function applyDmg(m,dmg,slow,fx){
   if(m.dfM>1)dmg/=m.dfM;
   if(m.vuln&&m.vuln.t>0)dmg*=1+m.vuln.v;
   if(m.bar>0){ const a=Math.min(m.bar,dmg); m.bar-=a; dmg-=a; if(!(dmg>0)){ m.flash=.12; return; } }   /* 보호막 */   /* 위압 함성: 받는 모든 피해 증가 (파티원 피해 포함) */
-  m.hp-=dmg; if((m.rk==='awk'&&!m.fake)||m.rk==='cas'){ const fl=m.rk==='cas'?casFloor(m):awkFloor(m); if(fl>0&&m.hp<m.max*fl)m.hp=m.max*fl-1; }   /* 다음 페이즈 문턱에서 한 번 멈춤 → 페이즈 전환 */
+  m.hp-=dmg; if((m.rk==='awk'&&!m.fake)||m.rk==='cas'||m.gmb){ const fl=m.gmb?gmbFloor(m):m.rk==='cas'?casFloor(m):awkFloor(m); if(fl>0&&m.hp<m.max*fl)m.hp=m.max*fl-1; }   /* 다음 페이즈 문턱에서 한 번 멈춤 → 페이즈 전환 */
   m.flash=.12; if(slow){m.slowT=Math.max(m.slowT,slow); m.slowMax=Math.max(m.slowMax||0,slow);}
   if(fx){ if(fx.stun){ if(m.boss){ if(!(m.stunImm>0)&&!bossBusy(m)){ m.stunT=Math.max(m.stunT||0,fx.stun); m.stunImm=fx.stun+2.5; addNum(m.x,m.y-m.r-22,'💫 기절!','#ffd84a',true); } } else { m.stunT=Math.max(m.stunT||0,fx.stun); if(m.et)m.et=null; if(m.ch)m.ch=null; if(m.dash)m.dash=null; } }   /* 우두머리도 기절함 — 단, 기술 준비·시전 중엔 안 통함 (기절이 끝난 뒤 2.5초는 다시 기절하지 않아 연속 기절 방지) */ if(fx.burn){ m.burnT=Math.max(m.burnT||0,fx.burn); m.burnD=Math.max(m.burnD||0,fx.bd||0); m.bt=m.bt>0?m.bt:.3; m.bl=fx.bl?1:0; } }
   if(m.hp<=0) killMob(m);
