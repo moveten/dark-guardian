@@ -305,3 +305,4 @@
 - v0.8.0.1067: gmCutStart 무적 제거, gmbSpawn me.god=0. bossBusy(m)=casBusy||boss&&(cs|tel|cast|charge|ch|et|dash|spin) — 시전 중이면 기절 안 걸리고 걸려 있던 기절도 풀림(각성 성공 기절은 m.stunHard로 예외). applyDmg의 거인왕 기절 면역 제거(둔화 면역만 유지). 참고: 1064의 '기절 때문'은 거인왕이 원래 기절 면역이라 틀린 분석이었음. 가만히 선 시뮬(실제 updateMobs 루프·우리 편 정예 포함)에선 기술이 모두 맞음 → '중간중간 안 맞음'은 상황 정보 필요.
 - v0.8.0.1068: 7스테이지 시작 me.y=VY+VR+30 → VY-150 (성 앞, A안). galSpawn 위치(CAS_T.y+62)는 그대로.
 - v0.8.0.1069: oreHpK(lv) 추가 — lv≤40 ×0.5, 40~80 선형으로 ×1, 80↑ ×1. oreHp에 곱함. 특수광석(hits 고정)은 영향 없음.
+- v0.8.0.1070: pickDmgB(it)=pk-1, 채굴 d에 더함(특수광석 제외, 착용 무기 기준). 곡괭이 설명·조합법 ds/fx에 '채굴 피해 +N'.

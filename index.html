@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1069</div>
+    <div class="ver" id="verT">v0.8.0.1070</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -2761,7 +2761,7 @@ const MINE_SP={b4:{k:'rainbow',pr:.01,say:[[['어? 어디선가 '],['무지갯�
 const OREX=k=>ORES[k]||MSP[k];
 const MINE_PUB=11, mineFlN=()=>MINE_FL.length;   /* 모든 층(지상+지하 1~10층) 공개 — v0.8.0.1019부터 일반 유저도 지하 6~10층에 내려가요 */
 const MINE_GRAY=15;   /* 광부 레벨이 광석 레벨 + 15 이상이면 회색 광석(경험치 0) */
-const isPick=it=>!!(it&&it.slot==='weapon'&&(it.pk|0)>0);
+const isPick=it=>!!(it&&it.slot==='weapon'&&(it.pk|0)>0), pickDmgB=it=>isPick(it)?Math.max(0,(it.pk|0)-1):0;   /* 곡괭이 채굴 피해 보너스 */
 const minerLv=p=>Math.max(1,(p&&p.mine&&p.mine.lv)|0);   /* 광부 레벨: 캐릭터별 */
 function pickOwned(p){ p=p||me; if(!p)return null; let best=null; const see=it=>{ if(isPick(it)&&(!best||(it.pk|0)>(best.pk|0)))best=it; };   /* 지금 착용 중이거나(아이템세팅 포함) 가방에 있는 곡괭이 중 가장 좋은 것 */
   see(p.eq&&p.eq.weapon); if(p.eq2)Object.values(p.eq2).forEach(see); (p.inv||[]).forEach(see); return best; }
@@ -7055,7 +7055,7 @@ function itemLines(it,opt){
   let s=`<div style="display:flex;gap:10px;align-items:center"><span style="position:relative;flex:none;display:flex"><img src="${itemIcon(it).url}" alt="" style="width:56px;height:56px;flex:none;background:#0a0807;border:${HSET(it)?'2px solid '+HSET(it).c:'1px solid '+rcol(it)};border-radius:8px">${opt&&opt.lk?`<button class="lkb${it.lock?' on':''}" data-lk="1" aria-label="${it.lock?'잠금 해제':'잠금'}">${lockSvg(!!it.lock)}</button>`:''}</span><div><div class="in" style="color:${rcol(it)}">${nameTag(it.enh>0?'+'+it.enh+' ':'',it.name,it)}</div>${hsetChip(it)}<div class="meta" style="color:#fff">아이템 레벨 ${ilvOf(it)}${opt&&(opt.lk||opt.lv)?lvArrow(it):''}${it.enh>0?` <span style="color:#ffd84a">(기본 ${it.ilvl} + 강화 ${it.enh})</span>`:''}</div>${ownTag(it)}<div class="meta">${reqHtml(it)}</div></div></div>`+(opt&&opt.noCmp?'':lvCmp(it));   /* noCmp: 장인의 집처럼 장비를 바꾸는 화면이 아니면 '교체했을 때 전투력' 줄을 숨김 */
   const bt=baseText(it); if(bt)s+=`<div>${bt}</div>`;
   if(BASEFX[it.base]&&it.slot==='weapon') s+=`<div class="meta" style="color:#9fd0ff">▪ ${BASEFX[it.base].t}</div>`; s+=wpPenLine(it);
-  if(it.pk) s+=`<div class="meta" style="color:#e0c080">⛏️ 광산 채굴 도구 · 채굴 속도 ×${((PICKS[it.pk]||PICKS[1]).sp).toFixed(1)}<br><span style="color:#a89a80">가지고 있어야 광산에 들어갈 수 있어요</span></div>`;
+  if(it.pk) s+=`<div class="meta" style="color:#e0c080">⛏️ 광산 채굴 도구 · 채굴 속도 ×${((PICKS[it.pk]||PICKS[1]).sp).toFixed(1)}${pickDmgB(it)?` · 채굴 피해 +${pickDmgB(it)}`:''}<br><span style="color:#a89a80">가지고 있어야 광산에 들어갈 수 있어요</span></div>`;
   if(it.sp&&SPFX[it.sp]&&SPFX[it.sp].d) s+=`<div style="margin:4px 0;color:#ffb14a;font-weight:700">★ ${esc(SPFX[it.sp].d)}</div>`;
   if(opt&&opt.noSet){}   /* 같은 세트의 반지가 위에 이미 나왔으면 세트 효과 안내는 한 번만 */
   else if(it.rar===4&&it.sp&&SPFX[it.sp]&&SPFX[it.sp].gm){ const n=(me.D&&me.D.gs)|0, on=c=>c?'#8fe8ff':'#8a8a8a'; s+=`<div style="margin:4px 0;font-size:12px;line-height:1.55"><span style="color:${on(n>=3)}">3개: 치명타 피해 +100%</span><br><span style="color:${on(n>=7)}">7개: 모든 스킬 +5, 보스에게 주는 피해 +50%, 공포 면역</span></div>`; }
@@ -8020,7 +8020,7 @@ function mineSpawn(sl,quiet){ const O=ORES[sl.k], m=spawnMob(0,sl.x,sl.y,false);
 function oreHit(m,fx){ if(m.dead||(fx&&(fx.mk||fx.pet||fx.sm)))return; const O=OREX(m.ore), M=G.mine||{};
   if(!isPick(me.eq.weapon)){ if(T-(M.tw||-9)>1.2){ M.tw=T; addNum(m.x,m.y-m.r-10,'⛏️ 곡괭이 장착 필요','#ff8a7a',false); } return; }   /* 광석 위 안내 (레벨 부족 안내와 같은 방식) */
   if(minerLv(me)<O.lv){ m.flash=.1; oreHitFx(m,O); sfx('mineno'); if(T-(M.tl||-9)>1.2){ M.tl=T; addNum(m.x,m.y-m.r-10,`광부 Lv${O.lv} 필요`,'#ff8a7a',false); } return; }   /* 레벨이 모자라도 캐는 이펙트는 나오지만 깎이지 않음 */
-  const ef=O.sp?1:mineEff(O,me), d=O.sp?1:Math.max(1,Math.round(minePow(me)*ef));   /* 특수광석: 곡괭이 위력과 상관없이 맞은 횟수만 셈 */ m.hp-=d; m.flash=.1; oreHitFx(m,O);
+  const ef=O.sp?1:mineEff(O,me), d=O.sp?1:Math.max(1,Math.round(minePow(me)*ef))+pickDmgB(me.eq&&me.eq.weapon);   /* 곡괭이 등급마다 한 번에 깎는 양 +1 (낡은 +0 · 단련 +1 · 달빛 +2 · 서리 +3 · 황금 +4) */   /* 특수광석: 곡괭이 위력과 상관없이 맞은 횟수만 셈 */ m.hp-=d; m.flash=.1; oreHitFx(m,O);
   if(ef<=.65){ const lf=G.lowFx?.5:1; for(let i=0;i<Math.round(8*lf);i++)parts.push({x:m.x+(me.x-m.x)*.35,y:m.y-m.r*.4,vx:rand(-260,260),vy:-rand(150,380),g:700,dm:.9,t:0,life:rand(.25,.4),col:Math.random()<.5?'#fff3c0':'#ffc455',r:rand(3,5),glow:1});   /* 힘겨운 광석(주황·노랑): 쇳불꽃 + 캐릭터 뒤통수 땀 */
     if(T-((M.sw&&M.sw.t)||-9)>1.1)M.sw={t:T,d:me.x>=m.x?1:-1}; } sfx('mine',.92+Math.random()*.16); const cp=m.hp>0?cardP(me):0, px=cp>0&&Math.random()<cp;
   if(px)nums.push({x:m.x,y:m.y-m.r-6,v:d,col:'#ffe27a',big:true,xl:1,t:0}); else addNum(m.x,m.y-m.r-6,d,'#e8dcc0',false);   /* 카드 발동: 첫 숫자도 노란 큰 글씨 */
@@ -8326,15 +8326,15 @@ function mineHud(){ mqHud(); const el=$('#mineHud'), M=G.mine; document.body.cla
 /* ── 조합법 (관리자 모드) — 레시피는 이 표에만 추가하면 창에 자동으로 나와요 ── */
 const MINE_SIGN_ON=true;   /* 마을 광산 옆 조합법 안내판 */
 const MINE_RECIPES=[
-  {cat:'pick',pk:2,n:'단련된 곡괭이',img:'img/pick_2.webp',ds:'채굴 속도 ×1.1 · 조각 3개 확률↑',mat:[['ore','ash',300],['ore','silver',200],['ore','blood',3],['gold',0,300000]],fx:['채굴 속도 ×1.1','조각 2개·3개 나올 확률 증가 (2단계 23.3% / 35.3% / 41.3%)']},
+  {cat:'pick',pk:2,n:'단련된 곡괭이',img:'img/pick_2.webp',ds:'채굴 속도 ×1.1 · 채굴 피해 +1 · 조각 3개 확률↑',mat:[['ore','ash',300],['ore','silver',200],['ore','blood',3],['gold',0,300000]],fx:['채굴 속도 ×1.1','채굴 피해 +1','조각 2개·3개 나올 확률 증가 (2단계 23.3% / 35.3% / 41.3%)']},
   {cat:'jewel',n:'주얼 합성',img:'img/jewel_diamond.png',ds:'상급 보석 3개 → 주얼 1개',mat:[['gem',0,3,3],['ore','rust',50],['ore','frost',50],['ore','star',100]],fx:['같은 종류 상급 보석 3개 → 그 보석의 주얼 90%','검은 주얼(공격력·공격속도) 10%','색 주얼: 직업 스킬 +1 · 보석 옵션 1개']},
   {cat:'pet',n:'까마쿤',img:'img/pet_kamakun.png',ds:'레어 펫 · 조각 +1개 · 공격 속도',pet:'kamakun',mat:[['gem','ruby',3,3],['ore','coal',300],['ore','blood',150],['gold',0,600000]],fx:['레어 펫 (최대 Lv10) · 광석을 캘 때만 경험치가 쌓여요','Lv3 까악 박자: 8초간 공격 속도 +3% (레벨당 +1%, 쿨타임 25초)','Lv7 덤으로 한 조각: 조각 +1개 확률 2% (Lv10 5%)','Lv10이 되면 「더 까마쿤」으로 진화할 수 있어요']},
   {cat:'pet',n:'더 까마쿤 (진화)',img:'img/pet_kamakun2.png',ds:'유니크 펫 · 까마쿤 Lv10 진화 · 반짝이 줍기',pet:'kamakun2',evo:'kamakun',mat:[['pet','kamakun',10],['gem','amethyst',3,3],['ore','lava',300],['ore','shadow',150],['ore','star',3],['gold',0,1500000]],fx:['유니크 펫 (최대 Lv15) · Lv1부터 다시 시작 · 광석을 캘 때만 경험치가 쌓여요','Lv3 까악 박자: 공격 속도 +11% → Lv15 +15%','Lv7 덤으로 한 조각: 조각 +1개 확률 6% → Lv15 8%','Lv10 반짝이 줍기: 광석을 캘 때 하급 보석 2% → Lv15 4%','진화하면 까마쿤은 사라져요']},
-  {cat:'pick',pk:3,n:'달빛 곡괭이',img:'img/pick_3.webp',ds:'채굴 속도 ×1.2 · 조각 3개 확률↑',mat:[['ore','silver',100],['ore','lava',200],['ore','shadow',3],['gold',0,1000000]],fx:['채굴 속도 ×1.2','조각 2개·3개 나올 확률 증가 (3단계 16.3% / 36.7% / 46.9%)']},
-  {cat:'pick',pk:4,n:'서리 곡괭이',img:'img/pick_4.webp',ds:'채굴 속도 ×1.3 · 조각 3개 확률↑',   /* 지하 6층 공개와 함께 모두에게 열림 (v0.8.0.1019) */
-    mat:[['ore','star',200],['ore','jade',200],['ore','amber',3],['gold',0,1500000]],fx:['채굴 속도 ×1.3','조각 2개·3개 나올 확률 증가 (4단계 11.4% / 37.7% / 50.9%)']},
-  {cat:'pick',pk:5,n:'황금 곡괭이',img:'img/pick_5.webp',ds:'채굴 속도 ×1.4',
-    mat:[['ore','soul',200],['ore','thunder',200],['ore','ember',3],['gold',0,2500000]],fx:['채굴 속도 ×1.4']},
+  {cat:'pick',pk:3,n:'달빛 곡괭이',img:'img/pick_3.webp',ds:'채굴 속도 ×1.2 · 채굴 피해 +2 · 조각 3개 확률↑',mat:[['ore','silver',100],['ore','lava',200],['ore','shadow',3],['gold',0,1000000]],fx:['채굴 속도 ×1.2','채굴 피해 +2','조각 2개·3개 나올 확률 증가 (3단계 16.3% / 36.7% / 46.9%)']},
+  {cat:'pick',pk:4,n:'서리 곡괭이',img:'img/pick_4.webp',ds:'채굴 속도 ×1.3 · 채굴 피해 +3 · 조각 3개 확률↑',   /* 지하 6층 공개와 함께 모두에게 열림 (v0.8.0.1019) */
+    mat:[['ore','star',200],['ore','jade',200],['ore','amber',3],['gold',0,1500000]],fx:['채굴 속도 ×1.3','채굴 피해 +3','조각 2개·3개 나올 확률 증가 (4단계 11.4% / 37.7% / 50.9%)']},
+  {cat:'pick',pk:5,n:'황금 곡괭이',img:'img/pick_5.webp',ds:'채굴 속도 ×1.4 · 채굴 피해 +4',
+    mat:[['ore','soul',200],['ore','thunder',200],['ore','ember',3],['gold',0,2500000]],fx:['채굴 속도 ×1.4','채굴 피해 +4']},
 ];
 const MINE_RCATS=[['all','전체'],['pick','⛏️ 곡괭이'],['jewel','💠 주얼'],['pet','🐾 펫'],['eq','🔒 장비',1],['etc','🔒 기타',1]];
 const pickHas=(p,g)=>{ let f=false; const see=it=>{ if(isPick(it)&&(it.pk|0)===g)f=true; }; see(p.eq&&p.eq.weapon); if(p.eq2)Object.values(p.eq2).forEach(see); (p.inv||[]).forEach(see); return f; };   /* 그 단계 곡괭이를 이미 갖고 있나 (착용·가방) */
