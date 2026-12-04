@@ -316,3 +316,4 @@
 - v0.8.0.1078: LOOT_DELAY=.8 — autoPick·소환수(mnFind)·petFind는 g.t<0.8인 바닥 아이템 무시. 직접 눌러 줍기(me.pickT)·gmLootSweep은 대기 없음. 금액 입력 팝업 A/B 시안은 선택 대기.
 - v0.8.0.1079: sendGold 금액 칸 readonly → 누르면 gsAmtPop(S,t,v0,done) 팝업(class ipop mdl, position fixed z40, 위쪽 11vh, inputmode numeric, 천 단위 쉼표, 보유액 초과 자동 제한). 메인 모달은 amt 변수로 관리.
 - v0.8.0.1080: drawNums에서 치명타 숫자(big·숫자·색 #ffd34d)는 critBurst(가시 14개 Path2D, 크기 버킷 캐시 CRIT_P, 빨강+주황 2겹, 노란 숫자 20px×팝)로 그림.
+- v0.8.0.1081: dropItem 퍼짐 — DROPB(0.25초·50px 안 같은 무리) n번째 각도 a0+n×2.39996, 거리 min(130,58+7n), 가로 ×1.25 세로 ×.85. ground에 ox,oy 저장 → drawItemsWorld가 t<.5 동안 보간(포물선), 이름표는 t<.5 동안 숨김. 클리어 자석 유지.
