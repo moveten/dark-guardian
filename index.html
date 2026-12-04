@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1079</div>
+    <div class="ver" id="verT">v0.8.0.1080</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -10016,11 +10016,20 @@ function drawHeadTags(){ if(!headTags.length||!me)return; const now=performance.
     ctx.globalAlpha=a; if(T.im.complete&&T.im.naturalWidth)ctx.drawImage(T.im,sx-17,sy-40,34,34);
     ctx.font='900 15px "Noto Sans KR",sans-serif'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.9)'; ctx.strokeText(T.txt,sx,sy+12); ctx.fillStyle=T.col; ctx.fillText(T.txt,sx,sy+12); }
   ctx.restore(); }
+/* 치명타 숫자 풍선: 가시 14개 폭발 모양(크기별로 Path2D를 한 번만 만들어 다시 씀 → 많이 터져도 가벼움) */
+const CRIT_P={};
+function critPath(rx,ry){ const k=Math.round(rx/3)+'_'+Math.round(ry/3); if(CRIT_P[k])return CRIT_P[k]; const P=new Path2D(), N=14; for(let i=0;i<N*2;i++){ const a=i/(N*2)*Math.PI*2-Math.PI/2, f=i%2?(.62+.12*Math.sin(i*2.3)):1+.12*Math.cos(i*1.7); const x=Math.cos(a)*rx*f, y=Math.sin(a)*ry*f; i?P.lineTo(x,y):P.moveTo(x,y); } P.closePath(); return CRIT_P[k]=P; }
+function critBurst(x,y,v,pop){ const sz=Math.round(20*pop), txt=v.toLocaleString(); ctx.font=`900 ${sz}px "Noto Sans KR",sans-serif`; const tw=ctx.measureText(txt).width, rx=tw/2+sz*.95, ry=sz*1.2;
+  ctx.save(); ctx.translate(x,y-sz*.35); ctx.fillStyle='#c8261a'; ctx.fill(critPath(rx,ry)); ctx.scale(.72,.72); ctx.fillStyle='#ff6a30'; ctx.fill(critPath(rx,ry)); ctx.restore();
+  ctx.save(); ctx.translate(x,y-sz*.35); ctx.lineWidth=2; ctx.strokeStyle='#5a0a06'; ctx.stroke(critPath(rx,ry)); ctx.restore();
+  ctx.lineWidth=4; ctx.strokeStyle='#2a0a04'; ctx.strokeText(txt,x,y); ctx.fillStyle='#ffe23a'; ctx.fillText(txt,x,y); }
 function drawNums(){
   if(!hudOn('num'))return;
   ctx.textAlign='center';
   for(const n of nums){ const p=n.t/.9, sx=(n.x-camX)*ZOOM, sy=(n.y-camY)*ZOOM-p*30, pop=1+(n.big?.6:.3)*Math.max(0,1-n.t/.12);   /* 나타날 때 커졌다가 돌아오는 팝 */
-    ctx.globalAlpha=1-p*p; ctx.font=`700 ${Math.round((n.xl?27:n.big?17:13)*(n.xl?1+.5*Math.max(0,1-n.t/.12):pop))}px "Noto Sans KR",sans-serif`; ctx.fillStyle='rgba(0,0,0,.8)'; ctx.fillText(n.v,sx+1,sy+1); ctx.fillStyle=n.col; ctx.fillText(n.v,sx,sy); }
+    ctx.globalAlpha=1-p*p;
+    if(n.big&&!n.xl&&typeof n.v==='number'&&n.col==='#ffd34d'){ critBurst(sx,sy,n.v,pop); continue; }   /* 치명타: 빨간 폭발 풍선 + 노란 숫자 */
+    ctx.font=`700 ${Math.round((n.xl?27:n.big?17:13)*(n.xl?1+.5*Math.max(0,1-n.t/.12):pop))}px "Noto Sans KR",sans-serif`; ctx.fillStyle='rgba(0,0,0,.8)'; ctx.fillText(n.v,sx+1,sy+1); ctx.fillStyle=n.col; ctx.fillText(n.v,sx,sy); }
   ctx.globalAlpha=1;
 }
 function drawBossBar(){
