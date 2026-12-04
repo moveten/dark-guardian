@@ -307,3 +307,4 @@
 - v0.8.0.1069: oreHpK(lv) 추가 — lv≤40 ×0.5, 40~80 선형으로 ×1, 80↑ ×1. oreHp에 곱함. 특수광석(hits 고정)은 영향 없음.
 - v0.8.0.1070: pickDmgB(it)=pk-1, 채굴 d에 더함(특수광석 제외, 착용 무기 기준). 곡괭이 설명·조합법 ds/fx에 '채굴 피해 +N'.
 - v0.8.0.1071: 광산 퀘스트 보상 rl=MINE_FL 입장 레벨 → minerLv(me) (경험치 = mineNeed(현재 광부 레벨)×r).
+- v0.8.0.1072: 페이즈 전환 무적 제거 — casPhase m.inv 2.2→0, awk 페이즈 전환 m.inv 2.2→0, gmbTick 페이즈 m.inv 1.5→0. 군단 숨기(casLegStart inv 1e9)·awk 시전(cast) 무적·회전(CAS_CFG.spin.inv)은 기술 일부라 유지.
