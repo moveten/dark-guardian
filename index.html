@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1088</div>
+    <div class="ver" id="verT">v0.8.0.1089</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3940,12 +3940,13 @@ const GMB_SW=.36;   /* 칼날 기술(내려찍기·휩쓸기·파동) 직후 휘
 const GMD={f:[.45,1.0],sink0:1.6,sink:2.0,end:3.9};
 function gmDeathStart(m){ G.gmDeath={t0:T,x:m.x}; sprGet('boss_7_death'); G.shake=Math.max(G.shake,.6); sfx('boss');
   const x=m.x, base=GM_ARENA.y-20; burst(x,base-120,'#c9c0a8',26,320);
-  later(GMD.f[1],()=>{ if(!G.gmDeath)return; G.shake=Math.max(G.shake,.9); burst(x,base-40,'#8a7a60',40,380); impact(x,base-60,'200,190,160',220); });
-  for(let i=0;i<5;i++)later(GMD.sink0+i*.4,()=>{ if(!G.gmDeath)return; G.shake=Math.max(G.shake,.35); burst(x+rand(-140,140),base-10,'#6a5e4a',22,300); });
+  later(GMD.f[1],()=>{ if(!G.gmDeath)return; G.shake=Math.max(G.shake,1.4); burst(x,base-40,'#8a7a60',46,420); impact(x,base-60,'200,190,160',260); efx.push({k:'ring',x,y:base,r0:30,r1:420,t:0,life:.7,col:'#b8a888',w:12}); slamFx(x,base+30,260,'#8a7a60'); });   /* 엎어지는 순간 쿵: 큰 흔들림 + 땅 충격파 */
+  for(let i=0;i<5;i++)later(GMD.sink0+i*.4,()=>{ if(!G.gmDeath)return; if(i%2===0)sfx('boom'); burst(x+rand(-160,160),base-10,'#6a5e4a',24,320); });   /* 가라앉는 동안 우르릉 + 흙먼지 */
   later(GMD.end,()=>{ G.gmDeath=null; }); }
 function drawGmDeath(){ const D=G.gmDeath, im=sprGet('boss_7_death'); if(!D)return; const e=T-D.t0, base=GM_ARENA.y-20, x=D.x, W=360;
   if(!im){ return; } const fi=e<GMD.f[0]?0:e<GMD.f[1]?1:2, fw=im.width/3, H=W*im.height/fw;
   const sk=e<GMD.sink0?0:Math.min(1,(e-GMD.sink0)/GMD.sink), dy=sk*sk*H*.95, al=e>GMD.end-.5?Math.max(0,(GMD.end-e)/.5):1;
+  if(e>=GMD.sink0&&sk<1)G.shake=Math.max(G.shake,.55-.3*sk);   /* 무거운 몸이 내려가는 동안 땅이 계속 흔들려요 (점점 잦아듦) */
   ctx.save(); ctx.globalAlpha=al; ctx.fillStyle=`rgba(0,0,0,${.4*(1-sk)})`; ctx.beginPath(); ctx.ellipse(x,base,W*.42,34,0,0,6.283); ctx.fill();
   ctx.beginPath(); ctx.rect(x-W,0,W*2,base+4); ctx.clip(); ctx.drawImage(im,fi*fw,0,fw,im.height,x-W/2,base-H+4+dy,W,H); ctx.restore(); }
 function drawGmb(m,t){ const x=m.x, y=m.y, base=GM_ARENA.y-20, atk=m.cs||m.atk>0, hurt=m.flash>0&&!atk, ult=m.cs&&m.cs.k==='ult', swt=m.sw&&!m.cs?m.sw.t:-1, im=sprGet(ult?'boss_7_ult':swt>=0?(swt<.06?'boss_7_sw1':swt<.18?'boss_7_sw2':'boss_7_sw3'):hurt?'boss_7_hurt':atk?'boss_7_atk':'boss_7')||sprGet('boss_7'); const W=ult?300:(swt>=.06&&swt<.18?376:360);   /* 내려치는 순간 4% 커졌다 돌아와 타격감을 줘요 */

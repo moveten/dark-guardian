@@ -324,3 +324,4 @@
 - v0.8.0.1086: sendGold 열자마자 openPop() (gsAmtPop), 받을 곳 클릭 시도 openPop. gsAmtPop 포커스를 동기로(iOS 키패드), 60ms 뒤 한 번 더.
 - v0.8.0.1087: 광폭화 BZD(l)=4.7+.3l초(PPR=0이면 8), 피해 5+2l%(PPR=0이면 30+5l), lb ['지속시간','피해'], 전투력 계산도 반영. 폭풍 베기 지속 4초 고정(nt=8), lb에서 지속시간 제거. 전투 함성 SHC=20 고정, 설명 '재사용 대기 20초'(V 아님), lb에서 재사용대기 제거.
 - v0.8.0.1088: 거인왕 죽음 — img/boss_7_death.png(760×760 3칸, boss_7 바닥 폭 기준 맞춤). killMob에서 gmDeathStart(m) → G.gmDeath{t0,x}, drawGmDeath(): 0~.45 칸1, ~1.0 칸2, 이후 칸3, 1.6초부터 2초간 아래로 가라앉음(절벽선 클립), 3.4~3.9 흐려짐. 흙먼지·흔들림 later. gmWipe에서 초기화. 클리어 진행은 그대로(동시에).
+- v0.8.0.1089: 거인왕 죽음 — 1.0초 쿵(shake 1.4, slam 소리, 땅 고리·slamFx), 가라앉는 동안 drawGmDeath에서 G.shake≥.55-.3×진행 유지, boom 소리 3번.
