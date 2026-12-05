@@ -323,3 +323,4 @@
 - v0.8.0.1085: sfx 'crit' B안 — lowpass noise .1/.6/600 + sine 140→45 .2/.6 + triangle 260→90 .08/.18 + 짧은 bandpass noise 1800, 직업 한 겹(hitCls) 유지.
 - v0.8.0.1086: sendGold 열자마자 openPop() (gsAmtPop), 받을 곳 클릭 시도 openPop. gsAmtPop 포커스를 동기로(iOS 키패드), 60ms 뒤 한 번 더.
 - v0.8.0.1087: 광폭화 BZD(l)=4.7+.3l초(PPR=0이면 8), 피해 5+2l%(PPR=0이면 30+5l), lb ['지속시간','피해'], 전투력 계산도 반영. 폭풍 베기 지속 4초 고정(nt=8), lb에서 지속시간 제거. 전투 함성 SHC=20 고정, 설명 '재사용 대기 20초'(V 아님), lb에서 재사용대기 제거.
+- v0.8.0.1088: 거인왕 죽음 — img/boss_7_death.png(760×760 3칸, boss_7 바닥 폭 기준 맞춤). killMob에서 gmDeathStart(m) → G.gmDeath{t0,x}, drawGmDeath(): 0~.45 칸1, ~1.0 칸2, 이후 칸3, 1.6초부터 2초간 아래로 가라앉음(절벽선 클립), 3.4~3.9 흐려짐. 흙먼지·흔들림 later. gmWipe에서 초기화. 클리어 진행은 그대로(동시에).

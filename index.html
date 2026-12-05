@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1087</div>
+    <div class="ver" id="verT">v0.8.0.1088</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3850,7 +3850,7 @@ const gmArenaOn=()=>!!(G.gmArena&&G.stg&&G.stg.gm&&!G.mine&&!G.train);
 function gmArenaClamp(o){ if(o.y<GM_CLIFF+20)o.y=GM_CLIFF+20; const dx=o.x-GM_ARENA.x, dy=o.y-GM_ARENA.y, d=hyp(dx,dy), R=430; if(d>R){ o.x=GM_ARENA.x+dx/d*R; o.y=GM_ARENA.y+dy/d*R; } }
 function gmbSpawn(){ const pn=1+(G.gmPen||0), m=spawnMob(gmbTy(),GM_ARENA.x,GM_ARENA.y-100,false);
   m.gmb=1; m.boss=true; m.gmt=1; m.hp=m.max=GMB_HP*pn; m.dmg0=RAIDB()*GMB_RDM*pn; m.dmg=m.dmg0; m.spd=0; m.r=80; m.xp=Math.round(m.xp); m.fa=Math.PI/2; m.ph=1; m.cs=null; m.gap=2.5; m.cdk={slam:3,sweep:6,wave:5,bash:7,flame:9,tomb:11,roar:16,summon:10,ult:25}; m.stn=0; m.bt=99;
-  G.gmB=m; G.gmTel=[]; G.gmTomb=[]; G.gmFl=[]; for(const k of ['boss_7','boss_7_atk','boss_7_hurt','boss_7_ult','boss_7_sw1','boss_7_sw2','boss_7_sw3','relics_s7','skill_tomb','skill_tomb_fall','skill_wave','skill_wave_crack','fx_gm_flame'])sprGet(k);
+  G.gmB=m; G.gmTel=[]; G.gmTomb=[]; G.gmFl=[]; for(const k of ['boss_7','boss_7_death','boss_7_atk','boss_7_hurt','boss_7_ult','boss_7_sw1','boss_7_sw2','boss_7_sw3','relics_s7','skill_tomb','skill_tomb_fall','skill_wave','skill_wave_crack','fx_gm_flame'])sprGet(k);
   sfx('boss'); G.shake=Math.max(G.shake,.8); me.god=0; }   /* 거인왕 전투는 무적 없이 바로 시작 (등장 장면 무적이 남지 않게 0으로) */
 /* ===== 묘비 (거인왕 기술) — 하늘에서 떨어져 땅에 박힌 뒤 5초간 서 있음 =====
    박힐 때 최대 체력 1% → 0.5초마다 2배씩(1·2·4·8%…) 올라가는 장판 피해 · 맞을 때마다 7초 회복 금지(물약·치유 오라만 회복) */
@@ -3936,6 +3936,18 @@ function drawGmTel(){ for(let i=G.gmTel.length-1;i>=0;i--){ const o=G.gmTel[i], 
     ctx.restore(); } }
 const GMB_NM={slam:['⚔️ 내려찍기','붉은 부채꼴 밖으로 피하세요'],sweep:['🌀 휩쓸기','좁은 쪽으로 빠지거나 보스 앞 빈 반원으로 피하세요'],wave:['🌊 검기 파동','붉은 직선 밖으로 피하세요 · 출혈'],bash:['🛡️ 방패 후려치기','맞으면 2초 기절'],flame:['🔥 연옥의 불꽃','발밑 원이 차례로 터져요 · 맞으면 최대 생명력 33%'],roar:['📢 왕의 포효','범위 안에 있으면 공포'],summon:['💀 소환','소환된 적을 처리하세요']};
 const GMB_SW=.36;   /* 칼날 기술(내려찍기·휩쓸기·파동) 직후 휘두름 3컷: 휘두르는 중 → 내려친 순간 → 복귀 (그림만 바뀜) */
+/* ===== 거인왕 죽음 연출: 0~1.5초 쓰러짐(boss_7_death.png 3칸) → 1.6~3.6초 절벽 아래로 가라앉음(절벽선에서 잘림) → 흐려지며 사라짐 ===== */
+const GMD={f:[.45,1.0],sink0:1.6,sink:2.0,end:3.9};
+function gmDeathStart(m){ G.gmDeath={t0:T,x:m.x}; sprGet('boss_7_death'); G.shake=Math.max(G.shake,.6); sfx('boss');
+  const x=m.x, base=GM_ARENA.y-20; burst(x,base-120,'#c9c0a8',26,320);
+  later(GMD.f[1],()=>{ if(!G.gmDeath)return; G.shake=Math.max(G.shake,.9); burst(x,base-40,'#8a7a60',40,380); impact(x,base-60,'200,190,160',220); });
+  for(let i=0;i<5;i++)later(GMD.sink0+i*.4,()=>{ if(!G.gmDeath)return; G.shake=Math.max(G.shake,.35); burst(x+rand(-140,140),base-10,'#6a5e4a',22,300); });
+  later(GMD.end,()=>{ G.gmDeath=null; }); }
+function drawGmDeath(){ const D=G.gmDeath, im=sprGet('boss_7_death'); if(!D)return; const e=T-D.t0, base=GM_ARENA.y-20, x=D.x, W=360;
+  if(!im){ return; } const fi=e<GMD.f[0]?0:e<GMD.f[1]?1:2, fw=im.width/3, H=W*im.height/fw;
+  const sk=e<GMD.sink0?0:Math.min(1,(e-GMD.sink0)/GMD.sink), dy=sk*sk*H*.95, al=e>GMD.end-.5?Math.max(0,(GMD.end-e)/.5):1;
+  ctx.save(); ctx.globalAlpha=al; ctx.fillStyle=`rgba(0,0,0,${.4*(1-sk)})`; ctx.beginPath(); ctx.ellipse(x,base,W*.42,34,0,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.rect(x-W,0,W*2,base+4); ctx.clip(); ctx.drawImage(im,fi*fw,0,fw,im.height,x-W/2,base-H+4+dy,W,H); ctx.restore(); }
 function drawGmb(m,t){ const x=m.x, y=m.y, base=GM_ARENA.y-20, atk=m.cs||m.atk>0, hurt=m.flash>0&&!atk, ult=m.cs&&m.cs.k==='ult', swt=m.sw&&!m.cs?m.sw.t:-1, im=sprGet(ult?'boss_7_ult':swt>=0?(swt<.06?'boss_7_sw1':swt<.18?'boss_7_sw2':'boss_7_sw3'):hurt?'boss_7_hurt':atk?'boss_7_atk':'boss_7')||sprGet('boss_7'); const W=ult?300:(swt>=.06&&swt<.18?376:360);   /* 내려치는 순간 4% 커졌다 돌아와 타격감을 줘요 */
   ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x,base,W*.42,34,0,0,6.283); ctx.fill();
   if(im){ const H=W*im.height/im.width; ctx.save(); ctx.beginPath(); ctx.rect(x-W,0,W*2,base+4); ctx.clip(); ctx.drawImage(im,x-W/2,base-H+4,W,H); ctx.restore(); } else { circle(x,y,70,'#9aa'); }
@@ -4450,6 +4462,7 @@ function killMob(m){
   if(m.boss&&S.id==='1-1'&&G.mode!=='guest'&&Math.random()<MINE_PICK_P){ dropItem(mkPick(1),Math.round(m.x)+rand(-16,16),Math.round(m.y)+rand(-16,16)); later(.3,()=>announce('⛏️ 곡괭이가 떨어졌어요!','#e0c080')); }   /* 광산(관리자 시범): 1-1 보스 2% 곡괭이 */
   if(m.boss&&m.rk){ const alive=G.mobs.filter(o=>o.rk&&!o.dead); if(alive.length){ G.sib=(G.sib||0)+1; for(const o of alive){ o.dmg=o.dmg0*(1+.1*G.sib); spark(o.x,o.y,'#ff3a2a',40); }
       announce(`💢 ${MT[m.type].n} 쓰러짐! 남은 형제의 피해 +${10*G.sib}%`,'#ff6a5a'); banner('💢 형제의 분노',`남은 형제의 피해 +${10*G.sib}%`); pushEv(['sib',G.sib]); sfx('boss'); return; } }
+  if(m.gmb)gmDeathStart(m);   /* 거인왕: 천천히 쓰러져 절벽 아래로 가라앉는 연출 */
   if(m.boss){ { const c=G.castle; if(c){ if(G.phase==='lose'&&!G.endShown&&c.hp<=0){ c.hp=Math.max(1,Math.round(c.max*.02)); G.lostCastle=false; G.lostBoss=false; announce('🏰 성이 간신히 버텼어요!','#9fe08a'); } c.inv=true; } }   /* 우두머리를 쓰러뜨린 순간 성도 무적 (그 직전 1.5초 안에 성이 무너졌어도 처치가 우선) */
     G.phase='clear'; if(!me.dead)voice('win'); G.clearT=CLEAR_T; me.god=Math.max(me.god||0,CLEAR_T+5); me.poison=0; if(!me.dead)addNum(me.x,me.y-50,'🛡️ 무적','#9fd0ff',true); for(const o of G.mobs) if(o!==m)o.dead=true; banner('우두머리 처치!',`${CLEAR_T}초 안에 전리품을 주워 보세요`); if(G.gobRoll&&G.mode!=='guest')later(1.3,()=>{ if(G.inGame&&G.phase==='clear')gobSpawn(); }); }
 }
@@ -7995,7 +8008,7 @@ zones.push=function(...a){ if(G.train)for(const z of a)if(z&&z.sk==null)z.sk=TR.
 const TR_CN=[0,-480];   /* 반격 허수아비: 중심에서 위로 480 */
 const TR_D=45.25, TR_POS=[[-320,0],[320,0],[320-TR_D,-TR_D],[320+TR_D,-TR_D],[320-TR_D,TR_D],[320+TR_D,TR_D]];   /* 왼쪽 1기 · 오른쪽 X자 5기(반경 64) */
 /* 7스테이지 전용 상태를 한곳에서 모두 비움 — 새 상태(G.gm…)를 만들면 여기에도 꼭 추가 */
-function gmWipe(){ G.gmArena=0; G.gmTel=[]; G.gmB=null; G.gmCut=null; G.gmFl=[]; G.gmc=null; G.gal=[]; G.galDone=0; G.gmTomb=[]; G.rift=null; G.gmDoor=null; G.gmDoorT=0; G.gmStones=null; G.gmRuins=null; G.gmDw=null; G.gmCnTip=0; G.gmKills=0; G.gmDone=0; G.gmPen=0; G.gmSp=null; }
+function gmWipe(){ G.gmDeath=null; G.gmArena=0; G.gmTel=[]; G.gmB=null; G.gmCut=null; G.gmFl=[]; G.gmc=null; G.gal=[]; G.galDone=0; G.gmTomb=[]; G.rift=null; G.gmDoor=null; G.gmDoorT=0; G.gmStones=null; G.gmRuins=null; G.gmDw=null; G.gmCnTip=0; G.gmKills=0; G.gmDone=0; G.gmPen=0; G.gmSp=null; }
 function gmArenaClear(){ gmWipe(); if(!G.mine)worldSet(null); }   /* 광산·훈련장 들어갈 때 7스테이지 아레나 흔적 한 번 더 정리 */
 function startTraining(){
   if(!rsLab()||G.inGame||!selId)return; if(hcDead(loadChar(selId)))return;
@@ -10182,6 +10195,7 @@ function render(t){
   drawWorld(t); ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,238,215,.13)'; ctx.fillRect(camX-10,camY-10,VW/ZOOM+20,VH/ZOOM+20); ctx.restore(); drawLanesWorld(t); drawDark(t,1); drawZones(t); drawFires(t); drawPetFx(t); drawAuras(t); drawBossTel(); drawItemsWorld(t);
   drawWrecks();   /* 부서진 공성장치 잔해는 몹·캐릭터 아래(바닥)에 */
   if(G.mine)mineDraw(t);   /* 광산 포탈 */
+  if(G.gmDeath)drawGmDeath();   /* 거인왕 죽음 연출 (캐릭터 뒤) */
   const actors=[...G.mobs.filter(m=>!m.dead).map(m=>({y:m.y,o:m,f:()=>drawMob(m,t)})),{y:me.y,o:me,f:()=>drawPlayer(me,true,t)}];
   if(ally&&!ally.lobby)actors.push({y:ally.y,o:ally,f:()=>drawPlayer(ally,false,t)});
   for(const q of minions)if(q.rez<=0)actors.push({y:q.y,o:q,f:()=>drawMinion(q,t)});
