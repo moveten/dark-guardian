@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1091</div>
+    <div class="ver" id="verT">v0.8.0.1092</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4512,7 +4512,7 @@ function dropItem(it,x,y){
   ground.push({it,x:clamp(x,20,WW-20),y:clamp(y,20,WH-20),t:0,ox,oy});
   G.stDrops=(G.stDrops||0)+1;
   if(it.rar>=2){ if(it.rar>=3)toast('아이템이 떨어졌습니다!',rcol(it),'drop',it.rar>=4); sfx('rare'); G.flash=Math.max(G.flash||0,it.rar>=3?.5:.2); }
-  if(it.rar>=2&&G.inGame){ const gx=ground[ground.length-1].x, gy=ground[ground.length-1].y, col=rcol(it); efx.push({k:'ring',x:gx,y:gy+6,r0:6,r1:it.rar>=4?96:it.rar===3?70:46,t:0,life:it.rar>=3?.55:.4,col,w:it.rar>=3?7:4}); if(it.rar>=3){ efx.push({k:'ring',x:gx,y:gy+6,r0:4,r1:it.rar>=4?60:40,t:0,life:.4,col:'#fff4d0',w:3}); impact(gx,gy,it.rar>=4?'255,80,120':'255,190,80',it.rar>=4?150:110); } burst(gx,gy,col,it.rar>=4?26:it.rar===3?16:7,it.rar>=3?240:160); }   /* 레어 이상: 떨어질 때 충격파 고리와 빛 알갱이 */
+  /* 레어 이상 고리·빛 연출은 아이템이 땅에 닿는 순간(dropLandFx)에 나와요 */
   if(ground.length>90){const i=ground.findIndex(g=>g.it.rar===0&&!isGem(g.it)); ground.splice(i>=0?i:Math.max(0,ground.findIndex(g=>!isGem(g.it))),1); G.stCap=(G.stCap|0)+1;}
 }
 const gemP=S=>{ const c=Math.max(1,(S&&S.icap)|0); return Math.min(100,Math.max(10,Math.abs(c-79))-1)/100; };   /* 스테이지 우두머리 보석 드롭 확률: max(10, |아이템 레벨 상한 − 79|) − 1 % */
@@ -4690,7 +4690,7 @@ function updateMe(dt){
   autoPick(); autoSkills(dt);
   if(me.atkCd<=0&&!(me.stun>0)&&nearestMob(me.x,me.y,atkRg(me))) tryUse('atk',true);
 }
-const LOOT_DELAY=.8;   /* 떨어진 아이템은 이 시간(초) 동안 바닥에 머문 뒤에 주워져요 — 무엇이 떨어졌는지 보이게 (펫·소환수 줍기도 같음) */
+const LOOT_DELAY=1.2;   /* 떨어진 아이템은 이 시간(초) 동안 바닥에 머문 뒤에 주워져요 — 무엇이 떨어졌는지 보이게 (펫·소환수 줍기도 같음) */
 function autoPick(){
   if(G.phase==='clear'){ for(const g of ground){ if(g.carry)continue; const d=hyp(g.x-me.x,g.y-me.y); if(d<220&&d>30){ const k=Math.min(d-28,260*.016); g.x+=(me.x-g.x)/d*k; g.y+=(me.y-g.y)/d*k; } } }
   for(let i=ground.length-1;i>=0;i--){const g=ground[i]; if(g.carry){ if((minions.includes(g.carry)&&g.carry.fe&&g.carry.fe.g===g)||(g.carry===PET&&PET.fe&&PET.fe.g===g))continue; g.carry=null; } if((g.t||0)>=LOOT_DELAY&&hyp(g.x-me.x,g.y-me.y)<42+(me.D.pr||0)){
@@ -10011,19 +10011,33 @@ function drawTel(tl){
   else if(tl.k==='slam'){ circle(tl.x,tl.y,tl.r,'rgba(170,30,30,.16)'); circle(tl.x,tl.y,tl.r*tl.p,'rgba(200,40,40,.28)'); ctx.strokeStyle='rgba(255,70,60,.8)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(tl.x,tl.y,tl.r,0,6.283); ctx.stroke(); }
   else { const a=Math.atan2(tl.ty-tl.y,tl.tx-tl.x); ctx.save(); ctx.translate(tl.x,tl.y); ctx.rotate(a); ctx.fillStyle='rgba(170,30,30,.18)'; ctx.fillRect(0,-46,450,92); ctx.fillStyle='rgba(220,50,40,.3)'; ctx.fillRect(0,-46,450*tl.p,92); ctx.restore(); }
 }
+/* ===== 아이템이 떨어지는 동작: 몹 자리에서 빛 꼬리를 남기며 위로 솟았다가 떨어져 땅에서 두 번 통통 튀어요 (착지 때 등급 색 고리·반짝임) =====
+   DRF.fl 날아가는 시간 · b1/b2 튕김 시간 · 높이는 등급별(일반 70 · 마법 80 · 레어 90 · 유니크 110 · 영웅 130) */
+const DRF={fl:.7,b1:.2,b2:.13};
+function dropPose(g){ if(g.ox==null)return null; const e=g.t, it=g.it, end=DRF.fl+DRF.b1+DRF.b2; if(e>=end)return null;
+  const H=it.rar>=4?130:it.rar===3?110:it.rar===2?90:it.rar===1?80:70;
+  if(e<DRF.fl){ const p=e/DRF.fl; return {x:g.ox+(g.x-g.ox)*p,y:g.oy+(g.y-g.oy)*p,z:24*(1-p)+4*H*p*(1-p),fly:1,p}; }
+  const q=e-DRF.fl, z=q<DRF.b1?H*.16*4*(q/DRF.b1)*(1-q/DRF.b1):H*.05*4*((q-DRF.b1)/DRF.b2)*(1-(q-DRF.b1)/DRF.b2);
+  return {x:g.x,y:g.y,z,fly:0}; }
+function dropLandFx(g){ const it=g.it, gx=g.x, gy=g.y, col=rcol(it);
+  efx.push({k:'ring',x:gx,y:gy+6,r0:4,r1:28,t:0,life:.3,col:it.rar>=1?col:'#e8e0d0',w:3}); spark(gx,gy,it.rar>=1?col:'#e8e0d0',it.rar>=2?8:4);   /* 착지: 등급 색 고리 + 반짝임 */
+  if(it.rar>=2&&G.inGame){ efx.push({k:'ring',x:gx,y:gy+6,r0:6,r1:it.rar>=4?96:it.rar===3?70:46,t:0,life:it.rar>=3?.55:.4,col,w:it.rar>=3?7:4}); if(it.rar>=3){ efx.push({k:'ring',x:gx,y:gy+6,r0:4,r1:it.rar>=4?60:40,t:0,life:.4,col:'#fff4d0',w:3}); impact(gx,gy,it.rar>=4?'255,80,120':'255,190,80',it.rar>=4?150:110); } burst(gx,gy,col,it.rar>=4?26:it.rar===3?16:7,it.rar>=3?240:160); } }
 function drawItemsWorld(t){
-  for(const g0 of ground){ const it=g0.it, c=rcol(it), fl=g0.ox!=null&&g0.t<.5, e=fl?1-Math.pow(1-g0.t/.5,2):1, g=fl?{x:g0.ox+(g0.x-g0.ox)*e,y:g0.oy+(g0.y-g0.oy)*e,t:g0.t}:g0;   /* 떨어질 때 몹 자리에서 포물선으로 날아감 */
-    if(it.rar>=2){ circle(g.x,g.y,22+Math.sin(t*4)*3,it.ep?'rgba('+EP_RGB+',.28)':it.rar===4?'rgba(255,60,110,.28)':it.rar===3?'rgba(228,182,90,.22)':'rgba(255,226,77,.18)'); const bw=it.rar>=3?9:6, bh=it.rar>=3?260:95, gr=ctx.createLinearGradient(0,g.y-bh,0,g.y); const cc=it.rar===4?'255,60,110':it.rar===3?'255,140,40':'255,226,77'; gr.addColorStop(0,`rgba(${cc},0)`); gr.addColorStop(1,`rgba(${cc},${.5+Math.sin(t*5)*.12})`); ctx.fillStyle=gr; ctx.fillRect(g.x-bw/2,g.y-bh,bw,bh); }
-    if(isGem(it))circle(g.x,g.y,21+Math.sin(t*4+g.x)*3,GEM_C[it.gk]+'40');
-    ctx.fillStyle='rgba(0,0,0,.5)'; ctx.beginPath(); ctx.ellipse(g.x+1,g.y+8,11,4.5,0,0,6.283); ctx.fill();
-    const hop=g.t<.5?Math.sin(g.t/.5*Math.PI)*(it.rar>=3?34:20):0, bob=Math.sin(t*3+g.x)*1.5-hop; ctx.drawImage(itemIcon(it).cv,g.x-17,g.y-19+bob,34,34);   /* 떨어질 때 통 튀어오름 */
+  for(const g0 of ground){ const it=g0.it, c=rcol(it), P=dropPose(g0), g=P?{x:P.x,y:P.y,t:g0.t}:g0, z=P?P.z:0, fly=!!(P&&P.fly);   /* 떨어질 때 몹 자리에서 위로 솟았다가 떨어짐 */
+    if(g0.ox!=null&&!fly&&!g0._ld){ g0._ld=1; dropLandFx(g0); }
+    if(it.rar>=2&&!fly){ circle(g.x,g.y,22+Math.sin(t*4)*3,it.ep?'rgba('+EP_RGB+',.28)':it.rar===4?'rgba(255,60,110,.28)':it.rar===3?'rgba(228,182,90,.22)':'rgba(255,226,77,.18)'); const bw=it.rar>=3?9:6, bh=it.rar>=3?260:95, gr=ctx.createLinearGradient(0,g.y-bh,0,g.y); const cc=it.rar===4?'255,60,110':it.rar===3?'255,140,40':'255,226,77'; gr.addColorStop(0,`rgba(${cc},0)`); gr.addColorStop(1,`rgba(${cc},${.5+Math.sin(t*5)*.12})`); ctx.fillStyle=gr; ctx.fillRect(g.x-bw/2,g.y-bh,bw,bh); }
+    if(isGem(it)&&!fly)circle(g.x,g.y,21+Math.sin(t*4+g.x)*3,GEM_C[it.gk]+'40');
+    const sk=1/(1+z/55); ctx.fillStyle=`rgba(0,0,0,${.5*sk})`; ctx.beginPath(); ctx.ellipse(g.x+1,g.y+8,11*sk,4.5*sk,0,0,6.283); ctx.fill();   /* 높이 뜰수록 그림자가 작고 옅어짐 */
+    const ic=itemIcon(it).cv;
+    if(fly){ ctx.save(); ctx.globalCompositeOperation='lighter'; for(let k=1;k<=3;k++){ const Q=dropPose({ox:g0.ox,oy:g0.oy,x:g0.x,y:g0.y,it,t:Math.max(0,g0.t-k*.035)}); if(!Q)continue; ctx.globalAlpha=.32-k*.08; ctx.drawImage(ic,Q.x-15,Q.y-17-Q.z,30,30); } ctx.restore(); }   /* 날아가는 동안 빛 꼬리(잔상) */
+    { const bob=P?-z:Math.sin(t*3+g.x)*1.5; ctx.drawImage(ic,g.x-17,g.y-19+bob,34,34); }
   }
 }
 const BEAMH={rare:5/6,unique:1/3}; /* 위쪽에서 시작하는 비율 → 기둥 높이 = 1 - 값 (레어 1/6 [이전 1/3의 절반], 유니크 2/3) */
 function drawItemsScreen(t){
   labelRects=[];
   ctx.font='600 11.5px "Noto Sans KR",sans-serif'; ctx.textAlign='left';
-  for(const g of ground){ if(g.ox!=null&&g.t<.5)continue;   /* 날아가는 동안은 이름표 숨김 */ const sx=(g.x-camX)*ZOOM, sy=(g.y-camY)*ZOOM; if(sx<-120||sx>VW+120||sy<-40||sy>VH+300)continue;
+  for(const g of ground){ if(g.ox!=null&&g.t<DRF.fl)continue;   /* 날아가는 동안은 이름표 숨김 */ const sx=(g.x-camX)*ZOOM, sy=(g.y-camY)*ZOOM; if(sx<-120||sx>VW+120||sy<-40||sy>VH+300)continue;
     const it=g.it;
     if(it.rar>=2&&sy>8){ const pulse=.75+.25*Math.sin(t*3+g.x), w=(it.rar===4?20:it.rar===3?16:12)*ZOOM;
       ctx.globalCompositeOperation='lighter';
