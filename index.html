@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1083</div>
+    <div class="ver" id="verT">v0.8.0.1084</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3210,7 +3210,7 @@ function guestEvent(e){
   else if(t==='ash0'){ announce('🛡️ 그림자 배리어가 깨졌어요! 이제 피해가 들어가요','#c0a8ff'); }
   else if(t==='abz'){ banner('💢 광폭화','각성 그림자의 공격이 빨라져요'); announce('💢 각성 그림자 광폭화!','#ff6a8a'); }
   else if(t==='asf'){ const k=e[2]|0; if(k===1){ banner('💜 봉인 실패','각성 그림자가 크게 회복했어요'); announce('💜 봉인 실패! 보스가 크게 회복했어요','#c090ff'); } else if(k===2){ banner('☠️ 그림자 등불','등불을 끄지 못해 모두 쓰러졌어요'); } else if(k===3){ banner('💔 심장 파편 흡수',`${e[3]|0}개가 보스에게 닿았어요`); } else { awkCutinOk(AWCK[e[4]|0]||'seal',e[3]|0||(awkRealDraw()||{}).ph); announce('✨ 파괴 성공! 각성 그림자가 잠시 쓰러졌어요','#9fe08a'); } G.shake=Math.max(G.shake,.6); }
-  else if(t==='b'){ const bt=MT[e[2]]?e[2]:3; banner(G.stg.bn||MT[bt].n,bt===3?'거대한 그림자가 다가옵니다':'우두머리가 모습을 드러냈습니다'); me.pot=3; }
+  else if(t==='b'){ const bt=MT[e[2]]?e[2]:3; bossBanner(G.stg.bn||MT[bt].n,bt===3?'거대한 그림자가 다가옵니다':'우두머리가 모습을 드러냈습니다'); me.pot=3; }
   else if(t==='a'){ arrowFx(e[2],e[3],e[4],e[5],e[6]|0); }
   else if(t==='s'){ slamFx(e[2],e[3],e[4]); }
   else if(t==='e'){ addETel(e[2],e[3],e[4],(e[5]||90)/100,CAS_DVC[e[6]]?e[6]:0); }
@@ -3262,7 +3262,7 @@ const RAIDB=()=>MT[8].dmg*1.6*1.25*Math.pow(STAGES[14].dmgM,.8)*2; /* 레이드 
 /* 삼남매: 세 길(위·오른쪽·왼쪽)의 중간 지점에 하나씩 */
 function spawnRaid(){ const pos=[[VX,VY*.5],[(WW+VX)/2,VY],[VX/2,VY]].sort(()=>Math.random()-.5); G.sib=0;
   ['war','sorc','shd'].forEach((k,i)=>{ const ty=MT.findIndex(t=>t.raid===k), b=spawnMob(ty,pos[i][0],pos[i][1],false); efx.push({k:'ring',x:b.x,y:b.y,r0:10,r1:140,t:0,life:.7,col:k==='shd'?'#7a2a9a':'#b06aff',w:10}); burst(b.x,b.y,'#3a1a4a',40,320); impact(b.x,b.y,'150,60,220',200); });
-  G.laneShow=[0,1,3]; pushEv(['b',MT.findIndex(t=>t.raid==='war')]); banner('⚔️ 삼남매','세 갈래 길 한가운데서 형제들이 다가옵니다'); me.pot=3; G.shake=1; sfx('boss'); }
+  G.laneShow=[0,1,3]; pushEv(['b',MT.findIndex(t=>t.raid==='war')]); bossBanner('⚔️ 삼남매','세 갈래 길 한가운데서 형제들이 다가옵니다'); me.pot=3; G.shake=1; sfx('boss'); }
 
 /* ===== 5스테이지 각성 그림자 (방장/솔로만 AI 실행) =====
    페이즈: 1(100~70%) 2(70~35%) 3(35~0%) — 한 번 넘어간 페이즈로는 돌아가지 않음(회복도 그 페이즈 상한까지만)
@@ -3277,7 +3277,7 @@ const AWK_ULT0=.6;   /* 페이즈 시작 시 곧바로 궁극기(파괴 미션)�
 const AWK_SHIELD=30;   /* 1페이즈 그림자 배리어: 공격 30번을 막음 (피해량과 상관없이 한 번 맞을 때마다 1) */
 function spawnAwake(){ const b=spawnMob(awkType(),VX,VY*.45,false); b.ph=1; b.shield=AWK_SHIELD; later(3.2,()=>{ if(G.inGame&&b.shield>0)announce(`🛡️ 그림자 배리어! 공격 ${AWK_SHIELD}번을 막아요 — 보스는 배리어 중에도 공격해요, 깨져야 피해가 들어가요`,'#c0a8ff'); }); b.wake=3; b.cloneT=10; b.sealT=Math.random()<AWK_ULT0?.1:18; if(b.sealT<1)b.bt=.3;   /* 페이즈 시작 60%: 바로 궁극기(파괴 미션) */ b.dmgB=b.dmg0; b.sum0=b.sum1=b.sum2=true;
   efx.push({k:'ring',x:b.x,y:b.y,r0:10,r1:180,t:0,life:.8,col:'#8a6cff',w:12}); burst(b.x,b.y,'#2a1a4a',50,360); impact(b.x,b.y,'130,100,255',240);
-  G.laneShow=[0,1,3]; pushEv(['b',awkType()]); banner('🌑 각성 그림자','봉인이 깨지고, 첫 수호자의 그림자가 일어섭니다'); me.pot=3; G.shake=1; sfx('boss'); }
+  G.laneShow=[0,1,3]; pushEv(['b',awkType()]); bossBanner('🌑 각성 그림자','봉인이 깨지고, 첫 수호자의 그림자가 일어섭니다'); me.pot=3; G.shake=1; sfx('boss'); }
 /* ===== 6스테이지 수문장 카스텔 (방장/솔로만 AI 실행) =====
    페이즈: 1(100~67%) 2(67~34%) 3(34~0%) — 문턱에서 한 번 멈추고 페이즈 전환(2.2초 무적), 몸이 부서지는 그림(boss_6 → hurt1 → hurt2)으로 바뀜
    기술(1단계 뼈대): 철퇴 강타(1~) · 방패 돌진(2~) · 투석 포격(3~). 성문 닫기·스킬봉쇄·공포·공성장치는 이어서 추가 */
@@ -3383,7 +3383,7 @@ function drawLeg(m,t){ const x=m.x, y=m.y, r=m.r*1.15, k=m.lk, C=CAS_CFG.leg, co
 function casHideDraw(m,t){ const L=G.leg; if(!L)return; const x=L.cx, y=L.cy-190, msg=`⚔️ 군단 호출 ${Math.max(0,Math.ceil(L.t))}초 · 쓰러뜨리면 보스 체력이 깎여요`; ctx.font='800 15px "Noto Sans KR",sans-serif'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='#000'; ctx.strokeText(msg,x,y); ctx.fillStyle='#ffe08a'; ctx.fillText(msg,x,y); }
 function spawnCastle(){ const b=spawnMob(casType(),VX,VY*.42,false); b.ph=1; b.dmgB=b.dmg0; b.wake=3.2; b.bt=2.5; b.sum0=b.sum1=b.sum2=true; b.cdG=14; b.cdS=9; b.cdH=8; b.cdP=7; me.sil=me.fear=0; G.leg=null; b.legPend=0;   /* 일반 보스 소환은 끄고, 성 수비대는 따로 */
   efx.push({k:'ring',x:b.x,y:b.y,r0:10,r1:200,t:0,life:.8,col:'#d8a868',w:12}); burst(b.x,b.y,'#3a2e24',50,360); impact(b.x,b.y,'220,170,100',240);
-  G.laneShow=[0,1,3]; pushEv(['b',casType()]); banner('🏰 수문장 카스텔','움직이는 성채가 길을 막아섭니다'); me.pot=3; for(const f of ['atk','sk','gate'])(new Image()).src='img/boss_6_'+f+'.png';   /* 컷인 그림을 미리 받아 둬서 처음 쓸 때 늦게 뜨지 않아요 */ G.shake=1; sfx('boss'); G.casGen=0; G.casDvLv={}; casDevReset(); }
+  G.laneShow=[0,1,3]; pushEv(['b',casType()]); bossBanner('🏰 수문장 카스텔','움직이는 성채가 길을 막아섭니다'); me.pot=3; for(const f of ['atk','sk','gate'])(new Image()).src='img/boss_6_'+f+'.png';   /* 컷인 그림을 미리 받아 둬서 처음 쓸 때 늦게 뜨지 않아요 */ G.shake=1; sfx('boss'); G.casGen=0; G.casDvLv={}; casDevReset(); }
 const PH_INV=1;   /* 페이즈가 넘어갈 때 보스 무적 시간(초) — 수문장·각성 그림자·거인왕 공통 */
 function casPhase(m,np){ m.ph=np; m.dmg0=m.dmgB*CAS.dmgM[np-1]; m.dmg=m.dmg0; m.tel=null; m.charge=null; m.counter=0; m.inv=PH_INV; m.bt=2.0; m.spin=null; m.gt=0; m.silT=0; m.legPend=np; m.cdG=Math.min(m.cdG||0,12); m.cdS=Math.min(m.cdS||0,8); m.cdH=Math.min(m.cdH||0,6); m.cdP=Math.min(m.cdP||0,6);
   const t=np===2?['🏰 2페이즈 · 무너지는 성벽','성벽이 갈라지고 불길이 번져요']:['🏰 3페이즈 · 불타는 성채','방패가 부서졌어요 — 이제 물러서지 않아요'];
@@ -3782,7 +3782,7 @@ function gmCutTick(dt){ const c=G.gmCut; c.t+=dt; const t=c.t, el=document.getEl
   if(!c.sw)c.cam={x:500,y:330}; else c.cam={x:500,y:690};
   if(t>1&&t<7.6&&(c.sh-=dt)<=0){ c.sh=.35; G.shake=Math.max(G.shake,t<3.3?.25:.4); }
   if(t>=GM_CUT_T){ if(!c.sw)gmArenaSwap(); G.gmCut=null; gmCutUi(false); gmFightStart(); } }
-function gmFightStart(){ gmbSpawn(); banner('거인왕 고르무스','무덤의 주인이 깨어났습니다'); }
+function gmFightStart(){ gmbSpawn(); bossBanner('거인왕 고르무스','무덤의 주인이 깨어났습니다'); }
 function drawGmCut(t,lay){ const c=G.gmCut; if(!c)return;   /* lay 0 = 솟는 거인왕(바닥선 기준으로 캐릭터 뒤) · lay 1 = 유물 연출(맨 위) */ const ct=c.t, ez=u=>{ u=Math.max(0,Math.min(1,u)); return u*u*(3-2*u); };
   const rl=sprGet('relics_s7'), P=[{x:825,y:512,i:0},{x:175,y:512,i:1},{x:500,y:175,i:2}];
   const drawRel=(i,x,y,sc,al,glow)=>{ if(!rl)return; const cw=rl.width/3, W=cw*sc, H=rl.height*sc; ctx.save(); ctx.globalAlpha=al; if(glow){ ctx.globalCompositeOperation='lighter'; const g=ctx.createRadialGradient(x,y,4,x,y,W*.7); g.addColorStop(0,'rgba(160,230,255,.55)'); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,W*.7,0,6.283); ctx.fill(); ctx.globalCompositeOperation='source-over'; } ctx.drawImage(rl,i*cw,0,cw,rl.height,x-W/2,y-H/2,W,H); ctx.restore(); };
@@ -4036,7 +4036,7 @@ function nextWave(){
       else{G.phase='boss'; G.waveSides=G.nextSides; G.laneShow=G.waveSides; const p=spawnPoint();
         const bt=G.stg.boss, b=spawnMob(bt,clamp(p.x,60,WW-60),clamp(p.y,60,WH-60),false);
         for(let i=0;i<4;i++)spawnMob(0,b.x+rand(-60,60),b.y+rand(-60,60),false);
-        pushEv(['b',bt]); banner(G.stg.bn||MT[bt].n,bt===3?'거대한 그림자가 다가옵니다':'우두머리가 모습을 드러냈습니다'); me.pot=3;}
+        pushEv(['b',bt]); bossBanner(G.stg.bn||MT[bt].n,bt===3?'거대한 그림자가 다가옵니다':'우두머리가 모습을 드러냈습니다'); me.pot=3;}
 }
 function canSkip(){ return (G.phase==='prep'&&G.wave===0)||(G.phase==='wave'&&!G.skipUsed&&G.spawnQ<=0); }
 function skipWave(who,quiet){
@@ -5591,7 +5591,9 @@ function slamFx(x,y,r,col){ sfx('slam'); efx.push({k:'ring',x,y,r0:r*.3,r1:r,t:0
 
 /* ================= UI: banner/toast ================= */
 let bannerT=0;
-function banner(t,s){const b=$('#banner'); b.innerHTML=esc(t)+(s?`<small>${esc(s)}</small>`:''); b.style.opacity=1; bannerT=2.6;}
+function banner(t,s,c){const b=$('#banner'); b.innerHTML=esc(t)+(s?`<small>${esc(s)}</small>`:'')+(c?`<small style="color:#ff8a5a;font-weight:700;margin-top:4px">${esc(c)}</small>`:''); b.style.opacity=1; bannerT=2.6;}
+/* 보스 등장 배너: 아래에 보스 치명타 확률 감소 한 줄 */
+function bossBanner(t,s){ const r=bossCritRed(); banner(t,s,r>0?`🎯 치명타 확률 -${r}%`:''); }
 /* 알림창: 알림·안내(announce)·획득(toast)을 한 창에 모아 두 줄만 보여주고, 누르면 펼쳐서 기록을 보고 다시 누르면 줄어듦 */
 const ALOG=[]; let alOpen=false, alCl=0;
 const alN=()=>innerWidth>=1280&&innerHeight>=800?5:innerWidth>=900&&innerHeight>=600?4:2;   /* 접힌 알림창에 보이는 줄 수: 넓은 화면은 더 많이, 폰 등 좁은 화면은 2줄 그대로 */
