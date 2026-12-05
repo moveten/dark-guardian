@@ -317,3 +317,4 @@
 - v0.8.0.1079: sendGold 금액 칸 readonly → 누르면 gsAmtPop(S,t,v0,done) 팝업(class ipop mdl, position fixed z40, 위쪽 11vh, inputmode numeric, 천 단위 쉼표, 보유액 초과 자동 제한). 메인 모달은 amt 변수로 관리.
 - v0.8.0.1080: drawNums에서 치명타 숫자(big·숫자·색 #ffd34d)는 critBurst(가시 14개 Path2D, 크기 버킷 캐시 CRIT_P, 빨강+주황 2겹, 노란 숫자 20px×팝)로 그림.
 - v0.8.0.1081: dropItem 퍼짐 — DROPB(0.25초·50px 안 같은 무리) n번째 각도 a0+n×2.39996, 거리 min(130,58+7n), 가로 ×1.25 세로 ×.85. ground에 ox,oy 저장 → drawItemsWorld가 t<.5 동안 보간(포물선), 이름표는 t<.5 동안 숨김. 클리어 자석 유지.
+- v0.8.0.1082: 보스 치명타 저항 — hitMob 시작에서 r.crit&&m.boss면 확률 1-p2/p로 일반 공격 변환(r.v/critMul()), bossCritRed: 스테이지 번호 1~3:10, 4~6:20, 7+:30. 훈련장 제외. 표시 위치(보스 정보) 시안 대기.
