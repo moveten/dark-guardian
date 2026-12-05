@@ -326,3 +326,4 @@
 - v0.8.0.1088: 거인왕 죽음 — img/boss_7_death.png(760×760 3칸, boss_7 바닥 폭 기준 맞춤). killMob에서 gmDeathStart(m) → G.gmDeath{t0,x}, drawGmDeath(): 0~.45 칸1, ~1.0 칸2, 이후 칸3, 1.6초부터 2초간 아래로 가라앉음(절벽선 클립), 3.4~3.9 흐려짐. 흙먼지·흔들림 later. gmWipe에서 초기화. 클리어 진행은 그대로(동시에).
 - v0.8.0.1089: 거인왕 죽음 — 1.0초 쿵(shake 1.4, slam 소리, 땅 고리·slamFx), 가라앉는 동안 drawGmDeath에서 G.shake≥.55-.3×진행 유지, boom 소리 3번.
 - v0.8.0.1090: 거인왕 죽음 시간 GMD={f:[.7,1.5],sink0:3.0,sink:3.5,end:6.5}, 가라앉는 깊이 dy=sk²×H×.54(엎어진 칸은 몸이 아래 절반에만 있어서 .95면 중간에 다 사라짐), 흙먼지 간격 .7초.
+- v0.8.0.1091: 캐릭터 쓰러짐 — img/hero_<직업>_death.png 5개(3칸: 피격·무너짐·누움, 오른쪽 봄, 마젠타 배경 제거·칸 가운데=1칸 발). drawHeroDeath(): goDown에서 me.deadAt=T, 0~.18 피격(rageTint), ~.42 무너짐, 이후 누움(털썩 shake .3+먼지), 1.05~1.45초 몸 흐려짐 + .95~1.35초 땅에서 묘비 솟음(hdTomb 1.5배, 부활까지 묘비 유지, A안). HDTH k값=1칸 서 있는 높이 보정(war204 pal206 sorc221 necro217 druid205). 그림 없으면 예전 회색 묘비. 동료(ally)는 예전 묘비 그대로. startStage에서 미리 불러옴.
