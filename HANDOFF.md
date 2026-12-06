@@ -331,3 +331,4 @@
 - v0.8.0.1093: 아이템 튀어오름 강화 — DRF={fl:.9,b1:.28,b2:.17}, 높이 150/170/190/220/260, 튕김 .22H·.08H, 날 때 크기 1+.45·sin(pπ), 착지 .08초 납작(가로1.25·세로.75), LOOT_DELAY 1.5. dropPose의 e<0(hide)은 지금 안 씀(차례로 튀어나오기 A안 흔적, 무해).
 - v0.8.0.1094: 아이템 솟는 높이 일반100·매직110·레어120·유니크135·영웅150·전설(it.ep)200 (사용자 지정: 일반100·영웅150·전설200, 중간 등급은 사이값).
 - v0.8.0.1095: 보스 처치 뒤(G.phase==='clear') 자석이 날아가는 아이템의 떨어질 자리(g.x/y)까지 끌어당겨 안 퍼지고 바로 주워지던 것 → MAG_DELAY=2초 뒤부터 당김. 거인왕 전장(gmA) 퍼짐 중심 cy=max(oy, GM_CLIFF+24+d*.85)(고르무스 y=650이 절벽선 730 위라 전부 절벽선에 눌렸음). drawGmDeath를 drawItemsWorld 앞으로 옮김(아이템이 몸에 안 가려지게).
+- v0.8.0.1096: 홈 캐릭터 카드(.cc .cpic)에 게임 속 대기 시트 재생 — heroIdleHtml(cls): .idl(aspect-ratio=칸 크기, overflow hidden) 안에 시트 img(폭 300%)를 CSS idl4/idl3 키프레임 steps(1)로 translateX. HIDLE.seq 길이(4=왕복, 3=sorc)·cyc 사용. aria-current 카드만 재생, 나머지 첫 칸. 넓은 화면용 #bigHero(bhImg)는 아직 예전 그림 한 장.

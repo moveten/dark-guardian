@@ -702,7 +702,13 @@ body.hud-norank #dmgRank,body.hud-nocombo #combo{display:none!important}
 .cc[aria-current="true"] .cpic img{animation-duration:2.4s}.cc[aria-current="true"] .cpic.sorc img{animation-duration:2.9s}
 @keyframes idleB{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(.985,1.035)}}
 @keyframes idleF{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1.2deg)}}
-@media (prefers-reduced-motion:reduce){.cc .cpic img{animation:none!important}}
+.cc .cpic .idl{height:100%;max-width:100%;overflow:hidden;position:relative;flex:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.cc .cpic .idl img{position:absolute;left:0;top:0;width:300%;height:100%;max-width:none;max-height:none;object-fit:fill;filter:none;animation:none;transform:translateX(0)}   /* 홈 대기 시트: 3칸 중 보이는 칸만 바꿔 움직여요 */
+.cc[aria-current="true"] .cpic .idl.s4 img{animation:idl4 var(--cy) steps(1,end) infinite}
+.cc[aria-current="true"] .cpic .idl.s3 img{animation:idl3 var(--cy) steps(1,end) infinite}
+@keyframes idl4{0%{transform:translateX(0)}25%{transform:translateX(-33.3333%)}50%{transform:translateX(-66.6667%)}75%{transform:translateX(-33.3333%)}100%{transform:translateX(0)}}
+@keyframes idl3{0%{transform:translateX(0)}33.333%{transform:translateX(-33.3333%)}66.667%{transform:translateX(-66.6667%)}100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.cc .cpic img{animation:none!important}.cc .cpic .idl img{transform:translateX(0)!important}}
 .cc .cpic .cem{font-size:52px;line-height:1}.cic{vertical-align:-5px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}.cem .cic{vertical-align:baseline}
 .cc b{display:block;max-width:100%;font-family:var(--f-disp);font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cc .cl{font-size:16px;font-weight:700;color:var(--mute)}.cc .cl em{font-style:normal;color:var(--gold);font-weight:700}
@@ -1596,7 +1602,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1095</div>
+    <div class="ver" id="verT">v0.8.0.1096</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -7687,6 +7693,11 @@ function openTtSheet(id){
       m.querySelector('#ttOk').onclick=()=>closeModal(); };
     bind(); });
 }
+/* 홈 캐릭터 카드: 게임 속 대기 시트(hero_<직업>_idle.png, HIDLE)를 그대로 재생 — 가운데(고른) 카드만 움직이고 나머지는 첫 칸에서 멈춰요.
+   그림 칸만 바꿔 보여 주는 방식(transform)이라 부담이 거의 없어요. 시트가 없는 직업은 예전처럼 그림 한 장 */
+function heroIdleHtml(cls){ const D=HIDLE[cls];
+  if(!D)return `<img src="img/hero_${cls}.png" alt="" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">`;
+  return `<div class="idl s${D.seq.length===4?4:3}" style="--cy:${D.cyc}s"><img src="img/hero_${cls}_idle.png" alt="" onload="const p=this.parentNode;p.style.aspectRatio=(this.naturalWidth/${D.n})+'/'+this.naturalHeight;p.previousElementSibling.style.display='none'" onerror="this.parentNode.remove()"></div>`; }
 function buildCarousel(chars){
   const box=$('#charList');
   const ttChip=c=>{ const t=ttCur(c); if(c.hd>0)return t?`<span class="ttc"><span class="ttn">🏅 ${esc(t.n)}</span></span>`:'';
@@ -7697,7 +7708,7 @@ function buildCarousel(chars){
   if(same){ old.forEach((e,i)=>{ e.classList.toggle('hc',!!chars[i].hc); e.classList.toggle('tt',!!ttChip(chars[i])); e.classList.toggle('hcd',chars[i].hd>0); const pic=e.querySelector('.cpic'); while(pic.nextSibling)pic.nextSibling.remove(); pic.insertAdjacentHTML('afterend',tail(chars[i])); }); }
   else box.innerHTML='';
   if(!same)for(const c of chars){ const el=document.createElement('div'); el.className='cc'+(c.hc?' hc':'')+(c.hd>0?' hcd':'')+(ttChip(c)?' tt':''); el.dataset.id=c.id; el.setAttribute('role','button');
-    el.innerHTML=`<div class="cpic ${c.cls}"><span class="cem">${clsIc(c.cls,56)}</span><img src="img/hero_${c.cls}.png" alt="" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()"></div>`+tail(c);
+    el.innerHTML=`<div class="cpic ${c.cls}"><span class="cem">${clsIc(c.cls,56)}</span>${heroIdleHtml(c.cls)}</div>`+tail(c);
     el.onclick=e=>{ if(e&&e.target&&e.target.closest&&e.target.closest('.cpet')&&el.getAttribute('aria-current')==='true'&&c.id===selId){ e.stopPropagation(); sfx('ui'); openTitleSheet('pet'); return; } if(e&&e.target&&e.target.closest&&e.target.closest('.ttb')){ e.stopPropagation(); sfx('ui'); openTtSheet(c.id); return; } if(el.getAttribute('aria-current')==='true'&&c.id===selId) charMenu(c.id); else if(carWide()) carPick(box,el); else carCenter2(box,el); };
     box.appendChild(el); }
   if(!same&&chars.length<maxChar()){ const el=document.createElement('div'); el.className='cc add'; el.dataset.id=''; el.setAttribute('role','button'); el.innerHTML='<span class="plus2">＋</span><b>새 캐릭터</b><small>'+chars.length+' / '+maxChar()+'</small>'; el.onclick=()=>{ if(el.getAttribute('aria-current')==='true'||carWide()) showNew(true); else carCenter2(box,el); }; box.appendChild(el); }
