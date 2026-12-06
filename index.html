@@ -1628,7 +1628,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1104</div>
+    <div class="ver" id="verT">v0.8.0.1105</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3972,6 +3972,8 @@ function gmbFlame(m,c,best,pls){   /* 불꽃: 0.4초마다 대상의 발밑에 �
   if(c.n>=gmfN(m)&&!L.length){ m.cs=null; m.gap=rand(.6,1.1); m.atk=.35; } }
 function gmbTick(m,dt,pls){ m.kx=m.ky=0; m.dvx=m.dvy=0; if(G.phase!=='boss')return; gmTombTick(m,dt); gmRockTick(m,dt,pls); if(m.inv>0)m.inv-=dt; if(m.sw){ m.sw.t+=dt; if(m.sw.t>=GMB_SW)m.sw=null; }
   const r=m.hp/m.max, np=r>.7?1:r>.35?2:3; if(np!==m.ph){ if(m.ph<2&&np>=2)m.cdk.ult=Math.max(m.cdk.ult,10); m.ph=np; m.dmg=m.dmg0*GMB_PM[np-1]; m.inv=PH_INV; { const t=np===2?['💢 2페이즈 · 격노','고르무스가 격노했어요 — 피해 ×1.3']:['⚡ 3페이즈 · 최후의 힘','고르무스가 최후의 힘을 끌어올려요 — 피해 ×1.6']; banner(t[0],t[1]); announce(t[0]+' · '+t[1],'#ff7a5a'); }   /* 페이즈 전환: 화면 가운데 큰 글자 배너 + 알림 */ efx.push({k:'ring',x:m.x,y:m.y,r0:20,r1:300,t:0,life:.7,col:'#9ad0ff',w:14}); G.shake=Math.max(G.shake,.8); sfx('boss'); m.gap=Math.max(m.gap,1.2); if(np===3)m.cdk.ult=6; }
+  if(m.shd>0)m.shd-=dt;
+  if(m.ph>=2){ if(m.shdCd==null)m.shdCd=GSH.first; m.shdCd-=dt; if(m.shdCd<=0&&!(m.shd>0)){ m.shd=GSH.dur; m.shdCd=GSH.cd; m.shT0=T; m.shR=[]; sfx('rare'); burst(m.x,m.y-150,'#bfe4ff',24,300); casBan('🛡️ 거인왕의 방패','6초 동안 받는 피해 20% 감소',1.4); } }   /* 방패 버프: 시전 없이 즉시 */
   if(m.stn>0){ m.stn-=dt; for(const k in m.cdk)m.cdk[k]-=0; return; }
   for(const k in m.cdk)m.cdk[k]-=dt;
   let best=null,bd=1e9; const tz=m.taunt&&m.taunt.t>0&&pls.find(q=>q.i===m.taunt.i); if(tz){ best=tz; bd=hyp(tz.x-m.x,tz.y-m.y); } else for(const p of pls){ const d=hyp(p.x-m.x,p.y-m.y); if(d<bd){ bd=d; best=p; } }
@@ -4023,8 +4025,24 @@ function drawGmDeath(){ const D=G.gmDeath, im=sprGet('boss_7_death'); if(!D)retu
   ctx.beginPath(); ctx.rect(x-W,0,W*2,base+4); ctx.clip(); ctx.drawImage(im,fi*fw,0,fw,im.height,x-W/2,base-H+4+dy,W,H); ctx.restore(); }
 function drawGmb(m,t){ const x=m.x, y=m.y, base=GM_ARENA.y-20, atk=m.cs||m.atk>0, hurt=m.flash>0&&!atk, ult=m.cs&&m.cs.k==='ult', swt=m.sw&&!m.cs?m.sw.t:-1, im=sprGet(ult?'boss_7_ult':swt>=0?(swt<.06?'boss_7_sw1':swt<.18?'boss_7_sw2':'boss_7_sw3'):hurt?'boss_7_hurt':atk?'boss_7_atk':'boss_7')||sprGet('boss_7'); const W=ult?300:(swt>=.06&&swt<.18?376:360);   /* 내려치는 순간 4% 커졌다 돌아와 타격감을 줘요 */
   ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x,base,W*.42,34,0,0,6.283); ctx.fill();
-  if(im){ const H=W*im.height/im.width; ctx.save(); ctx.beginPath(); ctx.rect(x-W,0,W*2,base+4); ctx.clip(); ctx.drawImage(im,x-W/2,base-H+4,W,H); ctx.restore(); } else { circle(x,y,70,'#9aa'); }
+  if(im){ const H=W*im.height/im.width; ctx.save(); ctx.beginPath(); ctx.rect(x-W,0,W*2,base+4); ctx.clip(); ctx.drawImage(im,x-W/2,base-H+4,W,H); ctx.restore(); if(m.shd>0)gmShieldAuraA(m,x,base,W,H,t); } else { circle(x,y,70,'#9aa'); }
 }
+/* ===== 거인왕 방패 버프 (2페이즈~): 시전 없이 즉시 6초간 받는 피해 20% 감소, 24초마다 =====
+   육각 무늬 방패 돔이 몸을 감싸고, 맞으면 맞은 쪽 돔 표면에 빛 물결이 퍼져요 */
+const GSH={dur:6,cd:24,dr:.2,first:3};
+function gmShieldHit(m){ if(T-(m._shH||-9)<.07)return; m._shH=T; const R=m.shR||(m.shR=[]); const sd=me&&Math.abs(me.x-m.x)>20?Math.sign(me.x-m.x):(Math.random()<.5?1:-1), q=rand(-1.05,.35), a=sd>0?q:Math.PI-q;   /* 맞은 쪽(내가 있는 쪽) 돔 옆·윗면에 물결 — 아래쪽은 문·캐릭터에 가려서 */ R.push({a,t:T}); if(R.length>6)R.shift(); m.shFl=T; }
+function gmShieldAuraA(m,x,base,W,H,t){ const e=T-(m.shT0||-9), pop=e<.25?.85+.15*(e/.25):1, fade=m.shd<.4?m.shd/.4:1, cx=x, cy=base-H*.42, rx=W*.56*pop, ry=H*.56*pop, pu=.5+.5*Math.sin(t*5), fl=Math.max(0,1-(T-(m.shFl||-9))/.15);
+  ctx.save(); ctx.globalAlpha=fade; const g=ctx.createRadialGradient(cx,cy,Math.min(rx,ry)*.3,cx,cy,Math.max(rx,ry)); g.addColorStop(0,'rgba(140,200,255,0)'); g.addColorStop(.75,`rgba(140,200,255,${.08+.05*pu+.06*fl})`); g.addColorStop(1,`rgba(190,230,255,${.28+.12*pu+.15*fl})`);
+  ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,6.283); ctx.fill(); ctx.clip();
+  const hex=(al,lw)=>{ ctx.strokeStyle=`rgba(200,235,255,${al})`; ctx.lineWidth=lw; const hs=26; ctx.beginPath();
+    for(let gy=cy-ry,row=0;gy<cy+ry+hs;gy+=hs*1.5,row++)for(let gx=cx-rx-(row%2?hs*.87:0);gx<cx+rx+hs;gx+=hs*1.74){ for(let i=0;i<6;i++){ const a=i*Math.PI/3+Math.PI/6, px=gx+Math.cos(a)*hs, py=gy+Math.sin(a)*hs; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.closePath(); } ctx.stroke(); };
+  hex(.16+.1*pu,1.5);
+  const R=m.shR||[]; for(const h of R){ const p=(T-h.t)/.6; if(p>=1)continue; const px=cx+Math.cos(h.a)*rx*.94, py=cy+Math.sin(h.a)*ry*.94, rr=34+110*p;   /* 피격: 맞은 쪽 돔 표면에 빛이 번쩍 + 물결 + 주변 육각 무늬가 밝아짐 */
+    const fg=ctx.createRadialGradient(px,py,0,px,py,rr); fg.addColorStop(0,`rgba(255,255,255,${.9*(1-p)})`); fg.addColorStop(.45,`rgba(160,215,255,${.6*(1-p)})`); fg.addColorStop(1,'rgba(160,215,255,0)'); ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(px,py,rr,0,6.283); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.arc(px,py,rr*1.1,0,6.283); ctx.clip(); hex(.7*(1-p),2.2); ctx.restore();
+    ctx.strokeStyle=`rgba(230,248,255,${.9*(1-p)})`; ctx.lineWidth=3*(1-p)+1; ctx.beginPath(); ctx.arc(px,py,rr*.8,0,6.283); ctx.stroke(); }
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha=fade; ctx.lineWidth=7; ctx.strokeStyle=`rgba(120,190,255,${.25+.15*pu+.3*fl})`; ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,6.283); ctx.stroke(); ctx.lineWidth=2.5; ctx.strokeStyle=`rgba(225,245,255,${.75+.2*pu})`; ctx.stroke(); ctx.restore(); }
 function spawnMob(type,x,y,elite){
   const S=G.stg||STAGES[0], w=Math.max(1,G.wave), hm=(1+.12*(w-1))*(G.coop?1.4:1)*(elite?8:1)*S.hpM*1.2, dm=(1+.08*(w-1))*(elite?4.6:1)*S.dmgM*1.6;
   const t=MT[type], m={id:G.mobId++,type,x,y,hp:t.hp*hm,max:t.hp*hm,dmg:t.dmg*dm,spd:t.spd*(elite?1.3:S.spdM)*(t.boss?.95:.5),r:t.r*(elite?1.5:1),xp:Math.round(t.xp*(1+.1*(w-1))*S.xpM*(elite?5:1)),elite:!!elite,boss:!!t.boss,fly:!!t.fly,cd:rand(0,1),slowT:0,tgt:0,rt:0,atk:0,fa:0,flash:0,anim:Math.random()*6,kx:0,ky:0,sq:0};
@@ -5082,6 +5100,7 @@ function hitMob(m,r,slow,tn,fx){
   if(!raw&&me.D&&me.D.rbd&&MT[m.type]&&MT[m.type].raid){ r=trX(r,1+me.D.rbd/100,'레이드 보스 피해'); } /* 그림자 세트: 레이드 보스에게 주는 피해 */
   if(!raw&&m.silT>0&&r.crit){ r=trX(r,CAS_CFG.sil.crit,'침묵 치명'); }   /* 침묵의 군기 동안 보스가 받는 치명타 피해 2배 */
   if(!raw&&m.mark&&m.mark.t>0){ r=trX(r,1+m.mark.v,'처형 표식'); } /* 처형 명령 표식: 받는 모든 피해 증가 */
+  if(m.gmb&&m.shd>0){ r=trX(r,1-GSH.dr,'거인왕 방패'); gmShieldHit(m); }   /* 거인왕 방패 버프: 받는 피해 20% 감소 (100 → 80) + 돔 피격 연출 */
   if(!raw&&me.D){ const D=me.D; { const ab=((m.boss||m.gmp)?(D.abd||0):0)+(m.gmt&&D.sp&&D.sp.gm_ring?10*(D.sp.gm_ring|0):0); if(ab)r=trX(r,1+ab/100,'보스 피해'); }   /* 거인왕 반지(고르무스·수문장 +10%/개)와 세트 보스 피해는 더하기 */ if(m.obj){ const k=(D.sp&&D.sp.aw_helm?1.5:1)*(1+(D.aobj||0)/100); if(k!==1)r=trX(r,k,'오브젝트'); } }   /* 각성 세트 4개: 보스 피해 · 갈라진 왕관/세트: 파괴 오브젝트 피해 */
   if(!raw&&fx&&fx.basic&&!G.inProc&&me.D&&me.D.sp&&me.D.sp.gm_axe&&Math.random()<.06){ const v2=r.v, c2=r.crit; later(.15,()=>{ if(m.dead||!G.inGame)return; G.inProc=true; try{ hitMob(m,{v:v2,crit:c2},0,false,{basic:1,sm:1}); spark(m.x,m.y,'#9ad0ff',8); addNum(m.x,m.y-m.r-18,'⚔ 두 번!','#9ad0ff',false); }finally{ G.inProc=false; } }); }   /* 거인왕의 대도끼: 왕의 일격(첫 타를 그대로 복사, 다른 효과 없음) */
   if(!raw&&fx&&fx.basic&&!G.inProc&&me.D&&me.D.sp&&me.D.sp.aw_wpn&&Math.random()<.12){ const v2=r.v*.5, c2=r.crit; later(.12,()=>{ if(m.dead||!G.inGame)return; G.inProc=true; try{ hitMob(m,{v:v2,crit:c2},0,false,{basic:1}); spark(m.x,m.y,'#a68bff',8); }finally{ G.inProc=false; } }); }   /* 각성의 칼날: 분열 베기 */
