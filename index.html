@@ -1628,7 +1628,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1097</div>
+    <div class="ver" id="verT">v0.8.0.1098</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -1798,6 +1798,10 @@ const STG7={id:'7',raid:4,gm:1,bn:'거인왕 고르무스',bs:'boss_7',rl:99,n:'
   mix:w=>({imp:30,zom:20,sk:30,ar:20,bo:0,he:0}),
   th:{g:'#15111a',gd:'rgba(60,50,80,.5)',gl:'rgba(6,5,9,.75)',tuft:'rgba(140,130,190,.28)',road:['#26222d','#2f2a38'],tint:'rgba(90,70,140,.12)',amb:'ember',pc:'170,150,230',dec:[['lrock',.3],['pillar',.26],['bones',.2],['torch',.12],['crack',.12]]}};
 STAGES.push(STG7);   /* 7스테이지 공개 (11/27) — 이전엔 연구실(GM_ON) 기기에서만 목록에 들어갔어요 */
+/* 타임어택 라운드: {클리어 스테이지 번호: 라운드}. 새 라운드를 시작하면 그 번호의 값을 1 올리고, 새 스테이지가 추가되면 1로 넣어요 (18번 이하는 라운드 없음 → 기록 그대로 인정)
+   저장된 rnd가 지금 라운드와 다르면 rnd를 맞추고 ct·cts만 초기화 (cc·cat은 그대로) */
+const ROUND={19:2};
+const rndCur=n=>ROUND[n|0]|0;
 const rcol=it=>it&&it.ep?'#6fe8ff':RARC[it.rar], rbd=it=>it&&it.ep?'#6fe8ff':RBD[it.rar];   /* ★6(it.ep)는 청백 */
 const RBGE='radial-gradient(circle at 35% 30%,#1f6a7a,#07181f 75%)', rbg=it=>it&&it.ep?RBGE:RBG[it.rar];   /* 전설(★6) 칸 배경: 청백 */
 const RARN=['일반','매직','레어','유니크','영웅'], RARC=['#e9e2d4','#7d96ff','#ffe24d','#e4b65a','#ff4f7a'];
@@ -2964,7 +2968,7 @@ function loadChar(id){
       p.inv.forEach(tm); for(const k in p.eq)tm(p.eq[k]); }
     for(const k of Object.keys(p.eq)){ const it=p.eq[k]; if(it&&it.sp&&SPFX[it.sp]&&SPFX[it.sp].fcls&&SPFX[it.sp].fcls!==cls){ const e=p.inv.indexOf(null); if(e>=0){ p.inv[e]=it; p.eq[k]=null; } } } /* 다른 직업 전용 장비가 장착돼 있으면 가방으로 */
     p.inv.forEach(baseFix); for(const k in p.eq)baseFix(p.eq[k]); p.inv.forEach(nameFix); for(const k in p.eq)nameFix(p.eq[k]); for(const k in p.eq2){ baseFix(p.eq2[k]); nameFix(p.eq2[k]); }   /* 무기·보조장비 기본 수치 개편 보정 */
-    p.mail=Array.isArray(p.mail)?p.mail.filter(x=>x&&MAILS[x.id]):[mailNew('welcome',MAIL0_D)]; if(p.hc&&p.hd>0)p.mail=[];   /* 하드코어 캐릭터가 사망하면 우편은 전부 사라져요 */ /* 우편함 도입 전 캐릭터는 환영 편지를 한 번 받음(지우면 다시 안 옴) */ p.name=String(p.name||'').slice(0,8); p.gold=Number.isFinite(p.gold)?p.gold:500; p.potBuy=p.potBuy|0; p.rev=p.rev|0; tutFix(p); smMigrate(p); return p;
+    p.mail=Array.isArray(p.mail)?p.mail.filter(x=>x&&MAILS[x.id]):[mailNew('welcome',MAIL0_D)]; if(p.hc&&p.hd>0)p.mail=[];   /* 하드코어 캐릭터가 사망하면 우편은 전부 사라져요 */ /* 우편함 도입 전 캐릭터는 환영 편지를 한 번 받음(지우면 다시 안 옴) */ p.name=String(p.name||'').slice(0,8); p.gold=Number.isFinite(p.gold)?p.gold:500; p.potBuy=p.potBuy|0; p.rev=p.rev|0; tutFix(p); smMigrate(p); rndSync(p); return p;
   }catch(e){ console.error('loadChar',id,e); return null; }
 }
 const maxChar=()=>{ try{ return rsOn()?10:5; }catch(e){ return 5; } }; /* 캐릭터 최대 수: 관리자(연구실) 10 · 일반 5 — 별도 저장 키 없이 계산. 이미 더 많이 가진 사용자는 유지, 그 아래로 줄어들 때까지는 새로 못 만듦 */
@@ -2978,7 +2982,7 @@ function migrateChars(){
 }
 function createChar(cls,name,nid,hc){ const ids=charIds(); if(ids.length>=maxChar()||!CLASSES[cls])return null; if(nameTaken(name))return null; const p=newChar(cls,name,nid); enhSeeds(p); if(hc)p.hc=1; p.ms=MAILQ.map(q=>q.id); lsSet(charKey(p.id),JSON.stringify(packChar(p))); ids.push(p.id); setIds(ids); selId=p.id; lsSet('dkdef2.sel',selId); return p; }
 function deleteChar(id){ setIds(charIds().filter(x=>x!==id)); lsDel(charKey(id)); lsDel('dkdef2.rk.'+id); lsDel('dkdef2.rkt.'+id); lsDel('dkdef2.nwf.'+id); lsDel('dkdef2.nmv.'+id); if(selId===id){selId='';lsSet('dkdef2.sel','');} rkQueueDel(id); nameQueueRel(id); }
-function packChar(p){ const {apb,arv,id,cls,lvl,xp,stats,statPts,skillPts,skills,inv,eq,kills,name,gold,potBuy,rev,clear,as,sy,gs,au,sp,ct,cts,cat,dv4,shard,ashard,cshard,gshard,misc,mail,ms,tut,cc,eq2,es,eseed,pet,pets,kmv,dx,dxs,dxn,dc,dcn,gas,sd,bs,hc,hd,hs,tt,tts,tf,tpt,mine,ore}=p; return {ore:ore&&Object.keys(ore).length?ore:undefined,mine:mine&&((mine.lv|0)>1||(mine.xp|0)>0||mine.q)?{lv:mine.lv|0,xp:Math.floor(mine.xp)||0,fl:(mine.fl|0)||undefined,q:mine.q&&(mine.q.a||Object.keys(mine.q.d||{}).length||mine.q.o)?{d:mine.q.d||{},a:mine.q.a||undefined,p:(mine.q.p|0)||undefined,o:mine.q.o?1:undefined}:undefined}:undefined,apb:apb?1:undefined,arv:arv?1:undefined,tf:tf&&Object.keys(tf).length?tf:undefined,tpt:tpt&&Object.keys(tpt).length?tpt:undefined,tt:tt&&TT_BY[tt]?tt:undefined,tts:Array.isArray(tts)&&tts.length?tts:undefined,hc:hc?1:undefined,hd:hc&&hd>0?hd:undefined,hs:hc&&hs>0?hs|0:undefined,bs:Array.isArray(bs)?bs:undefined,sd:sd===1?1:undefined,dxn:dxn&&Object.keys(dxn).length?dxn:undefined,dc:dc&&Object.keys(dc).length?dc:undefined,dcn:dcn&&Object.keys(dcn).length?dcn:undefined,gas:gas===undefined?undefined:Math.max(-1,Math.min(2,gas|0)),dx:dx&&Object.keys(dx).length?dx:undefined,dxs:dxs===undefined?undefined:Math.max(0,dxs|0),id,cls,lvl,xp,stats,statPts,skillPts,skills,inv,eq,kills,name,gold,potBuy,rev,clear:clear|0,au:Math.max(0,Math.min(2,au|0)),sp:sp?1:0,ct:ct>0?ct|0:0,cts:cts>0?cts|0:undefined,cat:cat>0?cat|0:0,as:as===undefined?-1:as,sy:sy===undefined?-1:sy,gs:gs?1:undefined,dv4:dv4?1:0,shard:shard|0,ashard:(ashard|0)||undefined,cshard:(cshard|0)||undefined,gshard:(gshard|0)||undefined,misc:Array.isArray(misc)?misc:undefined,mail:Array.isArray(mail)?mail:undefined,ms:Array.isArray(ms)?ms:undefined,tut:tut||undefined,cc:cc&&Object.keys(cc).length?cc:undefined,eq2:eq2&&Object.values(eq2).some(Boolean)?eq2:undefined,es:es===1?1:undefined,eseed:Array.isArray(eseed)&&eseed.length===ENH_SEED_N?eseed:undefined,pets:pets&&Object.keys(pets).length?pets:undefined,kmv:kmv?1:undefined,pet:pet&&PETS[pet.id]?{id:pet.id,xp:Math.floor(pet.xp)||0}:undefined}; }
+function packChar(p){ const {apb,arv,id,cls,lvl,xp,stats,statPts,skillPts,skills,inv,eq,kills,name,gold,potBuy,rev,clear,as,sy,gs,au,sp,ct,cts,cat,rnd,dv4,shard,ashard,cshard,gshard,misc,mail,ms,tut,cc,eq2,es,eseed,pet,pets,kmv,dx,dxs,dxn,dc,dcn,gas,sd,bs,hc,hd,hs,tt,tts,tf,tpt,mine,ore}=p; return {ore:ore&&Object.keys(ore).length?ore:undefined,mine:mine&&((mine.lv|0)>1||(mine.xp|0)>0||mine.q)?{lv:mine.lv|0,xp:Math.floor(mine.xp)||0,fl:(mine.fl|0)||undefined,q:mine.q&&(mine.q.a||Object.keys(mine.q.d||{}).length||mine.q.o)?{d:mine.q.d||{},a:mine.q.a||undefined,p:(mine.q.p|0)||undefined,o:mine.q.o?1:undefined}:undefined}:undefined,apb:apb?1:undefined,arv:arv?1:undefined,tf:tf&&Object.keys(tf).length?tf:undefined,tpt:tpt&&Object.keys(tpt).length?tpt:undefined,tt:tt&&TT_BY[tt]?tt:undefined,tts:Array.isArray(tts)&&tts.length?tts:undefined,hc:hc?1:undefined,hd:hc&&hd>0?hd:undefined,hs:hc&&hs>0?hs|0:undefined,bs:Array.isArray(bs)?bs:undefined,sd:sd===1?1:undefined,dxn:dxn&&Object.keys(dxn).length?dxn:undefined,dc:dc&&Object.keys(dc).length?dc:undefined,dcn:dcn&&Object.keys(dcn).length?dcn:undefined,gas:gas===undefined?undefined:Math.max(-1,Math.min(2,gas|0)),dx:dx&&Object.keys(dx).length?dx:undefined,dxs:dxs===undefined?undefined:Math.max(0,dxs|0),id,cls,lvl,xp,stats,statPts,skillPts,skills,inv,eq,kills,name,gold,potBuy,rev,clear:clear|0,au:Math.max(0,Math.min(2,au|0)),sp:sp?1:0,ct:ct>0?ct|0:0,cts:cts>0?cts|0:undefined,rnd:rnd>0?rnd|0:undefined,cat:cat>0?cat|0:0,as:as===undefined?-1:as,sy:sy===undefined?-1:sy,gs:gs?1:undefined,dv4:dv4?1:0,shard:shard|0,ashard:(ashard|0)||undefined,cshard:(cshard|0)||undefined,gshard:(gshard|0)||undefined,misc:Array.isArray(misc)?misc:undefined,mail:Array.isArray(mail)?mail:undefined,ms:Array.isArray(ms)?ms:undefined,tut:tut||undefined,cc:cc&&Object.keys(cc).length?cc:undefined,eq2:eq2&&Object.values(eq2).some(Boolean)?eq2:undefined,es:es===1?1:undefined,eseed:Array.isArray(eseed)&&eseed.length===ENH_SEED_N?eseed:undefined,pets:pets&&Object.keys(pets).length?pets:undefined,kmv:kmv?1:undefined,pet:pet&&PETS[pet.id]?{id:pet.id,xp:Math.floor(pet.xp)||0}:undefined}; }
 function saveChar(){ if(!me||!me.id)return; try{ ttfAutoT(); }catch(e){} lsSet(charKey(me.id),JSON.stringify(packChar(me))); }
 const dispName=p=>(p&&p.name)||CLASSES[p.cls].n;
 const isHc=p=>!!(p&&p.hc), hcDead=p=>!!(p&&p.hc&&p.hd>0);   /* 하드코어 캐릭터 · 사망한 하드코어 캐릭터 */
@@ -7536,7 +7540,7 @@ function rkSnap(c){ const D=derive(c), eq={}; for(const k of RKSL){ const x=rkIt
   const rows=[['생명력',D.maxHp],['마나',D.maxMp],['무기 공격력',`${D.wmn+D.dmg}–${D.wmx+D.dmg}`],['피해 보너스',`+${Math.round(D.str+D.dmgPct)}%`],['방어력',Math.round(D.def)]];
   if(c.cls==='pal'||D.blk>0) rows.push(['막기 확률',D.blk>=(D.blkMax||BLKMAX)?`${D.blkMax||BLKMAX}% (MAX)`:`${D.blk}%`]);
   rows.push(['공격 속도',`+${Math.round(D.ias+D.dex*.25)}%`],['치명타',`${Math.round(D.crit*10)/10}%`],['받는 피해 감소',`${Math.round((D.dr||0)*100)}%`],['스킬 쿨감',`${Math.round((D.cdr||0)*100)}%`],['이동 속도',`${D.ms<0?'':'+'}${Math.round(D.ms)}%`],['생명력 흡수',`${Math.round(D.ls)}%`]);
-  return {eq,st:[Math.floor(D.str),Math.floor(D.dex),Math.floor(D.vit),Math.floor(D.ene)],rows:rows.map(r=>[r[0],String(r[1])]),v:1,...(petOf(c)?{pet:{id:c.pet.id,lv:petLvOf(c.pet.xp|0,c.pet.id)}}:{}),...(c.ct>0?{ct:c.ct|0,...(c.cts>0?{cts:c.cts|0}:{})}:{}),...(c.clear>0?{cat:c.cat>0?c.cat|0:legacyCat(c.id)}:{}),...(c.clear>0&&c.cc&&(c.cc[c.clear]|0)>0?{cc:Math.min(999999,c.cc[c.clear]|0)}:{}),...(c.hc&&c.hs>0?{hs:c.hs|0}:{}),...(ttCur(c)?{tt:c.tt}:{}),...(minerLv(c)>1?{ml:minerLv(c)}:{})}; }   /* ml = 광부 레벨 · tt = 장착한 칭호 id · cc = 가장 높이 클리어한 스테이지의 클리어 횟수 */
+  return {eq,st:[Math.floor(D.str),Math.floor(D.dex),Math.floor(D.vit),Math.floor(D.ene)],rows:rows.map(r=>[r[0],String(r[1])]),v:1,...(petOf(c)?{pet:{id:c.pet.id,lv:petLvOf(c.pet.xp|0,c.pet.id)}}:{}),...(c.ct>0?{ct:c.ct|0,...(c.cts>0?{cts:c.cts|0}:{})}:{}),...(c.rnd>0?{rnd:c.rnd|0}:{}),...(c.clear>0?{cat:c.cat>0?c.cat|0:legacyCat(c.id)}:{}),...(c.clear>0&&c.cc&&(c.cc[c.clear]|0)>0?{cc:Math.min(999999,c.cc[c.clear]|0)}:{}),...(c.hc&&c.hs>0?{hs:c.hs|0}:{}),...(ttCur(c)?{tt:c.tt}:{}),...(minerLv(c)>1?{ml:minerLv(c)}:{})}; }   /* ml = 광부 레벨 · tt = 장착한 칭호 id · cc = 가장 높이 클리어한 스테이지의 클리어 횟수 */
 const rkLocal=c=>({id:c.id,name:dispName(c),cls:c.cls,lvl:c.lvl,kills:c.kills|0,clear:c.clear|0,cp:calcCP(c),hc:!!c.hc,dead_at:c.hd>0?new Date(c.hd).toISOString():null,data:rkSnap(c),updated_at:lsGet('dkdef2.rkt.'+c.id)||null});
 function rkRow(c){ const sn=rkSnap(c), cp=calcCP(c); return {hc:!!c.hc,dead_at:c.hd>0?new Date(c.hd).toISOString():null,id:String(c.id).slice(0,40),name:dispName(c).slice(0,8),cls:c.cls,lvl:Math.max(1,c.lvl|0),kills:Math.max(0,c.kills|0),clear:Math.max(0,Math.min(STAGES.length,c.clear|0)),cp:Math.max(0,Math.min(999999999,cp|0)),data:sn,updated_at:new Date().toISOString()}; }
 let rkFailT=0; const RK_UP_GAP=10*60*1000;   /* 같은 캐릭터는 10분 안에 다시 올리지 않아요(강제 올리기 제외) */
@@ -7577,11 +7581,15 @@ const legacyCat=id=>1791853200+hashStr(String(id))%43200;
 const rkCts=r=>+(r&&r.data&&r.data.cts)||rkCat(r);   /* 기록(최단 시간) 경신 시각 — 예전 기록은 처음 클리어한 시각으로 대신 */
 const rkCat=r=>+(r&&r.data&&r.data.cat)||legacyCat(r&&r.id);
 const rkLvlCmp=(a,b)=>(b.lvl-a.lvl)||((b.cp|0)-(a.cp|0))||(b.kills-a.kills);   /* 레벨 → 전투력 → 처치 */
-const rkTaCmp=(a,b)=>(b.clear-a.clear)||((rkCt(a)||1e9)-(rkCt(b)||1e9))||(rkCat(a)-rkCat(b))||(b.lvl-a.lvl);   /* 타임어택: 높은 스테이지 클리어 → 그 최단 클리어 시간이 짧은 순 */
+const rkRnd=r=>+(r&&r.data&&r.data.rnd)||0;
+const rkTaOk=r=>{ const R=rndCur(r&&r.clear); return rkCt(r)>0&&(!R||rkRnd(r)===R); };   /* 지금 라운드의 기록인가 (라운드 없는 18번 이하는 ct만 있으면 인정) */
+const rkTaCmp=(a,b)=>{ const va=rkTaOk(a), vb=rkTaOk(b); return (b.clear-a.clear)||(vb-va)||(va&&vb?(rkCt(a)-rkCt(b))||(rkCts(a)-rkCts(b)):(rkRnd(b)-rkRnd(a)))||(b.lvl-a.lvl); };   /* 타임어택: 높은 스테이지 → 지금 라운드 기록 먼저(ct 짧은 순 → cts 빠른 순) → 기록 없음(-:--)은 그 스테이지 맨 뒤 */
+/* 타임어택 순위(1224): 유효 기록은 한 명씩 순위, 같은 스테이지의 -:-- 는 모두 같은 순위 */
+function rkTaRanks(rows){ const rk=[]; rows.forEach((r,i)=>{ const p=rows[i-1]; rk[i]=(i>0&&!rkTaOk(r)&&!rkTaOk(p)&&p.clear===r.clear)?rk[i-1]:i+1; }); return rk; }
 const rkCc=r=>+(r&&r.data&&r.data.cc)||0;   /* 가장 높이 클리어한 스테이지의 클리어 횟수 */
 const rkHcCmp=(a,b)=>(b.clear-a.clear)||(b.lvl-a.lvl)||(rkCc(b)-rkCc(a))||(b.kills-a.kills);   /* 하드코어: 높은 스테이지 → 레벨 → 클리어 횟수 (동률이면 처치 수) */
 const rkStageCmp=(a,b)=>(b.clear-a.clear)||(rkCat(a)-rkCat(b))||(b.lvl-a.lvl)||(b.kills-a.kills); /* 클리어 수 → 먼저 클리어한 사람 → 레벨 → 처치 */
-const RK_LITE='id,name,cls,lvl,kills,clear,cp,updated_at,hc,dead_at,ct:data->ct,cat:data->cat,cts:data->cts,hs:data->hs,cc:data->cc,tt:data->tt'; let rkLiteBad=false;
+const RK_LITE='id,name,cls,lvl,kills,clear,cp,updated_at,hc,dead_at,ct:data->ct,cat:data->cat,cts:data->cts,rnd:data->rnd,hs:data->hs,cc:data->cc,tt:data->tt'; let rkLiteBad=false;
 /* 목록은 장비 정보(data) 없이 가볍게 받고, 장비는 이름을 눌렀을 때 그 사람 것만 받아요 (목록 용량 1/10 이하) */
 async function rkFetch(mode){
   const M=RKMODES[mode], q=sel=>RK_URL+'?select='+sel+'&order='+M.o+M.f+'&limit=100'; let r=null, lite=!rkLiteBad;
@@ -7589,8 +7597,8 @@ async function rkFetch(mode){
   if(!lite) r=await fetch(q('id,name,cls,lvl,kills,clear,cp,updated_at,hc,dead_at,data'),{headers:rkHead()});
   if(!r.ok) throw new Error('rank '+r.status);
   let rows=await r.json(); if(!Array.isArray(rows))throw new Error('rank rows');
-  if(lite) rows=rows.map(x=>{ const {ct,cat,cts,hs,cc,...o}=x; o.data={lite:1,...(ct>0?{ct}:{}),...(cat>0?{cat}:{}),...(cts>0?{cts}:{}),...(hs>0?{hs}:{}),...(cc>0?{cc}:{})}; return o; });
-  if(mode==='stage')rows.sort(rkStageCmp); else if(mode==='lvl')rows.sort(rkLvlCmp); else if(mode==='hc'||mode==='clr')rows.sort(rkHcCmp); else if(mode==='ta'){ rows=rows.filter(x=>rkCt(x)>0); rows.sort(rkTaCmp); }
+  if(lite) rows=rows.map(x=>{ const {ct,cat,cts,rnd,hs,cc,...o}=x; o.data={lite:1,...(ct>0?{ct}:{}),...(cat>0?{cat}:{}),...(cts>0?{cts}:{}),...(rnd>0?{rnd}:{}),...(hs>0?{hs}:{}),...(cc>0?{cc}:{})}; return o; });
+  if(mode==='stage')rows.sort(rkStageCmp); else if(mode==='lvl')rows.sort(rkLvlCmp); else if(mode==='hc'||mode==='clr')rows.sort(rkHcCmp); else if(mode==='ta'){ rows.sort(rkTaCmp); }
   return rows.slice(0,50);
 }
 async function rkFetchOne(id){
@@ -7608,7 +7616,7 @@ function rkCacheSet(mode,rows){ if(mode==='recent')return; try{ lsSet('dkdef2.rk
 async function rkLoad(mode,force){ const c=rkCacheGet(mode); if(!force&&c&&Date.now()-c.t<RK_TTL)return {rows:c.rows,t:c.t,cached:true};
   const rows=await rkFetch(mode); rkCacheSet(mode,rows); return {rows,t:Date.now(),cached:false}; }
 const hcStg=r=>{ const h=+(r&&r.data&&r.data.hs)||0; return h>0&&STAGES[h-1]?STAGES[h-1].id:''; };   /* 하드코어: 사망한 스테이지 */
-function rkVal(mode,r){ return mode==='stage'||mode==='hc'||mode==='clr'?(r.clear>0?STAGES[Math.min(STAGES.length,r.clear)-1].id+' 클리어':'-'):mode==='ta'?'⏱ '+fmtCt(rkCt(r)):'Lv '+(r.lvl|0); }
+function rkVal(mode,r){ return mode==='stage'||mode==='hc'||mode==='clr'?(r.clear>0?STAGES[Math.min(STAGES.length,r.clear)-1].id+' 클리어':'-'):mode==='ta'?'⏱ '+(rkTaOk(r)?fmtCt(rkCt(r)):'-:--'):'Lv '+(r.lvl|0); }
 const rkDate=t=>{ const d=new Date(t*1000); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 function rkSub(mode,r){ return mode==='hc'||mode==='clr'?(r.dead_at?`${hcStg(r)?hcStg(r)+'에서 ':''}사망${rkCc(r)?` · 클리어 ${rkFmt(rkCc(r))}회`:''}`:`Lv ${r.lvl|0}${rkCc(r)?` · 클리어 ${rkFmt(rkCc(r))}회`:''}`):mode==='recent'?(r.updated_at?rsStamp(r.updated_at):'기록 시각 없음'):mode==='lvl'?`전투력 ${r.cp>0?rkFmt(r.cp):'집계 전'}`:mode==='ta'?`Lv ${r.lvl|0} · ${rkDate(rkCts(r))} 경신`:`Lv ${r.lvl|0} · 처치 ${rkFmt(r.kills)}`+(mode==='stage'&&r.clear>0?` · ${rkDate(rkCat(r))}`:''); }
 function rkGm(g){ if(!g)return null;
@@ -7619,7 +7627,7 @@ function rkBuildItem(k,x){ const rar=Math.max(0,Math.min(4,x.r|0)); const it={id
   for(const a of (x.a||[])){ if(a&&AFXBY[a.t]) it.aff.push({t:a.t,v:a.v|0,cls:a.c,key:a.k}); } return it; }
 const rkTt=r=>{ const id=(r&&r.data&&r.data.tt)||(r&&r.tt); return id&&TT_BY[id]?TT_BY[id]:null; }, rkTtChip=r=>{ const t=rkTt(r); return t?`<span class="ttc sm">🏅 ${esc(t.n)}</span>`:''; };   /* 랭킹: 상대가 장착한 칭호(표에 있는 id만 인정) */
 function rkHeadHtml(row){ const c=CLASSES[row.cls]?row.cls:'war';
-  return `<h3><span class="rkh"><img src="img/cls_${c}.png" alt="${CLSE[c]}"></span> ${row.hc&&row.dead_at?'💀 ':''}${esc(String(row.name||CLASSES[c].n).slice(0,8))} <span class="meta" style="font-weight:500">Lv ${row.lvl|0}</span>${row.data&&row.data.ml>1?` <span class="meta" style="font-weight:500">⛏️ 광부 Lv ${row.data.ml|0}</span>`:''}${rkTtChip(row)}</h3><div class="meta" style="margin:-4px 0 8px">${row.hc?`<b style="color:${row.dead_at?'#ff8a7a':'#ffb070'}">${row.dead_at?'💀 '+(hcStg(row)?'스테이지 '+hcStg(row)+'에서 ':'')+'사망한 하드코어 캐릭터':'🔥 하드코어 캐릭터'}</b><br>`:''}⚔️ 전투력 <b style="color:#ffd84a">${row.cp>0?rkFmt(row.cp):'집계 전'}</b> · 처치 ${rkFmt(row.kills)}마리 · ${row.clear>0?STAGES[Math.min(STAGES.length,row.clear)-1].id+' 클리어'+(rkCt(row)?' ('+fmtCt(rkCt(row))+')':''):'스테이지 기록 없음'}</div>`; }
+  return `<h3><span class="rkh"><img src="img/cls_${c}.png" alt="${CLSE[c]}"></span> ${row.hc&&row.dead_at?'💀 ':''}${esc(String(row.name||CLASSES[c].n).slice(0,8))} <span class="meta" style="font-weight:500">Lv ${row.lvl|0}</span>${row.data&&row.data.ml>1?` <span class="meta" style="font-weight:500">⛏️ 광부 Lv ${row.data.ml|0}</span>`:''}${rkTtChip(row)}</h3><div class="meta" style="margin:-4px 0 8px">${row.hc?`<b style="color:${row.dead_at?'#ff8a7a':'#ffb070'}">${row.dead_at?'💀 '+(hcStg(row)?'스테이지 '+hcStg(row)+'에서 ':'')+'사망한 하드코어 캐릭터':'🔥 하드코어 캐릭터'}</b><br>`:''}⚔️ 전투력 <b style="color:#ffd84a">${row.cp>0?rkFmt(row.cp):'집계 전'}</b> · 처치 ${rkFmt(row.kills)}마리 · ${row.clear>0?STAGES[Math.min(STAGES.length,row.clear)-1].id+' 클리어'+(rkCt(row)?' ('+(rkTaOk(row)?fmtCt(rkCt(row)):'-:--')+')':''):'스테이지 기록 없음'}</div>`; }
 function rkGo(back){ if(back==='close'){ closeModal(); return; } openRank(back); }
 function rkProfile(row,back){
   rkRe=()=>rkProfile(row,back);
@@ -7667,20 +7675,21 @@ function openRank(mode0){
   if((mode==='recent'||mode==='clr')&&!rsOn())mode='lvl'; if(mode==='stage')mode='lvl';
   if(!rkKeep)rkSeen.clear();   /* 랭킹 창을 새로 열면 탭마다 처음 볼 때 서버에서 새로 받아요 (프로필 보고 돌아온 건 제외) */
   modal(`<h3>🏆 랭킹</h3><div class="rktabs">${TABS.map(([k,l])=>`<button data-m="${k}" aria-pressed="${k===mode}">${l}</button>`).join('')}</div>${rsOn()?`<div class="rktabs">${TABS2.map(([k,l])=>`<button data-m="${k}" aria-pressed="${k===mode}">${l}</button>`).join('')}</div>`:''}<div class="rklist" id="rkBox"><p class="meta">불러오는 중…</p></div><div class="row2"><button class="btn" id="rkRe" disabled>🔄 새로고침(59s)</button><button class="btn" id="rkNo">닫기</button></div><p class="meta" style="margin:8px 0 0;font-size:11.5px">내 캐릭터는 하이라이트 표시 됩니다. 실시간 정보와 일부 오차가 있을 수 있습니다.</p>`,m=>{
-    const box=m.querySelector('#rkBox'); let seq=0;
-    const rowHtml=(r,i,own)=>{ const c=CLASSES[r.cls]?r.cls:'war'; return `<button class="rkrow${own?' own':''}${i<3&&mode!=='recent'?' top':''}${mode==='hc'&&r.dead_at?' dead':''}" data-i="${i}"><span class="rkn">${i<3&&mode!=='recent'?['🥇','🥈','🥉'][i]:i+1}</span><span class="rke"><img src="img/cls_${c}.png" alt="${CLSE[c]}" loading="lazy" decoding="async"></span><span class="rkm"><b>${mode==='hc'&&r.dead_at?'💀 ':''}${esc(String(r.name||CLASSES[c].n).slice(0,8))}${rkTtChip(r)}</b><small>${rkSub(mode,r)}</small></span><span class="rkv">${mode==='ta'?`<b class="rks">${esc(r.clear>0?STAGES[Math.min(STAGES.length,r.clear)-1].id+' 클리어':'-')}</b><span class="rkt">${esc(rkVal(mode,r))}</span>`:esc(rkVal(mode,r))}</span><span class="rkc">›</span></button>`; };
+    const box=m.querySelector('#rkBox'); let seq=0, taRk=null;
+    const rowHtml=(r,i,own)=>{ const c=CLASSES[r.cls]?r.cls:'war'; return `<button class="rkrow${own?' own':''}${i<3&&mode!=='recent'?' top':''}${mode==='hc'&&r.dead_at?' dead':''}" data-i="${i}"><span class="rkn">${i<3&&mode!=='recent'?['🥇','🥈','🥉'][i]:(mode==='ta'&&taRk?taRk[i]:i+1)}</span><span class="rke"><img src="img/cls_${c}.png" alt="${CLSE[c]}" loading="lazy" decoding="async"></span><span class="rkm"><b>${mode==='hc'&&r.dead_at?'💀 ':''}${esc(String(r.name||CLASSES[c].n).slice(0,8))}${rkTtChip(r)}</b><small>${rkSub(mode,r)}</small></span><span class="rkv">${mode==='ta'?`<b class="rks">${esc(r.clear>0?STAGES[Math.min(STAGES.length,r.clear)-1].id+' 클리어':'-')}</b><span class="rkt">${esc(rkVal(mode,r))}</span>`:esc(rkVal(mode,r))}</span><span class="rkc">›</span></button>`; };
     const load=async(force)=>{ const my=++seq; rkSubmitAll(false);
       const c0=rkCacheGet(mode); if(c0&&!force){ show(c0.rows,false,c0.t); if(rkSeen.has(mode))return; }   /* 이번에 연 창에서 이미 새로 받은 탭이면 저장본 그대로 · 아니면 저장본을 먼저 보여 주고 바로 새로 받아요 */ else if(box.querySelector('.rkrow')){ box.style.opacity='.5'; box.style.pointerEvents='none'; box.style.transition='opacity .15s'; }   /* 🔄: 창·목록은 그대로 두고 흐리게만 → 새 내용이 오면 목록 안쪽만 바꿔요 */
       else box.innerHTML='<p class="meta">불러오는 중…</p>';
       let rows,local=false,t=Date.now();
       try{ const r=await rkLoad(mode,true); if(my!==seq)return; rows=r.rows; t=r.t; rkSeen.add(mode); }
       catch(e){ if(my!==seq)return; if(c0&&!force){ box.style.opacity=''; box.style.pointerEvents=''; return; } local=true;
-        rows=charIds().map(loadChar).filter(c=>c&&(c.kills|0)>0).map(rkLocal); if(mode!=='recent')rows=rows.filter(x=>mode==='hc'?x.hc:!x.hc); if(mode==='ta')rows=rows.filter(x=>x.clear>0&&rkCt(x)>0); if(mode==='clr')rows=rows.filter(x=>x.clear>0); rows.sort(mode==='recent'?((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''))):mode==='stage'?rkStageCmp:mode==='ta'?rkTaCmp:(mode==='hc'||mode==='clr')?rkHcCmp:rkLvlCmp); }
+        rows=charIds().map(loadChar).filter(c=>c&&(c.kills|0)>0).map(rkLocal); if(mode!=='recent')rows=rows.filter(x=>mode==='hc'?x.hc:!x.hc); if(mode==='ta')rows=rows.filter(x=>x.clear>0); if(mode==='clr')rows=rows.filter(x=>x.clear>0); rows.sort(mode==='recent'?((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''))):mode==='stage'?rkStageCmp:mode==='ta'?rkTaCmp:(mode==='hc'||mode==='clr')?rkHcCmp:rkLvlCmp); }
       show(rows,local,t); };
     const show=(rows,local,t)=>{
       box.style.opacity=''; box.style.pointerEvents='';
       const y0=want!=null?want:box.scrollTop; want=null;
       if(!rows.length){ box.innerHTML='<p class="meta">아직 등록된 기록이 없어요. 먼저 사냥해 보세요!</p>'; return; }
+      taRk=mode==='ta'?rkTaRanks(rows):null;   /* 타임어택 순위(1224) */
       const hm=new Date(t||Date.now()), stamp=`${String(hm.getHours()).padStart(2,'0')}:${String(hm.getMinutes()).padStart(2,'0')}`;
       box.innerHTML=(local?'<p class="meta" style="color:#e0a070">랭킹 서버에 연결하지 못했어요. (준비 중이거나 오프라인) 내 캐릭터만 보여요.</p>':'')+rows.map((r,i)=>rowHtml(r,i,mine.has(r.id))).join('')+(local?'':`<p class="meta" style="font-size:11px;text-align:center;margin:8px 0 0">창을 열 때마다 새로 불러와요 · 마지막 갱신 ${stamp}</p>`);
       box.scrollTop=y0;
@@ -9233,9 +9242,10 @@ async function quitToTitle(){
   show('#sTitle'); renderClassCards(); rkSubmitAll();
 }
 const fmtCt=t=>{ t=Math.max(0,Math.round(t)); return (t/60|0)+':'+String(t%60).padStart(2,'0'); };
+function rndSync(p){ const R=rndCur(p&&p.clear); if(!R){ if(p&&p.rnd)delete p.rnd; return false; } if((p.rnd|0)===R)return false; p.rnd=R; p.ct=0; delete p.cts; return true; }
 /* 클리어 기록: 가장 높이 클리어한 스테이지의 최단 클리어 시간(초)을 ct에 저장 — 랭킹에서 클리어 수가 같으면 ct가 짧은 순 */
-function markClear(){ const n=(G.stageIdx|0)+1, t=Math.max(1,Math.round(G.runT||0)); let ch=false; G.lastCt=t; G.bestCt=false; const wasLk=!spdOk();
-  if(n>(me.clear|0)){ me.clear=Math.min(STAGES.length,n); stageClear=me.clear; me.ct=t; me.cts=me.cat=Math.floor(Date.now()/1000); ch=true; G.bestCt=true; G.firstClr=true; selStage=Math.max(0,Math.min(STAGES.length-1,me.clear|0)); lsSet('dkdef2.stage',String(selStage)); }   /* 처음 깬 스테이지면 다음 스테이지를 자동 선택 */
+function markClear(){ const n=(G.stageIdx|0)+1, t=Math.max(1,Math.round(G.runT||0)); let ch=false; G.lastCt=t; G.bestCt=false; const wasLk=!spdOk(); if(rndSync(me))ch=true;
+  if(n>(me.clear|0)){ me.clear=Math.min(STAGES.length,n); stageClear=me.clear; me.ct=t; me.cts=me.cat=Math.floor(Date.now()/1000); if(rndCur(me.clear))me.rnd=rndCur(me.clear); else delete me.rnd; ch=true; G.bestCt=true; G.firstClr=true; selStage=Math.max(0,Math.min(STAGES.length-1,me.clear|0)); lsSet('dkdef2.stage',String(selStage)); }   /* 처음 깬 스테이지면 다음 스테이지를 자동 선택 */
   else if(n===(me.clear|0)&&!(me.ct>0&&t>=me.ct)){ me.ct=t; me.cts=Math.floor(Date.now()/1000); ch=true; G.bestCt=true; }
   { const cc=me.cc||(me.cc={}); cc[n]=Math.min(999999,(cc[n]|0)+1); G.ccThis=cc[n]; G.ccAll=Object.values(cc).reduce((a,b)=>a+b,0); ch=true; if((G.potN|0)>=10)ttfSet('pot'); if(n===TT_S5()&&cc[n]>=100)ttfSet('lights'); if(n===TT_S6()&&cc[n]>=100)ttfSet('noon'); if((G.stRev|0)>=7)ttfSet('soda'); if(G.castle&&G.castle.hp>0&&G.castle.hp<G.castle.max*.05)ttfSet('chiv'); if(n===STAGES.findIndex(s=>s.id==='3-5')+1&&(G.stTaken||0)<=35)ttfSet('monk'); }   /* 누적 클리어 횟수: 스테이지별로, 클리어할 때마다 +1 (최고 기록과 상관없이) */
   if(ch){ saveChar(); rkSubmitAll(); }
