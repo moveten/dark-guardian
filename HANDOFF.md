@@ -337,3 +337,4 @@
 - v0.8.0.1099: 부활물약 SHOP.rev.p 게터(clear>=18 → 30000, 아니면 10000), 구매 최대 REV_BUY=5(SHOPMAXN.rev). 보유 상한 REV_MAX=10은 그대로(불러올 때 10 초과만 깎음) → 5~10개 보유자는 그대로, 상점·자동구매는 5 밑일 때만.
 - v0.8.0.1100: 보석 고블린 — gobInit에서 황금 고블린 당첨 시 stage '5'·'6'이면 GEMGOB_P=.3로 G.gobGem. gobSpawn: m.gem, m.gq(하급10~14·중급7~9·상급3~5, 오름차순+살짝 섞음), GB.gem·GB.gc. gobHit: floor(L*gn/30)까지 mkGem을 dropItem하고 ground 항목 g.hold=1(못 주움·이름표 숨김·반짝임). gobEnd: hold 풀고 g.vac=1(자석 220px 제한 무시), clearT≥6, gemGobEndTxt. 줍기 막기: autoPick·자석·탭 줍기·펫/소환수 수집에 g.hold 검사. 그림 img/gem_goblin.png(6칸 300px, 황금 고블린과 같은 형식).
 - v0.8.0.1101: 보석 고블린 m.gq를 GOB_N(30)개까지 하급으로 채움(1타 1개). 칭호 선택 창(openTitle 모달) 열 때 .tto.on이 .ttlist 맨 위(28px 아래)에 오도록 scrollTop 맞춤.
+- v0.8.0.1102: gmbSummon 무덤 병사 hp=1e7*(1+G.gmPen)(이전 보스 최대 체력의 5%/6=500만), spd ×1.3(이전 ×1.1). 사용자: 거인왕 패턴이 단조롭고 쉽다 → 난이도 개편안 제안 중.
