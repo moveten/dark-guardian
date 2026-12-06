@@ -1628,7 +1628,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1098</div>
+    <div class="ver" id="verT">v0.8.0.1099</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -7377,8 +7377,9 @@ function rsSaveView(pw0){
           box.append(d); }); }
       catch(e){ box.textContent='저장본을 불러오지 못했어요. (오프라인이거나 서버 점검 중)'; } };
     m.querySelector('#scClr').onclick=()=>rsSaveClean(pw); load(); }); }); }
-const SHOP={potion:{n:'회복 물약',d:'생명력·마나 45% 회복. 습격마다 주는 무료 물약 3개와 별도로 쌓여요.',p:500},rev:{n:'즉시 부활',d:'쓰러졌을 때 그 자리에서 바로 일어나요. (스테이지마다 무료 1회 포함)',p:10000}};
-const SHOPMAXN={potion:20,rev:REV_MAX}, shopMax=k=>SHOPMAXN[k]||20, shopQty={potion:1,rev:1};
+const SHOP={potion:{n:'회복 물약',d:'생명력·마나 45% 회복. 습격마다 주는 무료 물약 3개와 별도로 쌓여요.',p:500},rev:{n:'즉시 부활',d:'쓰러졌을 때 그 자리에서 바로 일어나요. (스테이지마다 무료 1회 포함)',get p(){ return me&&(me.clear|0)>=18?30000:10000; }}};   /* 부활물약 가격: 클리어 18 이상이면 30,000G, 그 전엔 10,000G */
+const REV_BUY=5;   /* 부활물약 구매 최대 수 — 이미 더 가진 건 그대로 두고, 써서 5개 밑으로 내려가야 다시 살 수 있어요 (보유 상한 REV_MAX는 그대로) */
+const SHOPMAXN={potion:20,rev:REV_BUY}, shopMax=k=>SHOPMAXN[k]||20, shopQty={potion:1,rev:1};
 function shopRow(k){ const o=SHOP[k], have=k==='potion'?me.potBuy:me.rev, space=Math.max(0,shopMax(k)-have), q=space?clamp(shopQty[k]|0||1,1,space):0; shopQty[k]=q||1;
   return `<div class="sh2"><div class="top"><span class="nm">${o.n}</span><span class="hv${space?'':' full'}">보유 <b>${have}</b> <i>/ ${shopMax(k)}</i>${space?'':' <span style="color:#ff8a7a;font-weight:800">가득</span>'}</span></div><div class="qr"><button class="btn qbtn" data-q="${k}:-1"${space?'':' disabled'}>−</button><div class="qn">${q}</div><button class="btn qbtn" data-q="${k}:1"${space?'':' disabled'}>＋</button><button class="btn mx" data-q="${k}:max"${space?'':' disabled'}>MAX</button><button class="btn primary go" data-buy="${k}"${space?'':' disabled'}><span${space?` data-s="${q}개 · ${(q*o.p).toLocaleString()}G"`:''}>${space?`${q}개 구매 · ${(q*o.p).toLocaleString()}G`:'가득 찼어요'}</span></button></div></div>`; }
 const AUTOK={potion:'apb',rev:'arv'};
