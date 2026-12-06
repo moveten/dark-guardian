@@ -1596,7 +1596,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1094</div>
+    <div class="ver" id="verT">v0.8.0.1095</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4507,8 +4507,11 @@ function rollRarity(tier,ilvl,cap){
 let DROPB=null;
 function dropItem(it,x,y){
   const now=T; if(!DROPB||now-DROPB.t>.25||hyp(x-DROPB.x,y-DROPB.y)>50)DROPB={x,y,n:0,a0:rand(0,6.283),t:now}; else DROPB.t=now;
-  const ox=DROPB.x, oy=DROPB.y, k=DROPB.n++, a=DROPB.a0+k*2.39996, d=Math.min(130,58+k*7); x=ox+Math.cos(a)*d*1.25; y=oy+Math.sin(a)*d*.85;
-  if(G.stg&&G.stg.gm&&G.gmDone)y=Math.max(y,GM_CLIFF+24);   /* 거인왕 전장: 절벽 위(못 가는 곳)에 떨어지지 않게 */
+  const ox=DROPB.x, oy=DROPB.y, k=DROPB.n++, gmA=G.stg&&G.stg.gm&&G.gmDone;
+  const a=DROPB.a0+k*2.39996, d=Math.min(130,58+k*7); let cy=oy;
+  if(gmA)cy=Math.max(oy,GM_CLIFF+24+d*.85);   /* 거인왕 전장: 고르무스가 절벽 위에 서 있어서, 퍼지는 중심을 절벽 앞쪽으로 옮겨 둥글게 다 보이게 */
+  x=ox+Math.cos(a)*d*1.25; y=cy+Math.sin(a)*d*.85;
+  if(gmA)y=Math.max(y,GM_CLIFF+24);   /* 거인왕 전장: 절벽 위(못 가는 곳)에 떨어지지 않게 */
   ground.push({it,x:clamp(x,20,WW-20),y:clamp(y,20,WH-20),t:0,ox,oy});
   G.stDrops=(G.stDrops||0)+1;
   if(it.rar>=2){ if(it.rar>=3)toast('아이템이 떨어졌습니다!',rcol(it),'drop',it.rar>=4); sfx('rare'); G.flash=Math.max(G.flash||0,it.rar>=3?.5:.2); }
@@ -4690,9 +4693,9 @@ function updateMe(dt){
   autoPick(); autoSkills(dt);
   if(me.atkCd<=0&&!(me.stun>0)&&nearestMob(me.x,me.y,atkRg(me))) tryUse('atk',true);
 }
-const LOOT_DELAY=1.5;   /* 떨어진 아이템은 이 시간(초) 동안 바닥에 머문 뒤에 주워져요 — 무엇이 떨어졌는지 보이게 (펫·소환수 줍기도 같음) */
+const LOOT_DELAY=1.5, MAG_DELAY=2;   /* 떨어진 아이템은 이 시간(초) 동안 바닥에 머문 뒤에 주워져요. 보스를 잡은 뒤 캐릭터 쪽으로 끌려오는 것(자석)은 MAG_DELAY초 뒤부터 — 무엇이 떨어졌는지 보이게 (펫·소환수 줍기도 같음) */
 function autoPick(){
-  if(G.phase==='clear'){ for(const g of ground){ if(g.carry)continue; const d=hyp(g.x-me.x,g.y-me.y); if(d<220&&d>30){ const k=Math.min(d-28,260*.016); g.x+=(me.x-g.x)/d*k; g.y+=(me.y-g.y)/d*k; } } }
+  if(G.phase==='clear'){ for(const g of ground){ if(g.carry||(g.t||0)<MAG_DELAY)continue; const d=hyp(g.x-me.x,g.y-me.y); if(d<220&&d>30){ const k=Math.min(d-28,260*.016); g.x+=(me.x-g.x)/d*k; g.y+=(me.y-g.y)/d*k; } } }
   for(let i=ground.length-1;i>=0;i--){const g=ground[i]; if(g.carry){ if((minions.includes(g.carry)&&g.carry.fe&&g.carry.fe.g===g)||(g.carry===PET&&PET.fe&&PET.fe.g===g))continue; g.carry=null; } if((g.t||0)>=LOOT_DELAY&&hyp(g.x-me.x,g.y-me.y)<42+(me.D.pr||0)){
     if(lootFull(g.it)){ if(!g.warned){g.warned=1; toast(isGem(g.it)?'기타 칸이 가득 찼어요':'가방이 가득 찼어요','#e07060');} continue; } /* 가방이 가득 차도 자동 판매 대상은 줍는 즉시 팔리므로 주울 수 있음 */
     pickUp(g);} }
@@ -10219,10 +10222,9 @@ function render(t){
   { const Z2=ZOOM*(1+(G.zp||0)), cx=camX+vw/2, cy=camY+vh/2;   /* 줌 펀치: 화면 가운데 기준으로 잠깐 커졌다 돌아옴 */
     ctx.setTransform(DPR*Z2,0,0,DPR*Z2,(VW/2-cx*Z2+shx)*DPR,(VH/2-cy*Z2+shy)*DPR); }
   { const em=$('#emg'); em.hidden=!(G.inGame&&G.allMode&&(G.phase==='prep'||G.phase==='wave')); }
-  drawWorld(t); ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,238,215,.13)'; ctx.fillRect(camX-10,camY-10,VW/ZOOM+20,VH/ZOOM+20); ctx.restore(); drawLanesWorld(t); drawDark(t,1); drawZones(t); drawFires(t); drawPetFx(t); drawAuras(t); drawBossTel(); drawItemsWorld(t);
+  drawWorld(t); ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,238,215,.13)'; ctx.fillRect(camX-10,camY-10,VW/ZOOM+20,VH/ZOOM+20); ctx.restore(); drawLanesWorld(t); drawDark(t,1); drawZones(t); drawFires(t); drawPetFx(t); drawAuras(t); drawBossTel(); if(G.gmDeath)drawGmDeath(); drawItemsWorld(t);   /* 거인왕 죽음 연출은 아이템보다 아래(몸에 아이템이 가려지지 않게) */
   drawWrecks();   /* 부서진 공성장치 잔해는 몹·캐릭터 아래(바닥)에 */
   if(G.mine)mineDraw(t);   /* 광산 포탈 */
-  if(G.gmDeath)drawGmDeath();   /* 거인왕 죽음 연출 (캐릭터 뒤) */
   const actors=[...G.mobs.filter(m=>!m.dead).map(m=>({y:m.y,o:m,f:()=>drawMob(m,t)})),{y:me.y,o:me,f:()=>drawPlayer(me,true,t)}];
   if(ally&&!ally.lobby)actors.push({y:ally.y,o:ally,f:()=>drawPlayer(ally,false,t)});
   for(const q of minions)if(q.rez<=0)actors.push({y:q.y,o:q,f:()=>drawMinion(q,t)});
