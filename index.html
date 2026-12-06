@@ -1628,7 +1628,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1100</div>
+    <div class="ver" id="verT">v0.8.0.1101</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4125,7 +4125,7 @@ function updateWaves(dt){
    방장(혼자)이 계산하고 게스트는 이벤트(ga·gb·ge)로 같은 화면을 봄 */
 const GOB_P=.031, GOB_P4=.01, GOB_N=30, GOB_T=10, GOB_WAIT=16;
 /* 보석 고블린: 각성 그림자(5)·수문장(6)에서 황금 고블린이 정해지면(3.1%) 그중 30%는 보석 고블린 — 때릴 때마다 보석이 튀어나와 바닥에 흩뿌려지고,
-   잡히거나 도망갈 때까지는 못 주워요(반짝이며 쌓임). 30번 다 때리면 하급 10~14 · 중급 7~9 · 상급 3~5개 (때린 횟수에 비례) */
+   잡히거나 도망갈 때까지는 못 주워요(반짝이며 쌓임). 30번 다 때리면 모두 30개: 중급 7~9 · 상급 3~5 · 나머지는 하급(13~20) (때린 횟수에 비례) */
 const GEMGOB_P=.3, GEMGOB_N=[[1,10,14],[2,7,9],[3,3,5]], GEMGOB_COL=['#ff5a6e','#5aa8ff','#4fe08a','#c08cff','#ffc24a','#e8f4ff'];
 let GB=null;
 const gobTy=()=>MT.findIndex(q=>q.gob);
@@ -4138,7 +4138,7 @@ function gobSpawn(){
   const gem=!!G.gobGem, R=gem?0:Math.round(rand(800000,1200000)/1000)*1000;
   let x=500,y=500; for(let k=0;k<60;k++){ const a=rand(0,6.283), dd=rand(240,380); x=clamp(me.x+Math.cos(a)*dd,110,WW-110); y=clamp(me.y+Math.sin(a)*dd,110,WH-110); if(hyp(x-me.x,y-me.y)>=200)break; }
   const m={id:G.mobId++,type:ty,x,y,hp:1e9,max:1e9,dmg:0,spd:0,r:MT[ty].r,xp:0,elite:false,boss:false,fly:false,cd:0,slowT:0,tgt:0,rt:0,atk:0,fa:0,flash:0,anim:0,kx:0,ky:0,sq:0,gob:1,gn:0,gR:R,gpaid:0,run:0,gl:0,gl2:0,stunT:0,af:0};
-  if(gem){ m.gem=1; m.gd=0; m.gq=[]; for(const [t,a,b] of GEMGOB_N){ const n=Math.floor(rand(a,b+1)); for(let i=0;i<n;i++)m.gq.push(t); }   /* 뒤로 갈수록 좋은 보석 (끝까지 때릴수록 이득) */
+  if(gem){ m.gem=1; m.gd=0; m.gq=[]; for(const [t,a,b] of GEMGOB_N){ const n=Math.floor(rand(a,b+1)); for(let i=0;i<n;i++)m.gq.push(t); } while(m.gq.length<GOB_N)m.gq.push(1);   /* 모두 30개(한 번 때릴 때마다 1개) — 모자라는 만큼 하급으로 채워요 · 뒤로 갈수록 좋은 보석 (끝까지 때릴수록 이득) */
     m.gq.sort((a,b)=>a-b); for(let i=m.gq.length-1;i>0;i--){ if(Math.random()<.3){ const j=i-1; [m.gq[i],m.gq[j]]=[m.gq[j],m.gq[i]]; } } }
   G.mobs.push(m); gobBegin(R,m.id); if(gem){ GB.gem=1; GB.gc=[0,0,0,0]; }
   const C=gem?'#d6b8ff':'#ffd84a', nm=gem?'💎 보석 고블린 출현!':'💰 황금 고블린 출현!';
@@ -7755,7 +7755,9 @@ function openTtSheet(id){
   modal(html(),m=>{ m.classList.add('bsh'); const draw=()=>{ const cd=m.querySelector('.card'), l0=cd.querySelector('.ttlist'), st=l0?l0.scrollTop:0, sc=cd.scrollTop; cd.innerHTML=html(); const l1=cd.querySelector('.ttlist'); if(l1)l1.scrollTop=st; cd.scrollTop=sc; bind(); };   /* 칭호를 골라도 스크롤 위치 유지 */
     const bind=()=>{ m.querySelectorAll('.tto[data-t]').forEach(b=>b.onclick=()=>{ sel=(sel===b.dataset.t)?'':b.dataset.t; c.tt=sel; save(); renderTitle(); try{ rkSubmitAll(true); }catch(e){} sfx('ui'); draw(); });   /* 누르는 즉시 장착 · 장착 중인 칭호를 다시 누르면 해제 */
       m.querySelector('#ttOk').onclick=()=>closeModal(); };
-    bind(); });
+    bind();
+    { const on=m.querySelector('.tto.on'); if(on){ const l=m.querySelector('.ttlist'), cd=m.querySelector('.card'), box=(l&&l.scrollHeight>l.clientHeight+4)?l:cd;   /* 창을 열면 지금 장착한 칭호가 맨 위에 보이게 (바로 위 칭호 끝자락이 살짝 보이도록) */
+      if(box)box.scrollTop+=on.getBoundingClientRect().top-box.getBoundingClientRect().top-28; } } });
 }
 /* 홈 캐릭터 카드: 게임 속 대기 시트(hero_<직업>_idle.png, HIDLE)를 그대로 재생 — 가운데(고른) 카드만 움직이고 나머지는 첫 칸에서 멈춰요.
    그림 칸만 바꿔 보여 주는 방식(transform)이라 부담이 거의 없어요. 시트가 없는 직업은 예전처럼 그림 한 장 */
