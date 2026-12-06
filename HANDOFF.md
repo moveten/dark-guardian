@@ -339,3 +339,4 @@
 - v0.8.0.1101: 보석 고블린 m.gq를 GOB_N(30)개까지 하급으로 채움(1타 1개). 칭호 선택 창(openTitle 모달) 열 때 .tto.on이 .ttlist 맨 위(28px 아래)에 오도록 scrollTop 맞춤.
 - v0.8.0.1102: gmbSummon 무덤 병사 hp=1e7*(1+G.gmPen)(이전 보스 최대 체력의 5%/6=500만), spd ×1.3(이전 ×1.1). 사용자: 거인왕 패턴이 단조롭고 쉽다 → 난이도 개편안 제안 중.
 - v0.8.0.1103: 거인왕 절벽 낙석(A안) — GMB_SK.rock(cd18,tel1,minPh2), tel=[]·gmbResolve에서 gmRockStart. G.gmRock 항목{k,t(−k·0.3초부터),p,l}: t≥0에 위치(2·5번째는 내 위치), fuse 1.2초 뒤 착지(반경70+14, b.dmg×2.2, slamFx), 돌무더기 3초(me.rbT→이동 ×0.7). 그림: drawGmRockShadows(바닥)·drawGmRock(바위·돌무더기, 지금은 코드 도형). GMR_IMG=true로 바꾸면 img/gm_rock.png 사용(그림 받으면 형식 맞춰 바꿀 것).
+- v0.8.0.1104: 절벽 낙석 피해 GMR.mult 4.5, 그림 img/gm_rock_fall·hit·rub.png(원본 절반 크기, 바위 폭 약 135px 기준 K=r*1.6/135, 기준점 fall(.5,.52)·hit(.5,.8)·rub(.5,.76)), 착지 뒤 .35초 충격 그림 → .15초 겹쳐 돌무더기. gmFightStart 미리 불러오기 목록에 추가.
