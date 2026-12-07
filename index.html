@@ -1628,7 +1628,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1113</div>
+    <div class="ver" id="verT">v0.8.0.1114</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4016,6 +4016,17 @@ const GMB_NM={rock:['🪨 절벽 낙석','붉은 그림자 원 밖으로 피하�
 const GMB_SW=.36;   /* 칼날 기술(내려찍기·휩쓸기·파동) 직후 휘두름 3컷: 휘두르는 중 → 내려친 순간 → 복귀 (그림만 바뀜) */
 /* ===== 거인왕 죽음 연출: 0~1.5초 쓰러짐(boss_7_death.png 3칸) → 1.6~3.6초 절벽 아래로 가라앉음(절벽선에서 잘림) → 흐려지며 사라짐 ===== */
 const GMD={f:[.7,1.5],sink0:3.0,sink:3.5,end:6.5};
+/* ===== 수문장 쓰러짐: img/boss_6_death.png (3칸 760×700: 비틀거림 · 무너짐 · 무릎 꿇음) =====
+   0~0.5초 비틀거림 → 0.5~1.1초 무너짐 → 1.1초 무릎이 땅에 닿으며 쿵(흔들림·흙먼지) → 무릎 꿇은 채 남아 1.8초부터 2.5초 동안 서서히 잿빛으로 (전리품 줍기가 끝날 때까지) */
+const CSD={f:[.5,1.1],ash0:1.8,ash:2.5};
+const CSD_GRAY=new Map();
+function casDeathStart(m){ const c=m._cdr; G.casDeath={t0:T,...c,y:m.y}; sprGet('boss_6_death'); G.shake=Math.max(G.shake,.5); sfx('boss'); burst(c.X,c.Y-c.h*.5,'#ff7a3a',22,260);
+  later(CSD.f[1],()=>{ const D=G.casDeath; if(!D)return; G.shake=Math.max(G.shake,1.1); sfx('boom'); burst(D.X,D.Y-6,'#8a7a60',40,360); slamFx(D.X,D.Y+6,170,'#8a7a60'); efx.push({k:'ring',x:D.X,y:D.Y,r0:20,r1:240,t:0,life:.6,col:'#b8a888',w:10}); }); }
+function casGray(im){ let c=CSD_GRAY.get(im); if(!c){ c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const g=c.getContext('2d'); g.drawImage(im,0,0); const d=g.getImageData(0,0,c.width,c.height), a=d.data; for(let i=0;i<a.length;i+=4){ const l=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)*.62+38; a[i]=l*1.02; a[i+1]=l; a[i+2]=l*.96; } g.putImageData(d,0,0); CSD_GRAY.set(im,c); } return c; }   /* 잿빛 그림은 처음 한 번만 만들어 재사용 */
+function drawCasDeath(){ const D=G.casDeath, im=sprGet('boss_6_death'); if(!D||!im)return; const e=T-D.t0, fi=e<CSD.f[0]?0:e<CSD.f[1]?1:2, cw=im.width/3, o={flip:D.flip,fr:[fi*cw,cw,im.height]};
+  sprDraw(im,D.X,D.Y,D.h,D.fa,o);
+  const g=Math.max(0,Math.min(1,(e-CSD.ash0)/CSD.ash)); if(g>0){ ctx.save(); ctx.globalAlpha=g; sprDraw(casGray(im),D.X,D.Y,D.h,D.fa,o); ctx.restore(); }   /* 서서히 잿빛으로 */
+  if(e>CSD.f[1]&&Math.random()<(g<1?.35:.12))parts.push({x:D.X+rand(-D.h*.35,D.h*.35),y:D.Y-rand(D.h*.1,D.h*.7),vx:rand(-8,8),vy:-rand(14,34),t:0,life:rand(.8,1.6),col:g<.5?(Math.random()<.5?'#ff8a3a':'#5a5048'):(Math.random()<.5?'#9a948a':'#6a645c'),r:rand(1.5,3)}); }   /* 불씨 → 재가 날림 */
 function gmDeathStart(m){ G.gmDeath={t0:T,x:m.x}; sprGet('boss_7_death'); G.shake=Math.max(G.shake,.6); sfx('boss');
   const x=m.x, base=GM_ARENA.y-20; burst(x,base-120,'#c9c0a8',26,320);
   later(GMD.f[1],()=>{ if(!G.gmDeath)return; G.shake=Math.max(G.shake,1.4); burst(x,base-40,'#8a7a60',46,420); impact(x,base-60,'200,190,160',260); efx.push({k:'ring',x,y:base,r0:30,r1:420,t:0,life:.7,col:'#b8a888',w:12}); slamFx(x,base+30,260,'#8a7a60'); });   /* 엎어지는 순간 쿵: 큰 흔들림 + 땅 충격파 */
@@ -4575,6 +4586,7 @@ function killMob(m){
   if(m.boss&&m.rk){ const alive=G.mobs.filter(o=>o.rk&&!o.dead); if(alive.length){ G.sib=(G.sib||0)+1; for(const o of alive){ o.dmg=o.dmg0*(1+.1*G.sib); spark(o.x,o.y,'#ff3a2a',40); }
       announce(`💢 ${MT[m.type].n} 쓰러짐! 남은 형제의 피해 +${10*G.sib}%`,'#ff6a5a'); banner('💢 형제의 분노',`남은 형제의 피해 +${10*G.sib}%`); pushEv(['sib',G.sib]); sfx('boss'); return; } }
   if(m.gmb)gmDeathStart(m);   /* 거인왕: 천천히 쓰러져 절벽 아래로 가라앉는 연출 */
+  if(m.rk==='cas'&&m._cdr)casDeathStart(m);   /* 수문장: 비틀거리다 한쪽 무릎을 꿇고 서서히 잿빛으로 */
   if(m.boss){ { const c=G.castle; if(c){ if(G.phase==='lose'&&!G.endShown&&c.hp<=0){ c.hp=Math.max(1,Math.round(c.max*.02)); G.lostCastle=false; G.lostBoss=false; announce('🏰 성이 간신히 버텼어요!','#9fe08a'); } c.inv=true; } }   /* 우두머리를 쓰러뜨린 순간 성도 무적 (그 직전 1.5초 안에 성이 무너졌어도 처치가 우선) */
     G.phase='clear'; if(!me.dead)voice('win'); G.clearT=CLEAR_T; me.god=Math.max(me.god||0,CLEAR_T+5); me.poison=0; if(!me.dead)addNum(me.x,me.y-50,'🛡️ 무적','#9fd0ff',true); for(const o of G.mobs) if(o!==m)o.dead=true; banner('우두머리 처치!',`${CLEAR_T}초 안에 전리품을 주워 보세요`); if(G.gobRoll&&G.mode!=='guest')later(1.3,()=>{ if(G.inGame&&G.phase==='clear')gobSpawn(); }); }
 }
@@ -8143,7 +8155,7 @@ function noticeShow(){ if(lsGet(NT_KEY)===ntDay())return;
       m.onclick=e=>{ if(e.target===m)go(); }; }); }).catch(()=>{}); }
 window.__noticeShow=noticeShow;
 function prepMe(){ me=loadChar(selId); me.D=derive(me); spawnMe(); }
-function resetWorld(){
+function resetWorld(){ G.casDeath=null;
   G.mine=null; worldSet(null); gmWipe();   /* 7스테이지 흔적(절벽·이동 제한·돌이 된 정예·부서진 성문 등)이 광산·다른 모드로 넘어가지 않게 */ { const mh=$('#mineHud'); if(mh)mh.hidden=true; document.body.classList.remove('mining'); dockSkill(null); } GB=null; G.gobRoll=false; G.train=0; G.trNoAtk=false; G.trNoPet=false; G.trPet=null; trUi();
   storyStop(); G.stZ=0; G.aim=null; G.lostBoss=false; G.castle=null; G.lostCastle=false; G.awz=null; G.awc=null; { const ac=$('#awCut'); if(ac)ac.classList.remove('on'); for(const q of ['#casAl','#casMs','#gmVg','#gmWb','#gmUc']){ const z=$(q); if(z)z.classList.remove('on'); } const hc=$('#hCastle'); if(hc)hc.classList.remove('atk'); } if(me){ me.erode=me.hblk=me.mblk=me.hbStrict=me.bleed=me.bleedN=0; me.hpLk=me.mpLk=null; }
   projs.length=zones.length=timers.length=parts.length=nums.length=ground.length=efx.length=0; G.casWreck=[]; G.casDvLv={};   /* 6스테이지 공성탑 잔해는 다른 스테이지로 넘어가지 않게 */
@@ -9594,7 +9606,7 @@ function heroAnim(o,t,melee,wk){ wk=wk===undefined?1:wk;  /* wk: 걷기 시트�
 }
 const mobSfx=()=>{ const id=G.stg&&G.stg.id; return id?({'2':'_s2','3':'_s3'}[id[0]]||''):''; };  /* 스테이지별 일반 몹 이미지: mob_<이름>_s2 / _s3 (없으면 스테이지 1 이미지) */
 const mobKey=t=>{ const sf=mobSfx(), k='mob_'+SPRN[t]; return (sf&&sprGet(k+sf))?k+sf:k; };
-const preBoss=()=>{ try{ if(G.stg&&G.stg.raid===3){ for(const p of ['','_hurt1','_hurt2'])for(const q of ['','_atk','_sk','_cast','_hit'])sprGet('boss_6'+p+q); sprGet('boss_6_gate'); sprGet('boss_6_atk2'); } if(G.stg&&G.stg.raid===2){ for(const p of ['','2','3'])for(const q of ['','_atk','_sk','_cast'])sprGet('boss_awake'+p+q); } if(G.stg&&G.stg.raid===1){ for(const k of ['hero_war','hero_sorc']){ sprGet(k); sprGet(k+'_walk'); } sprGet('boss_shadow'); sprGet('boss_shadow_walk'); } const bt=G.stg&&G.stg.boss; if(bt!=null&&!(G.stg&&G.stg.raid)){ const bk=G.stg.bs||'mob_'+SPRN[bt]; sprGet(bk); sprGet(bk+'_atk'); sprGet(bk+'_sk'); if(BWALKS[bk])sprGet(bk+'_walk'); if(BWU[bk])sprGet(bk+'_wu'); }
+const preBoss=()=>{ try{ if(G.stg&&G.stg.raid===3){ for(const p of ['','_hurt1','_hurt2'])for(const q of ['','_atk','_sk','_cast','_hit'])sprGet('boss_6'+p+q); sprGet('boss_6_death'); sprGet('boss_6_gate'); sprGet('boss_6_atk2'); } if(G.stg&&G.stg.raid===2){ for(const p of ['','2','3'])for(const q of ['','_atk','_sk','_cast'])sprGet('boss_awake'+p+q); } if(G.stg&&G.stg.raid===1){ for(const k of ['hero_war','hero_sorc']){ sprGet(k); sprGet(k+'_walk'); } sprGet('boss_shadow'); sprGet('boss_shadow_walk'); } const bt=G.stg&&G.stg.boss; if(bt!=null&&!(G.stg&&G.stg.raid)){ const bk=G.stg.bs||'mob_'+SPRN[bt]; sprGet(bk); sprGet(bk+'_atk'); sprGet(bk+'_sk'); if(BWALKS[bk])sprGet(bk+'_walk'); if(BWU[bk])sprGet(bk+'_wu'); }
   const sf=mobSfx(); for(const t of [0,1,2,6,9,10,11]){ const k='mob_'+SPRN[t]; sprGet(k+sf); sprGet(k+sf+'_atk'); if(sf){ sprGet(k); sprGet(k+'_atk'); } } }catch(e){} };
 /* 몹 걸음·방향 상태: 실제로 움직인 거리만큼만 걸음 진행 · 좌우 반전은 부드럽게 돌아서기 · 공격 자세도 서서히 */
 function mobGait(m,t){
@@ -9672,6 +9684,7 @@ function drawMob(m,t){
     const ph=m.type===6?0:GT.wp, wa=GT.wa*(useWK?.4:1), fl=m.type===6?Math.sin(m.anim*22):0, ak=GT.ak;  /* 걸음 위상은 실제 이동 거리 기준 (서 있으면 통통 튀지 않고 숨쉬기만) */
     const SO={flip:GT.flip,rot:Math.sin(ph)*(m.boss?.04:.1)*wa+ak*.25+GT.tk*.08,hop:(m.type===6?(Math.sin(m.anim*5)*r*.25+r*.4):Math.abs(Math.sin(ph))*r*(m.boss?.06:.16)*wa),sx:(1-fl*.05)*(1-.12*GT.tk),sy:(1+fl*.12)*(1+.04*GT.tk)+Math.sin(ph*2)*.03*wa+(m.type===6?0:Math.sin(t*2.2+(m.id||0))*.014*(1-wa)),fx:ak*r*.4};
     const BH=RK==='awk'?78*1.75:RK==='cas'?78*3.1:RK?78*1.3:r*3.2;   /* 레이드 보스: 일반 캐릭터(78)의 1.3배 */
+    if(RK==='cas')m._cdr={X,Y:Y+r*.5,fa,flip:SO.flip,h:BH};   /* 쓰러짐 연출이 같은 자리·크기·방향으로 그려지게 기억 */
     let cur={im:SI,h:(GSP?.8:1)*(m.boss?BH:r*3.4)*(m.boss&&bps&&!GSP?SI.height/(sprGet(bk)||SI).height:1)};   /* 포즈 그림 캔버스 높이가 달라도 같은 배율로 */
     if(useWK){ const cw=WK.width/BW.n, fi=Math.floor((((GT.wp*1.8/(Math.PI*BW.cyc))%1)+1)%1*BW.n); cur={im:WK,fr:[fi*cw,cw,WK.height],h:BH*(WK.height/BW.k)/sprGet(bk).height}; }
     if(RK==='cas'){ const nb=!m.tel&&!(m.inv>0)&&!m.charge&&!(m.gt>0); if(nb&&m.atk>(m._aP||0)+.001)m._aT0=t; m._aP=m.atk||0;   /* 카스텔 일반공격 시트(boss_6_atk2, 6칸): 치켜듦→내려침→타격→반동→복귀. 그림 자체에 동작이 있어 코드 흔들림은 끔 */
@@ -10389,6 +10402,7 @@ function render(t){
   if(G.gal)for(const g of G.gal){ if(!g.dead)actors.push({y:g.y,f:()=>drawGal(g,t)}); }
   if(G.gmCut){ actors.push({y:GM_ARENA.y-20,f:()=>drawGmCut(t,0)}); actors.push({y:99999,f:()=>drawGmCut(t,1)}); }   /* 솟는 거인왕은 바닥선에 맞춰 캐릭터·정예 뒤로, 유물 연출만 맨 위 */
   if(G.gmTel&&G.gmTel.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm)actors.push({y:-1,f:()=>drawGmTel()});
+  if(G.casDeath&&G.stg&&G.stg.raid===3)actors.push({y:G.casDeath.y,f:()=>drawCasDeath()});   /* 수문장 쓰러짐 */
   if(G.gmTomb&&G.gmTomb.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm)for(const z of G.gmTomb)actors.push({y:z.y,f:()=>drawGmTomb(z)});
   if(me&&!me.dead&&(me.bnBar!=null||T-(me.bnBrk||-9)<.5))actors.push({y:me.y+3,f:()=>drawBoneBar()});   /* 늑골 흉갑 뼈의 장막 */
   if(G.gmRock&&G.gmRock.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm){ actors.push({y:-1,f:()=>drawGmRockShadows()}); for(const z of G.gmRock)actors.push({y:z.y,f:()=>drawGmRock(z)}); }   /* 절벽 낙석: 그림자 원은 바닥에, 바위·돌무더기는 캐릭터와 앞뒤 정렬 */

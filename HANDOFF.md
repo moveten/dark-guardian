@@ -350,3 +350,4 @@
 - v0.8.0.1111(main): 거인왕 시작 m.gap .7(이전 2.5). 기술이 하나도 준비 안 됐을 때 일반 공격 GMB_ATK — 거리 ≤330이면 'atk' 부채꼴(×1.2, .75초, 칼 휘두름 그림), 멀면 'atkf' 내 발밑 원(r60, ×1.0, .9초). 이름 띠 없음, 흔들림 .25·sfx hit. ※ 보류 브랜치 hold/stagger의 경직 커밋도 1111이라 합칠 때 번호 다시 매길 것.
 - v0.8.0.1112: 거인왕 검기 GMB_SK.wave.mult 3.3.
 - v0.8.0.1113: 수문장 피격 경직 B안 CAS_HS={t.25,cd4,pct.005} — hitMob에서 m.rk==='cas'이고 치명타(보스 치명타 감소 뒤) 또는 기본공격 아닌 한 방 dmg≥최대체력 0.5%면 m.casHs=.25·m.casHsI=4(bossBusy·inv 중 제외). updateMobs에서 casHs 동안 멈춤. 그림 img/boss_6_hit·boss_6_hurt1_hit·boss_6_hurt2_hit.png(760×700, 기존 그림 바닥·가운데 맞춤) — bpx '_hit'(대기·공격 자세일 때만). ※ 받은 피격 그림엔 손상 단계 불꽃 표현이 약함.
+- v0.8.0.1114: 수문장 쓰러짐 — img/boss_6_death.png(3칸 760×700, boss_6_hurt2와 같은 배율·바닥). killMob에서 m.rk==='cas'&&m._cdr(살아 있을 때 그린 자리·크기·방향을 그리기 루프가 m._cdr에 기억)면 casDeathStart. CSD={f:[.5,1.1],ash0:1.8,ash:2.5} — 1.1초 무릎 닿음(흔들림·흙먼지·고리), 1.8초부터 2.5초 동안 잿빛 그림(casGray, 처음 한 번만 만들어 캐시)을 덧그려 서서히 잿빛, 불씨→재 입자. G.casDeath는 resetWorld에서 지움. actors에 raid===3일 때만 넣음.
