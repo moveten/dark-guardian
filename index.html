@@ -1628,7 +1628,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1108</div>
+    <div class="ver" id="verT">v0.8.0.1109</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -6006,7 +6006,7 @@ document.body.appendChild($('#trDr'));   /* 드로어는 화면 맨 위 층(우�
 $('#trX').onclick=()=>trOpen(false);
 $('#trClr').onclick=()=>{ TR.log=[]; TR.dirty=true; trRender(true); };
 const autoBlocked=()=>!G.inGame||G.paused||me.dead||document.body.classList.contains('shopen');
-/* 자동 이동 방향(단위 벡터) — 없으면 null: 용암 탈출 > 체력이 낮으면 마을(치유 구역)로 후퇴 > 가까운 전리품 > 주타겟 추격(근접은 붙고, 원거리는 거리를 유지) > 마을로 복귀
+/* 자동 이동 방향(단위 벡터) — 없으면 null: 용암 탈출 > 가까운 전리품 > 주타겟 추격(근접은 붙고, 원거리는 거리를 유지) > 적이 없으면 제자리 (성·회복 포털 자동 복귀 없음)
    AI 규칙: ① 주타겟은 한 번 정하면 유지해요(훨씬 가까운 적이 생기거나 보스가 사거리에 들어올 때만 바꿔요) ② 느려지기만 하는 늪·얼음·모래는 피하지 않고 그대로 싸우고, 피해를 주는 용암만 피해서 돌아가요
    ③ 용암 위에 있는 적·전리품은 쫓지 않아요 ④ 0.8초 동안 거의 못 움직이면 막힌 것으로 보고 타겟을 잠시 제외·옆으로 비켜요 */
 const inLava=(x,y,pad)=>{ for(const h of hazards){ if(h.k==='lava'&&hyp(x-h.x,y-h.y)<h.r*.9+(pad||0))return true; } return false; };
@@ -6043,8 +6043,7 @@ function autoDir0(){
   const clr=ph==='clear';   /* 우두머리 처치 뒤 전리품 줍기 단계: 무적이라 용암·체력 걱정 없이 전리품을 최대한 주워요 */
   if(!clr)for(const h of hazards){ if(h.k!=='lava')continue; const dx=me.x-h.x,dy=me.y-h.y,d=hyp(dx,dy); if(d<h.r*.95+6)return d>1?[dx/d,dy/d]:[1,0]; }   /* 피해를 주는 용암만 급히 벗어나요 (늪·얼음·모래는 느려질 뿐이라 그대로 싸워요) */
   const hr=me.hp/me.D.maxHp, vd=hyp(me.x-hzX(),me.y-hzY()), fy=G.castle?VY+72:VY;   /* 성이 있으면 성 앞마당으로 돌아가요 */
-  if(clr||(G.stg&&G.stg.gm))autoRet=false; else if(hr<.28)autoRet=true; else if(hr>=.7)autoRet=false;
-  if(autoRet)return vd<(G.castle?CAS_HR*.8:VR*.55)?null:lavaSteer(toward(VX,fy));
+  autoRet=false;   /* 체력이 낮아도 성·회복 포털로 자동 후퇴하지 않아요 (사용자 요청) */
   const rg=atkRg(me), melee=meleeOf(me);
   { const gm=gobBusy()&&!G.mobs.every(q=>!q.gob||q.dead||q.run)?G.mobs.find(q=>q.gob&&!q.dead&&!q.run):null;   /* 황금 고블린이 나와 있으면 전리품·다른 목표보다 먼저 쫓아요 (마을에서 멀리 도망가도 놓치지 않게 거리 제한 없음) */
     if(gm){ if(autoTgt!==gm){ autoTgt=gm; autoTgtT=performance.now()/1000; autoHoldT=0; } const gd=hyp(gm.x-me.x,gm.y-me.y)-gm.r, gw=melee?Math.max(18,rg*.55):rg*.82;
@@ -6062,8 +6061,7 @@ function autoDir0(){
         if(lh&&hyp(me.x-lh.x,me.y-lh.y)<lh.r*.9+50){ const nw=performance.now()/1000; if(!autoHoldT)autoHoldT=nw; if(nw-autoHoldT>3){ autoBan.set(near,nw+5); autoHoldT=0; } return null; } }
       return lavaSteer(toward(near.x,near.y)); }
     return null; }
-  if(G.stg&&G.stg.gm)return null;   /* 7스테이지: 적 성이 멀리 있어서, 가까운 적이 없을 때 우리 성으로 끌려 돌아가지 않고 그 자리에 머물러요 */
-  return vd>(G.castle?CAS_HR*.85:90)?lavaSteer(toward(VX,fy)):null;
+  return null;   /* 가까운 적이 없으면 그 자리에 머물러요 (성·가운데 회복 포털로 자동 복귀하지 않음) */
 }
 /* 자동 스킬 규칙: [스킬, 시전 뒤 남겨 둘 마나 비율, 조건(c)] — 위에서부터 첫 번째로 쓸 수 있는 하나만. 유지(소환·오라) > 약화/표식 > 광역·단일 딜 > 궁극기 > 필러 순 */
 function autoCtx(){ const x=me.x,y=me.y, ms=G.mobs.filter(m=>!m.dead), ed=m=>hyp(m.x-x,m.y-y)-m.r;
