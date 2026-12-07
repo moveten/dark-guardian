@@ -1628,7 +1628,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1107</div>
+    <div class="ver" id="verT">v0.8.0.1108</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -2339,7 +2339,7 @@ const SPFX={
  gm_axe:{n:'거인왕의 대도끼',slot:'weapon',base:'전투 도끼',il:999,hero:1,gm:1,d:'왕의 일격: 기본 공격 시 6% 확률로 0.15초 뒤 같은 타격이 한 번 더 들어감 (첫 타격과 같은 피해·치명타, 다른 효과는 없음)',ap:()=>{}},
  gm_staff:{n:'왕묘의 지팡이',slot:'weapon',base:'참나무 지팡이',il:999,hero:1,gm:1,d:'메아리: 피해를 주는 스킬을 쓸 때 6% 확률로 0.15초 뒤 같은 스킬이 무료로 한 번 더 발동 (소환·변신·버프·궁극기 제외)',ap:()=>{}},
  gm_helm:{n:'부러진 뿔 투구',slot:'helm',base:'뿔 달린 투구',il:999,hero:1,gm:1,d:'거인의 가호: 받는 피해 -10%',ap:d=>{d.dr+=.1;}},
- gm_armor:{n:'늑골 흉갑',slot:'armor',base:'사슬 갑옷',il:999,hero:1,gm:1,d:'뼈의 장막: 생명력 30% 이하가 되면 피해를 6번 막는 방벽 생성(재사용 80초)',ap:()=>{}},
+ gm_armor:{n:'늑골 흉갑',slot:'armor',base:'사슬 갑옷',il:999,hero:1,gm:1,d:'뼈의 장막: 생명력 20% 이하가 되면 피해를 1번 막는 방벽 생성(재사용 80초)',ap:()=>{}},
  gm_amu:{n:'왕묘의 인장',slot:'amulet',base:'목걸이',il:999,hero:1,gm:1,d:'왕의 위엄: 치명타 피해 +20%',ap:d=>{d.cdm+=20;}},
  gm_ring:{n:'사슬 반지',slot:'ring',base:'반지',il:999,hero:1,gm:1,d:'거인 사냥꾼: 고르무스와 성채 정예에게 주는 피해 +10% (2개 끼면 +20%)',ap:()=>{}},
  gmoff_war:{n:'돌뿔나팔',slot:'shield',base:'전쟁의 뿔',il:999,hero:1,gm:1,fcls:'war',d:'피해 +21%, 스킬 범위 +14%',ap:d=>{d.dmgPct+=21;d.rng+=14;}},
@@ -4725,13 +4725,13 @@ function takeDmg(raw,fire,rh){
   d=raw*lvPen().tk*gearPen().tk*(1-red)*(1-(me.D.dr||0))*(1-guardRed())*(me.buffs.barrier&&me.buffs.barrier.t>0?1-me.buffs.barrier.v:1)*drMul(); if(me.D.sp&&me.D.sp.martyr&&me.hp<me.D.maxHp*.5) d*=.6; if(me.erode>0)d*=1.5; if(G.stg&&G.stg.raid===3)d*=casDevDef(); if(me.D.sp&&me.D.sp.hoff_druid&&me.form) d*=.9; if(me.D.sp&&me.D.sp.awoff_druid&&me.form) d*=.88; if(me.D.sp&&(me.D.sp.csoff_druid||me.D.sp.gmoff_druid)&&me.form) d*=.85; }
   if(me.weak>0)d*=1.2;   /* 약화: 받는 피해 +20% */
   { const ms=skLv(me,'mshield'); if(ms&&me.mp>0&&d>0){ const sh=Math.min(.65,.2+.02*ms), cost=msCost(ms), ab=Math.min(d*sh,me.mp/cost); me.mp-=ab*cost; d-=ab; if(ab>=1){ addNum(me.x+10,me.y-38,Math.round(ab),'#6fb0ff',false); efx.push({k:'ring',x:me.x,y:me.y,r0:10,r1:30,t:0,life:.25,col:'#7fb4ff',w:4}); } } }
-  if(me.csBar>0&&d>0){ me.csBar--; addNum(me.x,me.y-40,`🏰 방벽 (${me.csBar}회 남음)`,'#f0d29a',true); spark(me.x,me.y,'#f0d29a',10); efx.push({k:'ring',x:me.x,y:me.y,r0:10,r1:40,t:0,life:.3,col:'#f0d29a',w:6}); sfx('block'); if(me.csBar<=0)me.csBar=0; return; }   /* 성채의 갑주 방벽 */
+  if(me.csBar>0&&d>0){ me.csBar--; const bn=me.bnBar!=null, c=bn?'#9ad0ff':'#f0d29a'; addNum(me.x,me.y-40,bn?(me.csBar>0?`🦴 뼈의 장막 (${me.csBar}회 남음)`:'🦴 뼈의 장막이 막았어요'):`🏰 방벽 (${me.csBar}회 남음)`,c,true); spark(me.x,me.y,c,10); efx.push({k:'ring',x:me.x,y:me.y,r0:10,r1:40,t:0,life:.3,col:c,w:6}); sfx('block'); if(me.csBar<=0){ me.csBar=0; if(bn){ me.bnBrk=T; me.bnBar=null; burst(me.x,me.y-30,'#e8dcc4',22,300); } } return; }   /* 성채의 갑주 방벽 · 늑골 흉갑 뼈의 장막 */
   tkAdd(d); me.hp-=d; me.hurt=.15; sfx('hurt'); voiceHurt(d); G.shake=Math.max(G.shake,.2);
   addNum(me.x,me.y-24,Math.round(d),'#ff5a4a',false);
   { const sp=me.D.sp||{}; const mx=me.D.maxHp;
     if(sp.aw_armor&&me.hp>0&&me.hp<mx*.3&&!(me.awArmCd>0)){ me.god=2; me.awArmCd=60; addNum(me.x,me.y-50,'🌑 그림자 회피 · 무적','#c0a8ff',true); efx.push({k:'ring',x:me.x,y:me.y,r0:10,r1:60,t:0,life:.5,col:'#a68bff',w:8}); }   /* 공허의 망토 */
     if(sp.cs_armor&&me.hp>0&&me.hp<mx*.3&&!(me.csArCd>0)){ me.csArCd=90; me.csBar=5; addNum(me.x,me.y-52,'🏰 철벽 장막 · 5회 방어','#f0d29a',true); efx.push({k:'ring',x:me.x,y:me.y,r0:10,r1:70,t:0,life:.5,col:'#e0b070',w:8}); burst(me.x,me.y,'#e0b070',18,240); }   /* 성채의 갑주 */
-    if(sp.gm_armor&&me.hp>0&&me.hp<mx*.3&&!(me.csArCd>0)){ me.csArCd=80; me.csBar=6; addNum(me.x,me.y-52,'🦴 뼈의 장막 · 6회 방어','#9ad0ff',true); efx.push({k:'ring',x:me.x,y:me.y,r0:10,r1:70,t:0,life:.5,col:'#9ad0ff',w:8}); burst(me.x,me.y,'#cfe8ff',18,240); }   /* 늑골 흉갑 */
+    if(sp.gm_armor&&me.hp>0&&me.hp<mx*.2&&!(me.csArCd>0)){ me.csArCd=80; me.csBar=1; me.bnBar=T; addNum(me.x,me.y-52,'🦴 뼈의 장막 · 1회 방어','#9ad0ff',true); burst(me.x,me.y,'#cfe8ff',18,240); sfx('block'); G.shake=Math.max(G.shake,.25); }   /* 늑골 흉갑: 생명력 20% 아래에서 피해 1번을 막는 뼈의 장막 (재사용 80초) */
     if(me.D.awk7&&me.hp>0&&me.hp<mx*.5&&!(me.awkCd>0)){ me.awkCd=45; me.buffs.awk={v:.3,t:8,m:8}; addNum(me.x,me.y-56,'✦ 각성!','#d8b0ff',true); burst(me.x,me.y,'#a68bff',24,260); announce('✦ 각성 세트 발동! 8초간 피해 +30% · 공격 속도 +20%','#d8b0ff'); } }   /* 각성 세트 7개 */
   if(me.hp<=0){ goDown(); }
 }
@@ -4952,6 +4952,20 @@ function autoGemMerge(quiet){ if(!gsOn||!me||!Array.isArray(me.misc))return 0; l
 const lootFull=it=>isGem(it)?(!gemFit(me,it)&&!gemAutoSellOk(it)):(me.inv.indexOf(null)<0&&!autoSellOk(it));   /* 줍기 불가(자리 없음): 보석은 기타 칸, 나머지는 장비 칸(자동 판매 대상은 예외) */
 function pickGem(g){ const it=g.it; if(gemAutoSellOk(it)){ const v=GEM_TIER[gemTier(it)-1].g; ground.splice(ground.indexOf(g),1); me.gold+=v; sfx('coin'); addNum(me.x,me.y-34,'+'+v+'G','#ffd84a',false); G.asold=(G.asold|0)+v; saveChar(); uiDirty=true; if(sheetMode==='bag')renderBag(); return; } if(!gemFit(me,it)){ toast('기타 칸이 가득 찼어요','#e07060'); return; } it.isNew=1; gemPut(me,it,1,true); G.stGem=it; ground.splice(ground.indexOf(g),1); sfx('pick'); toast(`💎 획득: ${it.name}`,GEM_C[it.gk]); saveChar(); uiDirty=true; autoGemMerge(); if(sheetMode==='bag')renderBag(); }
 function autoSellOk(it0){ if(isGem(it0))return false; if(!(asLv>=0&&it0.rar<=asLv&&!it0.lock))return false; const k0=it0.slot==='ring'?(!me.eq.ring1?'ring1':!me.eq.ring2?'ring2':null):(me.eq[it0.slot]?null:it0.slot); return !(k0&&canWear(it0)); }
+/* 뼈의 장막 그리기: 거인왕의 방패와 같은 육각 무늬 돔이 캐릭터를 감싸요. 생성 때 0.25초 커지며 하늘색 고리, 막으면 돔이 번쩍이며 깨져요 */
+function hexDome(cx,cy,rx,ry,a,pu,fl,hs){ ctx.save(); const g=ctx.createRadialGradient(cx,cy,Math.min(rx,ry)*.3,cx,cy,Math.max(rx,ry)); g.addColorStop(0,'rgba(140,200,255,0)'); g.addColorStop(.75,`rgba(140,200,255,${(.08+.05*pu+.1*fl)*a})`); g.addColorStop(1,`rgba(190,230,255,${(.28+.12*pu+.3*fl)*a})`);
+  ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,6.283); ctx.fill(); ctx.clip();
+  ctx.strokeStyle=`rgba(200,235,255,${(.18+.1*pu+.5*fl)*a})`; ctx.lineWidth=1.2; ctx.beginPath();
+  for(let gy=cy-ry,row=0;gy<cy+ry+hs;gy+=hs*1.5,row++)for(let gx=cx-rx-(row%2?hs*.87:0);gx<cx+rx+hs;gx+=hs*1.74){ for(let i=0;i<6;i++){ const an=i*Math.PI/3+Math.PI/6, px=gx+Math.cos(an)*hs, py=gy+Math.sin(an)*hs; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.closePath(); }
+  ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.lineWidth=5; ctx.strokeStyle=`rgba(120,190,255,${(.25+.15*pu+.3*fl)*a})`; ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,6.283); ctx.stroke(); ctx.lineWidth=2; ctx.strokeStyle=`rgba(225,245,255,${(.75+.2*pu)*a})`; ctx.stroke(); ctx.restore(); }
+function drawBoneBar(){ const x=me.x, H=96, cy=me.y+12-H*.42, rx=44, ry=H*.6, pu=.5+.5*Math.sin(T*5);
+  if(me.bnBar==null){ const k=(T-me.bnBrk)/.5; if(k>=1)return;   /* 막았을 때: 돔이 하얗게 번쩍이며 커지다 흩어짐 + 육각 조각 */
+    hexDome(x,cy,rx*(1+.35*k),ry*(1+.35*k),1-k,pu,1-k,11);
+    ctx.save(); ctx.strokeStyle=`rgba(210,240,255,${1-k})`; ctx.lineWidth=2; for(let i=0;i<10;i++){ const g=i/10*6.283+.3, d=1+.9*k, px=x+Math.cos(g)*rx*d, py=cy+Math.sin(g)*ry*d; ctx.beginPath(); for(let j=0;j<6;j++){ const an=j*Math.PI/3, qx=px+Math.cos(an)*6, qy=py+Math.sin(an)*6; j?ctx.lineTo(qx,qy):ctx.moveTo(qx,qy); } ctx.closePath(); ctx.stroke(); } ctx.restore(); return; }
+  const e=T-me.bnBar, pop=e<.25?.85+.15*(e/.25):1;
+  hexDome(x,cy,rx*pop,ry*pop,1,pu,Math.max(0,1-e/.3),11);
+  if(e<.5){ ctx.save(); ctx.globalCompositeOperation='lighter'; const k=e/.5; ctx.strokeStyle=`rgba(200,230,255,${1-k})`; ctx.lineWidth=5; ctx.beginPath(); ctx.ellipse(x,me.y+12,rx+60*k,(rx+60*k)*.36,0,0,6.283); ctx.stroke(); ctx.restore(); } }   /* 생성 때 발밑에서 퍼지는 고리 */
 function pickUp(g){
   if(isGem(g.it)){ pickGem(g); return; }
   dexAdd(me,g.it);
@@ -10367,6 +10381,7 @@ function render(t){
   if(G.gmCut){ actors.push({y:GM_ARENA.y-20,f:()=>drawGmCut(t,0)}); actors.push({y:99999,f:()=>drawGmCut(t,1)}); }   /* 솟는 거인왕은 바닥선에 맞춰 캐릭터·정예 뒤로, 유물 연출만 맨 위 */
   if(G.gmTel&&G.gmTel.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm)actors.push({y:-1,f:()=>drawGmTel()});
   if(G.gmTomb&&G.gmTomb.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm)for(const z of G.gmTomb)actors.push({y:z.y,f:()=>drawGmTomb(z)});
+  if(me&&!me.dead&&(me.bnBar!=null||T-(me.bnBrk||-9)<.5))actors.push({y:me.y+3,f:()=>drawBoneBar()});   /* 늑골 흉갑 뼈의 장막 */
   if(G.gmRock&&G.gmRock.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm){ actors.push({y:-1,f:()=>drawGmRockShadows()}); for(const z of G.gmRock)actors.push({y:z.y,f:()=>drawGmRock(z)}); }   /* 절벽 낙석: 그림자 원은 바닥에, 바위·돌무더기는 캐릭터와 앞뒤 정렬 */
   const gm7=!!(G.stg&&G.stg.gm&&!G.mine&&!G.train);   /* 7스테이지에서만 그림 (다른 맵으로 흔적이 넘어가도 안 보이게 이중 안전장치) */
   if(gm7&&G.gmStones)for(const a of G.gmStones)actors.push({y:a.y,f:()=>drawGmStone(a)});

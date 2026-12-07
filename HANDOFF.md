@@ -343,3 +343,4 @@
 - v0.8.0.1105: 거인왕 방패 버프 GSH={dur6,cd24,dr.2,first3} — gmbTick에서 ph≥2면 m.shdCd 줄고 0이면 m.shd=6(즉시, casBan 이름 띠). hitMob에서 m.gmb&&m.shd>0이면 trX(.8)+gmShieldHit(맞은 쪽 옆·윗면 각도로 물결 m.shR). 그림 gmShieldAuraA(육각 돔, 켜질 때 .25초 커짐, 끝 .4초 흐려짐, 피격 시 lighter 빛·육각 강조·고리). 피해 숫자 색·아이콘 없음(사용자 요청). 타임어택 라운드는 2 그대로.
 - v0.8.0.1106: sendGold — 처음 to=null(아무도 안 고름), 열 때 자동 gsAmtPop 제거. 받을 곳 누르면 금액 팝업, 금액 칸·보내기는 받을 곳 없으면 '먼저 받을 곳을 고르세요'.
 - v0.8.0.1107: 거인왕 방패 GSH={dur7,cd24,cd3:18,dr.4} — 3페이즈면 다음 재사용 18초.
+- v0.8.0.1108: 늑골 흉갑(gm_armor) 뼈의 장막 생명력 20%·1회(csBar=1, csArCd 80). me.bnBar=T(켜진 시각)·me.bnBrk(깨진 시각) → drawBoneBar(hexDome: 거인왕 방패와 같은 육각 돔, 생성 .25초 커짐+고리, 깨질 때 .5초 번쩍·육각 조각). 막을 때 글자 '🦴 뼈의 장막이 막았어요'. 아이템 획득 빛(pickFx A/B)은 사용자 보류 → 커밋 안 하고 작업 트리에만 남김.
