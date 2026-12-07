@@ -349,3 +349,4 @@
 - 보류 중: 몬스터 피격 경직은 로컬 브랜치 hold/stagger에만 있음(푸시 안 함). 아이템 획득 빛(pickFx A/B)은 main 작업 트리에만(커밋 안 함).
 - v0.8.0.1111(main): 거인왕 시작 m.gap .7(이전 2.5). 기술이 하나도 준비 안 됐을 때 일반 공격 GMB_ATK — 거리 ≤330이면 'atk' 부채꼴(×1.2, .75초, 칼 휘두름 그림), 멀면 'atkf' 내 발밑 원(r60, ×1.0, .9초). 이름 띠 없음, 흔들림 .25·sfx hit. ※ 보류 브랜치 hold/stagger의 경직 커밋도 1111이라 합칠 때 번호 다시 매길 것.
 - v0.8.0.1112: 거인왕 검기 GMB_SK.wave.mult 3.3.
+- v0.8.0.1113: 수문장 피격 경직 B안 CAS_HS={t.25,cd4,pct.005} — hitMob에서 m.rk==='cas'이고 치명타(보스 치명타 감소 뒤) 또는 기본공격 아닌 한 방 dmg≥최대체력 0.5%면 m.casHs=.25·m.casHsI=4(bossBusy·inv 중 제외). updateMobs에서 casHs 동안 멈춤. 그림 img/boss_6_hit·boss_6_hurt1_hit·boss_6_hurt2_hit.png(760×700, 기존 그림 바닥·가운데 맞춤) — bpx '_hit'(대기·공격 자세일 때만). ※ 받은 피격 그림엔 손상 단계 불꽃 표현이 약함.
