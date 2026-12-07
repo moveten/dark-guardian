@@ -1628,7 +1628,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1110</div>
+    <div class="ver" id="verT">v0.8.0.1111</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3885,7 +3885,7 @@ function drawGmCliff(){ if(camY>GM_CLIFF+40)return; ctx.save(); const g=ctx.crea
 const gmArenaOn=()=>!!(G.gmArena&&G.stg&&G.stg.gm&&!G.mine&&!G.train);
 function gmArenaClamp(o){ if(o.y<GM_CLIFF+20)o.y=GM_CLIFF+20; const dx=o.x-GM_ARENA.x, dy=o.y-GM_ARENA.y, d=hyp(dx,dy), R=430; if(d>R){ o.x=GM_ARENA.x+dx/d*R; o.y=GM_ARENA.y+dy/d*R; } }
 function gmbSpawn(){ const pn=1+(G.gmPen||0), m=spawnMob(gmbTy(),GM_ARENA.x,GM_ARENA.y-100,false);
-  m.gmb=1; m.boss=true; m.gmt=1; m.hp=m.max=GMB_HP*pn; m.dmg0=RAIDB()*GMB_RDM*pn; m.dmg=m.dmg0; m.spd=0; m.r=80; m.xp=Math.round(m.xp); m.fa=Math.PI/2; m.ph=1; m.cs=null; m.gap=2.5; m.cdk={slam:3,sweep:6,wave:5,bash:7,flame:9,tomb:11,roar:16,summon:10,rock:8,ult:25}; m.stn=0; m.bt=99;
+  m.gmb=1; m.boss=true; m.gmt=1; m.hp=m.max=GMB_HP*pn; m.dmg0=RAIDB()*GMB_RDM*pn; m.dmg=m.dmg0; m.spd=0; m.r=80; m.xp=Math.round(m.xp); m.fa=Math.PI/2; m.ph=1; m.cs=null; m.gap=.7; m.cdk={slam:3,sweep:6,wave:5,bash:7,flame:9,tomb:11,roar:16,summon:10,rock:8,ult:25}; m.stn=0; m.bt=99;
   G.gmB=m; G.gmTel=[]; G.gmTomb=[]; G.gmRock=[]; G.gmFl=[]; for(const k of ['boss_7','boss_7_death','boss_7_atk','boss_7_hurt','boss_7_ult','boss_7_sw1','boss_7_sw2','boss_7_sw3','relics_s7','skill_tomb','skill_tomb_fall','gm_rock_fall','gm_rock_hit','gm_rock_rub','skill_wave','skill_wave_crack','fx_gm_flame'])sprGet(k);
   sfx('boss'); G.shake=Math.max(G.shake,.8); me.god=0; }   /* 거인왕 전투는 무적 없이 바로 시작 (등장 장면 무적이 남지 않게 0으로) */
 /* ===== 묘비 (거인왕 기술) — 하늘에서 떨어져 땅에 박힌 뒤 5초간 서 있음 =====
@@ -3952,7 +3952,7 @@ function gmbResolve(b,c,pls){ const L=Array.isArray(c.tel)?c.tel:[c.tel];
   if(c.k==='tomb'){ G.gmTel=G.gmTel.filter(q=>q.own!==b); G.gmTomb=G.gmTomb||[]; for(const o of L)G.gmTomb.push({x:o.x,y:o.y,r:o.r,t:0,l:0,n:0,tk:0,pct:0}); sfx('boss'); return; }
   if(c.fix){ for(const o of L){ for(const p of pls){ if(!gmbInShape(o,p))continue; if(p.i===1){ fixDmg(c.fix,'🔥','#8fd0ff'); if(!me.dead&&me.hp>0&&me.god<=0){ me.hblk=Math.max(me.hblk||0,c.blk); me.hpLk=me.hp; addNum(me.x,me.y-66,'💔 '+c.blk+'초 봉쇄 · 물약·치유 오라만 회복','#ff8ab0',true); } } else mobHitPlayer(p.i,b.dmg*3.4); } } }
   else for(const o of L){ for(const p of pls){ if(gmbInShape(o,p))mobHitPlayer(p.i,b.dmg*c.mult,c.fear?'fear':c.stun?'stun':c.bleed?'bleed':0,c.fear||c.stun||c.bleed); } }
-  G.gmTel=G.gmTel.filter(q=>q.own!==b); G.shake=Math.max(G.shake,c.k==='roar'?.7:.5); sfx(c.k==='roar'?'boss':'slam');
+  G.gmTel=G.gmTel.filter(q=>q.own!==b); G.shake=Math.max(G.shake,c.k==='roar'?.7:c.k==='atk'||c.k==='atkf'?.25:.5); sfx(c.k==='roar'?'boss':c.k==='atk'||c.k==='atkf'?'hit':'slam');
   if(c.k==='wave'){ for(const o of L)efx.push({k:'gmw',x:b.x,y:b.y,a:o.a,len:o.r,t:0,life:1.4}); }
   for(const o of L){ if(c.k==='roar'){ efx.push({k:'ring',x:o.x,y:o.y,r0:40,r1:o.r,t:0,life:.6,col:'#ffb070',w:14}); continue; }
     if(o.sh==='circ')slamFx(o.x,o.y,o.r,c.k==='tomb'?'#b8b0a0':'#9ad0ff'); else if(o.sh==='fan')slamFx(b.x+Math.cos(o.a)*o.r*.6,b.y+Math.sin(o.a)*o.r*.6,o.r*.5,'#9ad0ff'); else slamFx(b.x+Math.cos(o.a)*o.r*.5,b.y+Math.sin(o.a)*o.r*.5,60,'#9ad0ff'); } }
@@ -3978,12 +3978,15 @@ function gmbTick(m,dt,pls){ m.kx=m.ky=0; m.dvx=m.dvy=0; if(G.phase!=='boss')retu
   for(const k in m.cdk)m.cdk[k]-=dt;
   let best=null,bd=1e9; const tz=m.taunt&&m.taunt.t>0&&pls.find(q=>q.i===m.taunt.i); if(tz){ best=tz; bd=hyp(tz.x-m.x,tz.y-m.y); } else for(const p of pls){ const d=hyp(p.x-m.x,p.y-m.y); if(d<bd){ bd=d; best=p; } }
   if(best&&!m.cs){ const ta=Math.atan2(best.y-m.y,best.x-m.x), df=((ta-m.fa+Math.PI*3)%(Math.PI*2))-Math.PI, st=1.2*dt; m.fa+=Math.abs(df)<st?df:Math.sign(df)*st; }
-  if(m.cs){ const c=m.cs; c.t+=dt; if(c.k==='ult'){ if(c.t>=c.dur)gmbUlt(m,c,pls); return; } if(c.k==='flame'){ gmbFlame(m,c,best,pls); return; } if(c.t>=c.dur){ m.cs=null; if(GMB_SK[c.k]&&GMB_SK[c.k].part==='sword')m.sw={t:0}; gmbResolve(m,c,pls); m.gap=rand(.6,1.1); m.atk=.35; } return; }
+  if(m.cs){ const c=m.cs; c.t+=dt; if(c.k==='ult'){ if(c.t>=c.dur)gmbUlt(m,c,pls); return; } if(c.k==='flame'){ gmbFlame(m,c,best,pls); return; } if(c.t>=c.dur){ m.cs=null; if((GMB_SK[c.k]&&GMB_SK[c.k].part==='sword')||c.k==='atk')m.sw={t:0}; gmbResolve(m,c,pls); m.gap=rand(.6,1.1); m.atk=.35; } return; }
   if(m.gap>0){ m.gap-=dt; return; } if(!best)return;
   if(m.ph>=2&&m.cdk.ult<=0){ gmbUltStart(m); return; }
   const ready=[]; for(const k in GMB_SK){ const S=GMB_SK[k]; if(m.cdk[k]>0)continue; if(S.minPh&&m.ph<S.minPh)continue; if(k==='summon'&&G.mobs.filter(q=>q.tsd&&!q.dead).length>=3)continue;
     if(k==='slam'&&bd>440)continue; if(k==='sweep'&&bd>400)continue; if(k==='bash'&&bd>320)continue; ready.push(k); }
-  if(!ready.length){ m.gap=.4; return; }
+  if(!ready.length){ const ta=Math.atan2(best.y-m.y,best.x-m.x); m.fa=ta;   /* 쿨타임이 비는 동안 일반 공격: 가까우면 칼 휘두르기(부채꼴), 멀면 돌 던지기(내 발밑 원) — 기술 이름 띠 없음 */
+    const near=bd<=GMB_ATK.r, tel=near?{sh:'fan',x:m.x,y:m.y,a:ta,w:GMB_ATK.w,r:GMB_ATK.r,dur:GMB_ATK.tel}:{sh:'circ',x:best.x,y:best.y,r:GMB_ATK.fr,dur:GMB_ATK.ftel};
+    if(!near&&tel.y<GM_CLIFF+tel.r+8)tel.y=GM_CLIFF+tel.r+8;
+    m.cs={k:near?'atk':'atkf',t:0,dur:tel.dur,mult:near?GMB_ATK.mult:GMB_ATK.fmult,stun:0,fear:0,bleed:0,tel}; gmbTel(m,tel); return; }
   const k=pick(ready), S=m.ph>=3&&GMB_TEL3[k]?{...GMB_SK[k],tel:GMB_TEL3[k]}:GMB_SK[k], hu=pls.filter(q=>q.i<=2), wb=(k==='wave'&&hu.length)?hu.reduce((u,q)=>hyp(q.x-m.x,q.y-m.y)<hyp(u.x-m.x,u.y-m.y)?q:u):best, ta=Math.atan2(wb.y-m.y,wb.x-m.x); m.cdk[k]=k==='summon'?S.cd:S.cd*GMB_CF[m.ph-1]; m.fa=ta;
   let tel; if(k==='slam')tel={sh:'fan',x:m.x,y:m.y,a:ta,w:.7,r:420,dur:S.tel}; else if(k==='sweep')tel={sh:'circ',x:m.x,y:m.y,r:300,rs:GMB_SWR[0],re:GMB_SWR[1],sw:Math.random()<.5?1:-1,hy:GM_CLIFF-m.y,hr:GMB_SWH,dur:S.tel};   /* 휩쓸기: 50% 확률로 오른쪽→왼쪽(sw 1) / 왼쪽→오른쪽(sw -1). 시작 쪽은 좁고 끝 쪽으로 갈수록 넓은 달걀 모양 */ else if(k==='wave')tel={sh:'line',x:m.x,y:m.y,a:ta,r:760,lw:76,dur:S.tel};
   else if(k==='bash')tel={sh:'fan',x:m.x,y:m.y,a:ta,w:.95,r:280,dur:S.tel};
@@ -3994,6 +3997,7 @@ function gmbTick(m,dt,pls){ m.kx=m.ky=0; m.dvx=m.dvy=0; if(G.phase!=='boss')retu
   else tel={sh:'circ',x:best.x,y:best.y,r:62,dur:S.tel};
   { const N=GMB_NM[k]; if(k==='tomb')gmTombCut(); else if(k==='flame')gmFlameCut(); else if(N)casBan(N[0],N[1],1.6); }   /* 기술 이름 표시 (카스텔 철퇴 회전처럼) */
   m.cs={k,t:0,dur:S.tel,mult:S.mult,stun:k==='bash'?2:0,fear:S.fear||0,bleed:S.bleed||0,tel}; for(const o of (Array.isArray(tel)?tel:[tel]))gmbTel(m,o); if(k==='flame'){ m.cs.dur=99; m.cs.n=0; G.gmFl=[]; } }
+const GMB_ATK={r:330,w:.9,tel:.75,mult:1.2,fr:60,ftel:.9,fmult:1.0};   /* 일반 공격: 칼 휘두르기(반경 330 부채꼴, 예고 0.75초, 공격력×1.2) · 돌 던지기(멀리 있을 때 반경 60 원, 예고 0.9초, ×1.0) */
 const GMB_TEL3={wave:1.1,sweep:1.3};   /* 3페이즈 시전 시간 (검기 1.1초 · 휩쓸기 1.3초) */
 const GMB_SWR=[200,400], GMB_SWH=70;   /* 휩쓸기 범위: 시작 쪽 반지름 200 → 끝 쪽 400 · 보스 정면(절벽선 가운데)에 반지름 70 반원은 비어 있는 안전지대 */
 function gmSwR(o,a){ const c=Math.cos(a), f=o.sw>0?(1-c)/2:(1+c)/2; return o.rs+(o.re-o.rs)*f; }
