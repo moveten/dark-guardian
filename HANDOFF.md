@@ -341,3 +341,4 @@
 - v0.8.0.1103: 거인왕 절벽 낙석(A안) — GMB_SK.rock(cd18,tel1,minPh2), tel=[]·gmbResolve에서 gmRockStart. G.gmRock 항목{k,t(−k·0.3초부터),p,l}: t≥0에 위치(2·5번째는 내 위치), fuse 1.2초 뒤 착지(반경70+14, b.dmg×2.2, slamFx), 돌무더기 3초(me.rbT→이동 ×0.7). 그림: drawGmRockShadows(바닥)·drawGmRock(바위·돌무더기, 지금은 코드 도형). GMR_IMG=true로 바꾸면 img/gm_rock.png 사용(그림 받으면 형식 맞춰 바꿀 것).
 - v0.8.0.1104: 절벽 낙석 피해 GMR.mult 4.5, 그림 img/gm_rock_fall·hit·rub.png(원본 절반 크기, 바위 폭 약 135px 기준 K=r*1.6/135, 기준점 fall(.5,.52)·hit(.5,.8)·rub(.5,.76)), 착지 뒤 .35초 충격 그림 → .15초 겹쳐 돌무더기. gmFightStart 미리 불러오기 목록에 추가.
 - v0.8.0.1105: 거인왕 방패 버프 GSH={dur6,cd24,dr.2,first3} — gmbTick에서 ph≥2면 m.shdCd 줄고 0이면 m.shd=6(즉시, casBan 이름 띠). hitMob에서 m.gmb&&m.shd>0이면 trX(.8)+gmShieldHit(맞은 쪽 옆·윗면 각도로 물결 m.shR). 그림 gmShieldAuraA(육각 돔, 켜질 때 .25초 커짐, 끝 .4초 흐려짐, 피격 시 lighter 빛·육각 강조·고리). 피해 숫자 색·아이콘 없음(사용자 요청). 타임어택 라운드는 2 그대로.
+- v0.8.0.1106: sendGold — 처음 to=null(아무도 안 고름), 열 때 자동 gsAmtPop 제거. 받을 곳 누르면 금액 팝업, 금액 칸·보내기는 받을 곳 없으면 '먼저 받을 곳을 고르세요'.

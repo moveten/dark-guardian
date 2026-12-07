@@ -1628,7 +1628,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1105</div>
+    <div class="ver" id="verT">v0.8.0.1106</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -6938,18 +6938,17 @@ function sendGold(){
   if(S===me&&G.mode!=='solo'&&!G.titleSheet&&G.inGame){ sheetToast('온라인 중에는 골드를 보낼 수 없어요','#ff8a7a'); return; }
   const tg=targetsFor(S);
   if(!tg.length){ sheetToast('보낼 곳이 없어요','#ff8a7a'); return; }
-  const have=S.gold|0; let to=tg[0].id;
+  const have=S.gold|0; let to=null;   /* 처음엔 아무도 고르지 않음 — 받을 곳을 눌러야 정해져요 */
   const rows=tg.map(t=>`<button class="btn gsT" data-to="${t.id}" style="text-align:left">${tgLabel(t,`(${(t.o.gold|0).toLocaleString()}G)`)}</button>`).join('');
   modal(`<h3>💰 골드 보내기</h3><p class="meta" style="margin:0 0 8px">${S===me?'보유':'공유보관함 보유'} ${have.toLocaleString()}G · 받을 곳을 고르세요</p><div class="col" style="margin-bottom:8px">${rows}</div><input id="gsAmt" type="text" readonly placeholder="보낼 금액 (눌러서 입력)" style="width:100%;box-sizing:border-box;padding:11px;font-size:16px;border-radius:8px;border:1px solid var(--line2);background:#0f0b09;color:#fff;cursor:pointer"><div class="row2" style="margin:8px 0"><button class="btn" data-q="p10">+10%</button><button class="btn" data-q="p25">+25%</button><button class="btn" data-q="all">전부</button></div><p class="meta" id="gsMsg" style="min-height:18px;margin:0 0 6px;color:#ff8a7a"></p><div class="row2"><button class="btn" id="gsNo">취소</button><button class="btn primary" id="gsGo">보내기</button></div>`,m=>{
     const mark=()=>m.querySelectorAll('.gsT').forEach(b=>{ b.style.borderColor=b.dataset.to===to?'var(--gold)':''; b.style.color=b.dataset.to===to?'var(--gold)':''; }); mark();
     m.querySelectorAll('.gsT').forEach(b=>b.onclick=()=>{ to=b.dataset.to; mark(); openPop(); });   /* 받을 곳을 누르면 바로 금액 키패드 */
     const inp=m.querySelector('#gsAmt'); let amt=0; const show=()=>{ inp.value=amt>0?amt.toLocaleString()+'G':''; };
     m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ const q=b.dataset.q, add=q[0]==='p'?Math.floor((S.gold|0)*(+q.slice(1))/100):+q; amt=q==='all'?(S.gold|0):Math.min(S.gold|0,amt+add); show(); });   /* +10%/+25%: 보유 골드의 비율만큼 누적 */
-    const openPop=()=>gsAmtPop(S,tg.find(x=>x.id===to),amt,v=>{ amt=v; show(); }); inp.onclick=openPop;   /* 금액 칸을 누르면 화면 위쪽에 금액 입력 팝업 (폰 키보드에 가리지 않게) */
-    openPop();   /* 보내기를 누르면 처음 받을 곳 기준으로 금액 키패드가 바로 떠요 */
+    const openPop=()=>{ if(!to){ m.querySelector('#gsMsg').textContent='먼저 받을 곳을 고르세요'; return; } m.querySelector('#gsMsg').textContent=''; gsAmtPop(S,tg.find(x=>x.id===to),amt,v=>{ amt=v; show(); }); }; inp.onclick=openPop;   /* 금액 칸을 누르면 화면 위쪽에 금액 입력 팝업 (폰 키보드에 가리지 않게) */
     m.querySelector('#gsNo').onclick=closeModal;
-    m.querySelector('#gsGo').onclick=()=>{ const v=Math.floor(amt||0); if(v<=0){ m.querySelector('#gsMsg').textContent='금액을 입력해 주세요'; return; } if(v>(S.gold|0)){ m.querySelector('#gsMsg').textContent='보유 골드가 부족해요'; return; }
-      const t=tg.find(x=>x.id===to); if(!t){ m.querySelector('#gsMsg').textContent='받을 곳을 찾을 수 없어요'; return; }
+    m.querySelector('#gsGo').onclick=()=>{ if(!to){ m.querySelector('#gsMsg').textContent='먼저 받을 곳을 고르세요'; return; } const v=Math.floor(amt||0); if(v<=0){ m.querySelector('#gsMsg').textContent='금액을 입력해 주세요'; return; } if(v>(S.gold|0)){ m.querySelector('#gsMsg').textContent='보유 골드가 부족해요'; return; }
+      const t=tg.find(x=>x.id===to); if(!t){ m.querySelector('#gsMsg').textContent=to?'받을 곳을 찾을 수 없어요':'먼저 받을 곳을 고르세요'; return; }
       t.o.gold=(t.o.gold|0)+v; saveTarget(t); S.gold-=v; saveSrc(S); uiDirty=true; sfx('coin'); closeModal(); rerender(); toast(`${tgName(t)}에게 ${v.toLocaleString()}G를 보냈어요`,'#ffd84a'); }; });
 }
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#goldSend'))sendGold(); });
