@@ -356,7 +356,7 @@ body.hud-norank #dmgRank,body.hud-nocombo #combo{display:none!important}
 .cas .cs-odds{margin-top:8px;font-size:12px;color:#9a8e7a;line-height:1.55}
 .cas .cs-odds summary{cursor:pointer;color:#c9b99a;padding:4px 0}
 .cs-fx{position:absolute;left:0;top:0;pointer-events:none;z-index:6}
-.tmapw{position:relative;width:100%;max-width:440px;min-width:0;margin:0 auto}
+.tmapw{position:relative;width:100%;min-width:0;margin:0 auto}   /* 최대 너비 제한(440px) 없이 twrap 너비만큼 */
 .twrap{min-width:0;max-width:100%}
 .tmapv{touch-action:none;position:relative;width:100%;aspect-ratio:848/1264;overflow:auto;border-radius:12px;border:1px solid #2a2240;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;background:#0a0710}
 .tmapv::-webkit-scrollbar{display:none}.tmapv.drg{cursor:grabbing;user-select:none}
@@ -1628,7 +1628,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1115</div>
+    <div class="ver" id="verT">v0.8.0.1116</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -1869,7 +1869,7 @@ const SK={
   {k:'ironbody',lb:['받는피해','초당회복'],e:'🏋️',n:'강철 육체',s:'강철',req:3,mp:0,cd:0,el:'#e08a6a',passive:1,d:l=>`패시브: 받는 피해 -${V(Math.min(30,(1.2*l).toFixed(1)))}%, 초당 생명력 회복 +${V((.15*l).toFixed(1))}%`},
   {k:'swift',lb:['이동속도'],e:'👟',n:'질풍',s:'질풍',req:9,mp:0,cd:0,el:'#9fe0ff',passive:1,d:l=>`패시브: 이동 속도 +${V(10+2*l)}%`},
   {k:'rend',lb:['반경','무기피해','추가피해'],e:'🌪️',n:'폭풍 베기',s:'폭풍',req:6,mp:9,cd:5,el:'#ff8a4a',d:l=>`반경 ${RR(165,l)} 모든 적에게 무기 피해 ${V(450+70*l)}%, 이어서 4초간 0.5초마다 무기 피해 ${V(50+5*l)}%`},
-  {k:'shout',lb:['지속시간','피해'],e:'📣',n:'전투 함성',s:'함성',req:9,mp:10,cd:20,el:'#ffb259',d:l=>`${V(SHD(Math.max(1,l)).toFixed(1))}초간 반경 320 안의 나와 동료 피해 +${V(PPR?26+4*l:24+6*l)}%. 반경 320 안의 모든 적을 3초간 위압해 이동·공격 속도 -55%, 8초간 받는 피해 +10%. 재사용 대기 20초`},
+  {k:'shout',lb:['지속시간','피해'],e:'📣',n:'전투 함성',s:'함성',req:9,mp:10,cd:20,el:'#ffb259',d:l=>`${V(SHD(Math.max(1,l)).toFixed(1))}초간 반경 320 안의 나와 동료 피해 +${V(PPR?27+3*l:24+6*l)}%. 반경 320 안의 모든 적을 3초간 위압해 이동·공격 속도 -55%, 8초간 받는 피해 +10%. 재사용 대기 20초`},
   {k:'whirl',lb:['반경','무기피해'],e:'🌀',n:'회전베기',s:'회전',req:12,mp:8,cd:5.5,el:'#e8e0d0',d:l=>`반경 ${RR(100,l)} 모든 적에게 무기 피해 ${V(180+30*l)}% + 4초간 출혈, 초당 타격 피해의 60%`},
   {k:'leap',lb:['반경','무기피해'],e:'🦘',n:'도약 강타',s:'도약',req:18,mp:10,cd:8,el:'#c98b4a',rg:300,d:l=>`적에게 뛰어들어 반경 ${RR(110,l)} 무기 피해 ${V(280+45*l)}%`},
   {k:'berserk',lb:['지속시간','피해'],e:'😡',n:'광폭화',s:'광폭',req:24,mp:14,cd:32,el:'#ff3b2f',d:l=>`${V(BZD(Math.max(1,l)).toFixed(1))}초간 공격 속도 +40%, 피해 +${V(PPR?5+2*l:30+5*l)}%`},
@@ -1926,9 +1926,9 @@ const HMN=l=>l>=14?3:l>=7?2:1,
   HMF=n=>PPR?([1,.7,.55,.47,.42,.38][n-1]||.35):([1,.7,.55][n-1]||.55),      /* 망치 개수/개당 피해 배율 (빼빼로: 4발 이상 구간 추가) */
   HMFM=n=>PPR?([1,.95,.92,.9,.88,.86][n-1]||.85):HMF(n);                      /* 마법사(화염구·서리 고리·연쇄 번개·유성) 연타 보정 (빼빼로: 2발 .95 · 3발 .92) */
 function mightBonus(l){ return {dmg:Math.round(2*l),ias:Math.round(1.5*l),ms:Math.min(15,Math.round(.6*l))}; }
-/* 전투 함성: 레벨이 오를수록 지속시간↑ (재사용 대기는 20초 고정 — Lv17부터 지속시간 ≥ 재사용 대기) */
+/* 전투 함성: 레벨이 오를수록 지속시간↑ (재사용 대기는 20초 고정 — Lv26부터 지속시간 ≥ 재사용 대기) */
 const BZD=l=>PPR?4.7+.3*l:8;   /* 광폭화 지속시간 (이전: 8초 고정) */
-const SHD=l=>10+.6*l, SHC=l=>20;   /* 전투 함성 재사용 대기: 20초 고정 (이전: 레벨당 -0.4초) */
+const SHD=l=>9.6+.4*l, SHC=l=>20;   /* 지속시간 9.6+0.4×Lv초 (이전: 10+0.6×Lv) */   /* 전투 함성 재사용 대기: 20초 고정 (이전: 레벨당 -0.4초) */
 const RS0=lv=>1+Math.min(lv|0,25)*.025, RS=RS0, RNGMAX=15; /* RNGMAX: 아이템 '스킬 범위' 옵션 합계 상한(%) — castSkill 안에서 내 스킬에만 곱해짐 */
 const SKBY={}; for(const c in SK) for(const s of SK[c]) SKBY[s.k]=s;
 Object.defineProperty(SKBY.smite,'cd',{get(){ return PPR?2.5:2; },enumerable:true,configurable:true});   /* 🥨 빼빼로: 신성 타격 재사용 대기 2초 → 2.5초 */
@@ -4664,7 +4664,7 @@ function spawnMe(){
 }
 function zealMul(){const l=me.cls==='pal'?skLv(me,'zeal'):0; return l?{d:1+(15+5*l)/100,t:1+(10+4*l)/100}:{d:1,t:1};}
 const PPR_MB=['shout','berserk','rage','fury'];   /* (현재 buffMul은 묶음 계산을 직접 해요) */   /* 곱연산 버프: 전투 함성 · 광폭화 · 광전사 폭주 · 광란 (+ 영혼 정령) */
-function buffDmg(){let v=0; const b=me.buffs; if(b.vil&&b.vil.t>0)v+=b.vil.v; if(b.pcry&&b.pcry.t>0)v+=b.pcry.v; if(b.awk&&b.awk.t>0)v+=b.awk.v;
+function buffDmg(){let v=0; const b=me.buffs; if(b.vil&&b.vil.t>0)v+=b.vil.v; if(b.pcry&&b.pcry.t>0)v+=b.shout&&b.shout.t>0?b.pcry.v/2:b.pcry.v;   /* 삼남매 전투 함성: 전사 전투 함성과 겹치면 절반만 합산 */ if(b.awk&&b.awk.t>0)v+=b.awk.v;
   if(!PPR){ if(b.shout&&b.shout.t>0)v+=b.shout.v; if(b.berserk&&b.berserk.t>0)v+=b.berserk.v; if(b.rage&&b.rage.t>0)v+=b.rage.v; if(b.fury&&b.fury.t>0)v+=b.fury.v; const sb=spiritBuff(); if(sb)v+=sb.dmg; }
   return v;}
 function buffMul(){ if(!PPR)return 1; const b=me.buffs, g=k=>b[k]&&b[k].t>0?b[k].v:0; const sb=spiritBuff(); return (1+g('shout')+g('berserk')+g('rage'))*(1+g('fury')+(sb?sb.dmg:0)); }   /* 🥨 빼빼로: 전사 버프(함성·광폭화·폭주)끼리는 합, 드루이드 버프(광란·영혼 정령)끼리는 합, 두 묶음은 서로 곱해요 */
@@ -5616,8 +5616,8 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
     break;
   case 'shout':
     efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:320,t:0,life:.6,col:'#ffb259',w:7}); wfx(1,0,7,o.x,o.y+6,200,.6); impact(o.x,o.y,'255,180,90',100); burst(o.x,o.y,'#ffcf7a',20,180);
-    if(real){ me.buffs.shout={v:(PPR?26+4*lv:24+6*lv)/100,t:SHD(lv),m:SHD(lv)}; }
-    else if(!me.dead&&hyp(me.x-o.x,me.y-o.y)<320){me.buffs.shout={v:(PPR?26+4*lv:24+6*lv)/100,t:SHD(lv),m:SHD(lv)}; toast('동료의 전투 함성: 피해 증가','#ffb259');}
+    if(real){ me.buffs.shout={v:(PPR?27+3*lv:24+6*lv)/100,t:SHD(lv),m:SHD(lv)}; }
+    else if(!me.dead&&hyp(me.x-o.x,me.y-o.y)<320){me.buffs.shout={v:(PPR?27+3*lv:24+6*lv)/100,t:SHD(lv),m:SHD(lv)}; toast('동료의 전투 함성: 피해 증가','#ffb259');}
     if(G.mode!=='guest'){ let nn=0; for(const q of mobsIn(o.x,o.y,320)){ q.slowT=Math.max(q.slowT||0,3); q.slowMax=Math.max(q.slowMax||0,3); q.vuln={t:8,v:.1}; if(nn++<12)efx.push({k:'ring',x:q.x,y:q.y,r0:6,r1:34,t:0,life:.35,col:'#ffb259',w:5}); } }   /* 위압: 호스트(혼자 하기 포함)가 몬스터에 직접 걸어 줌 — 동료(게스트)가 외쳐도 호스트에서 적용 */
     break;
   case 'whirl':
