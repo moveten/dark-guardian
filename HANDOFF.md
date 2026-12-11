@@ -354,3 +354,4 @@
 - v0.8.0.1115: 성문 닫기 반투명 제거(drawMob dr()의 `if(GSP)al*=.42` 삭제). 앞뒤 가림은 원래 actors y 정렬대로.
 - v0.8.0.1116: 전투 함성 SHD=9.6+.4l, 피해 PPR?27+3l. 삼남매 pcry는 buffs.shout(내 것이든 동료 전사 것이든)이 켜져 있으면 buffDmg에서 v/2만 합산. .tmapw max-width:440px 제거.
 - v0.8.0.1117: 마을 지도(tMapV) 마우스·한 손가락 끌기 — 지도 안 scrollTop이 끝에 닿으면 남은 만큼 가장 가까운 스크롤 부모(시트)의 scrollTop을 이어서 움직임(panY/scP). tmapw 440px 제한을 푼 뒤 tmapv(aspect-ratio)가 화면보다 길어져 생긴 문제.
+- v0.8.0.1118: drawBoneBar 돔 rx=ry=52, cy=me.y+24-ry (구 모양).
