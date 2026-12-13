@@ -355,3 +355,4 @@
 - v0.8.0.1116: 전투 함성 SHD=9.6+.4l, 피해 PPR?27+3l. 삼남매 pcry는 buffs.shout(내 것이든 동료 전사 것이든)이 켜져 있으면 buffDmg에서 v/2만 합산. .tmapw max-width:440px 제거.
 - v0.8.0.1117: 마을 지도(tMapV) 마우스·한 손가락 끌기 — 지도 안 scrollTop이 끝에 닿으면 남은 만큼 가장 가까운 스크롤 부모(시트)의 scrollTop을 이어서 움직임(panY/scP). tmapw 440px 제한을 푼 뒤 tmapv(aspect-ratio)가 화면보다 길어져 생긴 문제.
 - v0.8.0.1118: drawBoneBar 돔 rx=ry=52, cy=me.y+24-ry (구 모양).
+- v0.8.0.1119: 치명타 넉백 CRIT_KB={d:30,v:150} — hitMob에서 치명타면 m.ckx/cky/ckT(겹치면 다시 시작, 쌓이지 않음), mobKb에서 이동. 일반 타격은 기존 kx 55 그대로.
