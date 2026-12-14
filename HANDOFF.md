@@ -356,3 +356,4 @@
 - v0.8.0.1117: 마을 지도(tMapV) 마우스·한 손가락 끌기 — 지도 안 scrollTop이 끝에 닿으면 남은 만큼 가장 가까운 스크롤 부모(시트)의 scrollTop을 이어서 움직임(panY/scP). tmapw 440px 제한을 푼 뒤 tmapv(aspect-ratio)가 화면보다 길어져 생긴 문제.
 - v0.8.0.1118: drawBoneBar 돔 rx=ry=52, cy=me.y+24-ry (구 모양).
 - v0.8.0.1119: 치명타 넉백 CRIT_KB={d:30,v:150} — hitMob에서 치명타면 m.ckx/cky/ckT(겹치면 다시 시작, 쌓이지 않음), mobKb에서 이동. 일반 타격은 기존 kx 55 그대로.
+- v0.8.0.1120: 일괄 판매 확인 팝업 bsAsk(m,f,un,its,ok) — #modal 안에 .bsAsk 덮개. 유니크(★4 선택 시)·강화 포함일 때만. 목록 표시(L)는 B안용으로 꺼 둠. uAsk/eAsk 제거, 판매 본체는 doSell.

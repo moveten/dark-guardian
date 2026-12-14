@@ -277,6 +277,12 @@ body.hud-norank #dmgRank,body.hud-nocombo #combo{display:none!important}
 .twrap{display:block}   /* 지도+안내 배너를 한 덩어리로 묶어서, sticky 배너가 스크롤 끝에서는 지도 아래에 자리 잡게 해요 */
 .twrap .tinfo{margin-top:8px}
 .tinfo{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(20,16,13,.6);color:#cdbfa6;font-size:13px;font-weight:700;position:sticky;bottom:-52px;z-index:4;min-height:40px}.tinfo .ic{color:#e6bf6a;font-size:15px}.tinfo .tx{flex:1;text-align:left}.tinfo .ar{font-size:18px;color:#8a7e6c}
+.bsAsk{position:absolute;inset:0;z-index:7;background:rgba(5,4,3,.68);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;animation:bsaIn .14s ease-out}
+.bsAsk .bx{width:min(330px,100%);background:#1c1410;border:1px solid #b8862e;border-radius:14px;padding:16px 16px 14px;box-shadow:0 10px 30px #000c;animation:bsaPop .16s ease-out}
+.bsAsk h4{margin:0 0 8px;font-size:17px;color:#ffd772;display:flex;align-items:center;gap:6px}.bsAsk .ms{font-size:14px;line-height:1.5;color:#e8dcc0;margin:0 0 10px}.bsAsk .ms b{color:#fff}.bsAsk .tot{font-size:15px;margin:0 0 12px;color:#e8dcc0}.bsAsk .tot b{color:#ffd84a}
+.bsAsk .ls{max-height:168px;overflow:auto;border:1px solid #3a2c20;border-radius:8px;padding:6px 8px;margin:0 0 10px;font-size:13px;line-height:1.55;background:#120d0a}.bsAsk .ls .mu{color:var(--mute)}
+.bsAsk .bt{display:flex;gap:8px}.bsAsk .bt .btn{flex:1}
+@keyframes bsaIn{from{opacity:0}to{opacity:1}}@keyframes bsaPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
 .ipop.mdl.bsh{align-items:flex-end;padding:0}.ipop.mdl.bsh .card{width:100%;max-width:none;border-radius:18px 18px 0 0;border-bottom:0;padding:10px 18px 22px;animation:bshUp .22s ease-out}.bshg{width:40px;height:4px;border-radius:99px;background:#5a4a3a;margin:0 auto 12px}.bshl{margin:0 0 14px;padding-left:18px;font-size:14px;line-height:1.65;color:#cdbfa6}.bshl li{margin-bottom:4px}.bshx{width:100%;min-height:44px}@keyframes bshUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .sbody.town{padding:10px 12px;gap:8px}
 .tcur2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.8fr);font-size:12.5px;color:#c9b99a;border:1px solid #3a2e22;border-radius:10px;background:#120d0b;padding:4px 6px}
@@ -1628,7 +1634,7 @@ body:not(.mining) #mkBtn{display:none}   /* 조합법 버튼: 광산 안(관리�
     <div id="a2g" hidden><div class="c"><h3 id="a2gH"></h3><ol id="a2gL"></ol><button class="ok" id="a2gOk" type="button">확인</button></div></div>
   </section>
   <section class="screen" id="sTitle">
-    <div class="ver" id="verT">v0.8.0.1119</div>
+    <div class="ver" id="verT">v0.8.0.1120</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -7511,8 +7517,15 @@ function renderShop(){
     shopMsg=''; if(me[key]>=shopMax(k)){buyMsg=`더 이상 가질 수 없어요 (최대 ${shopMax(k)}개)`;} else if(aGold()<cost){buyMsg='금화가 부족해요';} else if(me[key]+n>shopMax(k)){buyMsg=`최대 ${shopMax(k)}개까지만 가질 수 있어요`;} else { const own=Math.min(me.gold|0,cost); aPayGold(cost); me[key]+=n; buyMsg=`${o.n} ${n}개 구매 -${cost.toLocaleString()}G${own<cost?` (공유보관함 ${(cost-own).toLocaleString()}G 포함)`:''}`; sfx('coin'); saveChar(); uiDirty=true; shopQty[k]=1; rsTrap(key,n); }
     renderShop(); });
 }
+/* 일괄 판매 확인 팝업(Alert Dialog): 유니크·강화 아이템이 들어 있으면 판매 전에 한 번 더 물어봐요 */
+function bsAsk(m,f,un,its,ok){ const old=m.querySelector('.bsAsk'); if(old)old.remove(); const L=false;
+  const why=[un?`<b style="color:${RARC[3]}">★4 유니크 ${un}개</b>`:'',f.e?`<b style="color:#ffb259">강화 아이템 ${f.e}개</b>`:''].filter(Boolean).join('와 ');
+  const ls=L?`<div class="ls">${its.slice(0,30).map(it=>`<div><span style="color:${rcol(it)}">${esc(it.name)}</span>${it.enh>0?` <span style="color:#ffb259">+${it.enh}</span>`:''} <span class="mu">Lv${it.ilvl|0}</span></div>`).join('')}${its.length>30?`<div class="mu">… 외 ${its.length-30}개</div>`:''}</div>`:'';
+  const d=document.createElement('div'); d.className='bsAsk'; d.innerHTML=`<div class="bx" role="alertdialog" aria-modal="true"><h4>⚠️ 판매 확인</h4><p class="ms">${why}이 포함돼 있어요.<br>판매하면 되돌릴 수 없어요.</p>${ls}<p class="tot">총 <b style="color:#fff">${f.n}개</b> · <b>${f.v.toLocaleString()}G</b></p><div class="bt"><button class="btn" data-a="no">취소</button><button class="btn primary danger" data-a="ok">판매하기</button></div></div>`;
+  d.onclick=e=>{ e.stopPropagation(); const a=e.target.closest('[data-a]'); if(e.target===d||(a&&a.dataset.a==='no')){ d.remove(); sfx('ui'); return; } if(a&&a.dataset.a==='ok'){ d.remove(); ok(); } };
+  m.appendChild(d); sfx('ui'); }
 function bulkSell(P){ P=P||me; const mine=P===me;
-  const sel=new Set(Array.isArray(me.bs)?me.bs:[0,1]); let uAsk=false, eAsk=false;   /* 지난번에 고른 등급을 기억해요 (0개여도 체크 가능) */
+  const sel=new Set(Array.isArray(me.bs)?me.bs:[0,1]);    /* 지난번에 고른 등급을 기억해요 (0개여도 체크 가능) */
   const sdOn=()=>mine&&me.sd===1;
   /* 스마트 환복 계획: 일괄 판매 전에 가방에서 더 좋은 장비(아이템레벨 +3 이상, 희귀도는 같거나 높음)로 갈아입어요.
      잠그거나 강화했거나 세트 효과를 받는 착용 장비는 제외 · 실제 장비는 건드리지 않고 복사본으로 미리 계산해요 */
@@ -7538,14 +7551,17 @@ function bulkSell(P){ P=P||me; const mine=P===me;
     const sb=m.querySelector('#sdBox'); if(sb){ const on=sdOn(); const sw2=sb.querySelector('#sdSw'); sw2.classList.toggle('on',on); sw2.setAttribute('aria-checked',on);
       sb.querySelector('#sdInfo').innerHTML=on?(sw?plan.swaps.slice(0,4).map(x=>`<div>${esc(slotLbl(x.to))}: <span style="color:${rcol(x.from)}">${esc(x.from.name)}</span> Lv${x.from.ilvl|0} → <b style="color:${rcol(x.to)}">${esc(x.to.name)}</b> Lv${x.to.ilvl|0}</div>`).join('')+(sw>4?`<div>… 외 ${sw-4}건</div>`:''):'<div style="color:var(--mute)">갈아입을 장비가 없어요</div>'):''; }
     m.querySelector('#bsSum').innerHTML=f.n?`선택한 <b>${f.n}개</b> · <b style="color:#ffd84a">${f.v}G</b>${f.e?` <span style="color:#ffb259">(강화 ${f.e}개 포함)</span>`:''}${sw?` <span style="color:#fff">· 👗 환복 ${sw}건</span>`:''}`:(sw?`<span style="color:#fff">👗 환복 ${sw}건</span>`:'');
-    m.querySelector('#bsGo').disabled=!f.n&&!sw; uAsk=false; eAsk=false; };
+    m.querySelector('#bsGo').disabled=!f.n&&!sw; };
   const sdHtml=mine?`<div class="sdbox" id="sdBox"><div class="sdh"><span>👗 스마트 환복</span><button type="button" class="smsw" id="sdSw" role="switch" aria-checked="false" aria-label="스마트 환복"></button></div><p class="sdd">일괄 판매전 더 나은 장비를 찾아봅니다. (⚠️잠그거나 강화하거나 세트효과를 받고 있는 장비는 탈착대상이 아닙니다.)</p><div id="sdInfo" class="sdi"></div></div>`:'';
   modal(`${mine?'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0">🧺 일괄 판매</h3><button class="btn sm" id="bsNo" aria-label="닫기" style="min-width:40px;padding:6px 10px">✕</button></div>':'<h3>🧺 일괄 판매</h3>'}<p class="meta" style="margin:0 0 6px">🔒 잠근 아이템은 제외돼요. 판매할 등급을 선택하세요</p><div class="col" style="gap:6px"><div id="bsRows" class="col" style="gap:6px"></div>${sdHtml}<div id="bsSum" style="min-height:20px;font-size:14px"></div>${mine?`<button class="btn primary danger" id="bsGo">일괄 판매하기</button>`:`<div class="row2"><button class="btn" id="bsNo">취소</button><button class="btn primary danger" id="bsGo">일괄 판매하기</button></div>`}</div>`,m=>{
     m.querySelector('#bsNo').onclick=closeModal;
     { const sw=m.querySelector('#sdSw'); if(sw)sw.onclick=()=>{ me.sd=sdOn()?0:1; saveChar(); draw(m); rerender(); }; }
     draw(m);
-    m.querySelector('#bsGo').onclick=()=>{ const f=info(); if(!f.n&&!plan.swaps.length)return; if(f.n&&sel.has(3)&&!uAsk){ uAsk=true; m.querySelector('#bsGo').textContent='⚠️ 유니크 포함! 한 번 더 누르면 판매'; return; } if(f.n&&f.e&&!eAsk){ eAsk=true; uAsk=true; m.querySelector('#bsGo').textContent=`⚠️ 강화 아이템 ${f.e}개 포함! 한 번 더 누르면 판매`; return; }
-      const cp0=plan.swaps.length?calcCP(me):0, sw=plan.swaps.length;
+    m.querySelector('#bsGo').onclick=()=>{ const f=info(); if(!f.n&&!plan.swaps.length)return;
+      const un=f.n&&sel.has(3)?cnt(3):0;
+      if(f.n&&(un||f.e)){ bsAsk(m,f,un,plan.inv.filter(it=>it&&!it.lock&&sel.has(it.rar)&&(it.rar===3||it.enh>0)),doSell); return; }   /* 유니크·강화 아이템이 있으면 확인 팝업 */
+      doSell(); };
+    const doSell=()=>{ const cp0=plan.swaps.length?calcCP(me):0, sw=plan.swaps.length;
       for(const x of plan.swaps){ const it=P.inv[x.i], old=P.eq[x.k]; delete it.isNew; if(old)delete old.isNew; P.eq[x.k]=it; P.inv[x.i]=old||null; }   /* 먼저 갈아입기 */
       if(sw){ const hpR=me.hp/me.D.maxHp, mpR=me.mp/me.D.maxMp; me.D=derive(me); me.hp=me.D.maxHp*hpR; me.mp=me.D.maxMp*mpR; buildSkills(); }
       let g=0,n=0; P.inv.forEach((it,i)=>{ if(it&&!it.lock&&sel.has(it.rar)){g+=sellInfo(it).total;n++;P.inv[i]=null;} }); P.gold=(P.gold|0)+g; selItem=null; shopMsg=`${n}개 판매 +${g}G`; if(n)sfx('coin'); else sfx('ui'); saveSrc(P); if(n>=56)ttfSet('bulk'); uiDirty=true; closeModal(); rerender();
