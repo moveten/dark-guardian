@@ -374,3 +374,9 @@
 - 카드 테두리는 `::after` border-image. 사망한 하드코어 카드(.hcd)는 ::after를 YOU DIED가 쓰므로 `::before`에 그림.
 - 스테이지 뒤 카드(.bk)는 평소 숨기고 밀 때(.to-n/.to-p)만 보임. NEW는 점(8px)으로 통일. eyebrow는 숨김.
 - 마법사 대기 그림(hero_sorc_idle.png)은 칸 오른쪽 끝에서 모자 챙이 잘려 있음(원본 문제).
+
+## v0.8.0.1128 (12/26) 가방 B안(장비 인형)
+- CSS '창(모달) 공통: 쇠 상자'·'가방: 장비 인형' 블록(메인 화면 블록 바로 뒤). 바탕 `ui_stone`, 닫기 `ui_ic_x`, 펫 `ui_ic_pet`.
+- renderBag: `.pdoll` 그림 + `.e-<부위>` 절대배치, 전투력(META)은 .eqp 안. 세로에서 `.bagtop{top:-240px}` sticky → 탭·버튼만 남음. 보관함 보내기(.selmode)에서는 인형 숨김. 폰 가로는 기존 2단 배치(인형 없음).
+- 마법사 대기 시트는 칸이 어긋나 있어 다시 자른 `hero_sorc_idle2.png` 사용(HIDLE.sorc.f). 예전 파일은 안 씀.
+- 능력·스킬·상점·도감·메뉴 안쪽 내용은 아직 예전 모양.
