@@ -363,3 +363,8 @@
 - v0.8.0.1123: 전투 아이콘 세트 img/ui_ic_*.webp(9종, 144px), 클래스 .uic.u-<이름> + --s 크기. dockSkill(광산)은 펫 🐾 이모지로 바뀜(그림 없음). 창 아래 탭(#sheetTabs)·가방 창 이모지는 아직 그대로 — 펫·보관함 등 추가 그림 필요.
 - v0.8.0.1124: 전투 위쪽 HUD — CSS 변수 --ue(막대 오른쪽 끝, resize에서 VW-mmW()-20, 최대 360·가로 300). img/ui_bar.webp(막대 9조각), img/ui_frame.webp(미니맵 테두리, mmFrame이 캔버스로 한 번 만들어 재사용). waveUi(문구)가 이름/남은 초 분리. mmW 세로 VW*.2. 보스 체력바 y=106(가로 16). 콤보 DOM은 CSS로 숨김, comboMul은 유지. 훈련장(관리자) 화면은 자동 테스트 못 함.
 - v0.8.0.1125: 세로 화면 .orb bottom 2px·.qb 10px(태블릿 102px)·.br max(100px,safe+84px) — #hud는 #dock 위에서 끝나므로 safe-area를 다시 더하지 않음. UI 테스트 때는 env(safe-area-inset-bottom)을 34px로 바꾼 사본도 확인할 것.
+
+## v0.8.0.1126 (12/26) 전투 안내 문구 A안
+- `banner(t,s,c)`: 이모지 떼고 쇠 장식선(`img/ui_div.webp`)을 넣음. '습격 n / N'은 설명 문구가 제목이 되고 마지막 습격만 `.k` 표시.
+- 오른쪽 알림창(#toasts, alPush/alRender) 삭제 → `note()` 가운데 한 줄(`#note`, 대기열 최대 3개). `NOTE_SKIP`에 걸리는 문구(레벨업·획득·합성·조각 등)는 안 띄움. `announce`는 항상 띄움. 광산에서는 숨김.
+- 위치는 `notePos()`: 세로 112px, 보스전 160px, 가로 52px.
