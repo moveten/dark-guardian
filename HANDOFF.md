@@ -362,3 +362,4 @@
 - v0.8.0.1122: 전투 HUD 정리 — 구슬 그림 img/ui_orb_ring/hp/mp.webp, orbUi(id,비율,위글자,아래글자,쓰러짐)가 --e(빈 비율)·--l(수면 여백) 설정, 값이 바뀔 때만 갱신. 배너 clamp(20px,5.4vw,34px)+keep-all. 진행 중 시안: 메인화면 B안 철제 명패(미결정), 조명 A/B(미결정), 전투 이모지 아이콘 → 그림 교체(프롬프트 제안 단계).
 - v0.8.0.1123: 전투 아이콘 세트 img/ui_ic_*.webp(9종, 144px), 클래스 .uic.u-<이름> + --s 크기. dockSkill(광산)은 펫 🐾 이모지로 바뀜(그림 없음). 창 아래 탭(#sheetTabs)·가방 창 이모지는 아직 그대로 — 펫·보관함 등 추가 그림 필요.
 - v0.8.0.1124: 전투 위쪽 HUD — CSS 변수 --ue(막대 오른쪽 끝, resize에서 VW-mmW()-20, 최대 360·가로 300). img/ui_bar.webp(막대 9조각), img/ui_frame.webp(미니맵 테두리, mmFrame이 캔버스로 한 번 만들어 재사용). waveUi(문구)가 이름/남은 초 분리. mmW 세로 VW*.2. 보스 체력바 y=106(가로 16). 콤보 DOM은 CSS로 숨김, comboMul은 유지. 훈련장(관리자) 화면은 자동 테스트 못 함.
+- v0.8.0.1125: 세로 화면 .orb bottom 2px·.qb 10px(태블릿 102px)·.br max(100px,safe+84px) — #hud는 #dock 위에서 끝나므로 safe-area를 다시 더하지 않음. UI 테스트 때는 env(safe-area-inset-bottom)을 34px로 바꾼 사본도 확인할 것.
