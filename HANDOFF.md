@@ -368,3 +368,9 @@
 - `banner(t,s,c)`: 이모지 떼고 쇠 장식선(`img/ui_div.webp`)을 넣음. '습격 n / N'은 설명 문구가 제목이 되고 마지막 습격만 `.k` 표시.
 - 오른쪽 알림창(#toasts, alPush/alRender) 삭제 → `note()` 가운데 한 줄(`#note`, 대기열 최대 3개). `NOTE_SKIP`에 걸리는 문구(레벨업·획득·합성·조각 등)는 안 띄움. `announce`는 항상 띄움. 광산에서는 숨김.
 - 위치는 `notePos()`: 세로 112px, 보스전 160px, 가로 52px.
+
+## v0.8.0.1127 (12/26) 메인 화면 A안(쇠 액자)
+- CSS는 `<nav id="dock">` 앞 `</style>` 직전의 '메인 화면: 쇠 액자' 블록 한 곳. 그림: `ui_card`(9조각 테두리), `ui_btn`, `ui_plate`, `ui_ic_dex/map/shop/store/rank`.
+- 카드 테두리는 `::after` border-image. 사망한 하드코어 카드(.hcd)는 ::after를 YOU DIED가 쓰므로 `::before`에 그림.
+- 스테이지 뒤 카드(.bk)는 평소 숨기고 밀 때(.to-n/.to-p)만 보임. NEW는 점(8px)으로 통일. eyebrow는 숨김.
+- 마법사 대기 그림(hero_sorc_idle.png)은 칸 오른쪽 끝에서 모자 챙이 잘려 있음(원본 문제).
