@@ -505,3 +505,10 @@
 - 그림: img/tel_disc·band·tile·arrow.webp (한 장에 그을음|불빛|심지 3칸 흑백). 함수: telDisc(원) telBand(직선, 길이별 캐시 24개) telFill/telRag(특수 모양) telEdge(안전·모이기) telCap(글자, 이모지 제거 telTx).
 - 색: TRED 보스, TBLU 정예, TPUR 특수, TGRN 독. 판정은 그대로.
 - 다음: 골드 받기·보내기, 일괄 판매, 강화 창이 옛 모양.
+
+## v0.8.0.1159 텔레그래프 여섯 속성 + 터지는 연출 + 잔상
+- 그림: img/tel_{wind,ice,poison,dark,rock}_{disc,band,tile}.webp (불은 기존 tel_*.webp). 스테이지가 시작될 때 쓰는 속성만 받음(telTick).
+- 색 자리에 속성 이름을 넣음: telDisc(x,y,r,p,'ice'), 모양만 빌리려면 'ice:111,184,255'. 표: TELE(색) TELSTG(스테이지별) TELGM(거인왕 기술별) telNmEl(기술 이름별) telEl(예고 → 속성). blood = 독 모양 + 핏빛(3-2).
+- 잔상: telReg가 그린 예고를 적고, telTick이 다음 프레임에 사라진 것을 보고 telBoom(0.5초)·telTrace(1.9초). 최대 8개(저성능 4개), 새 예고와 겹치면 0.15초 만에 지움. 판정과 무관. 공격이 아닌 원은 {ne:1}.
+- 협동: 스냅샷 `be`(bt와 같은 순서의 속성 번호, TELEK 순서 바꾸지 말 것), 'e' 이벤트 8번째 칸.
+- 거인왕 실제 전투(기술 전체)와 실제 폰 성능은 아직 확인하지 않음.
