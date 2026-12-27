@@ -447,3 +447,7 @@
 ## v0.8.0.1142 (12/27) 그림자
 - `footSh(im,x,y,h,dir,{fr,al,fly})`: sprDraw와 같은 x·y·h를 넘기면 그림의 실제 발 위치(`footM`, 그림마다 한 번만 잼)에 그림자를 깖. 그림이 없는 것은 `shAt(x,y,rx,ry,al)`. sprDraw는 그림 아래쪽 12%가 y보다 아래로 내려가므로 y에 직접 타원을 그리면 어긋남.
 - 7스테이지 고르무스 관련(3600~4300줄)·공성장치·마을·광산 그림자는 예전 방식 그대로.
+
+## v0.8.0.1143 (12/27) 보스 막대 A안
+- `drawBossBar()`: `bbFace`(얼굴, `img/ui_bosses.webp` 88px 칸, 순서 `BFK`) + `bbBar`(쇠 막대·잔상·페이즈 눈금) + `bbTxt`. 새 보스는 그림 맨 뒤 칸 + BFK 끝에 추가(파일은 새 이름 또는 ?v=).
+- 막대가 떠 있으면 `bbOn`=true, body.bbar → #dmgRank 아래로, `topY()`도 궁극기 제한 시간(G.awc) 동안 28px 더 내려감.
