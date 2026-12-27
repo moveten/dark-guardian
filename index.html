@@ -249,9 +249,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 @keyframes awTx{0%{opacity:0;transform:translateX(70px)}22%{opacity:1;transform:translateX(0)}83%{opacity:1;transform:translateX(-4px)}100%{opacity:0;transform:translateX(-70px)}}
 @keyframes awSp{0%{opacity:0;transform:translateX(60%)}30%{opacity:1}100%{opacity:0;transform:translateX(-60%)}}
 #banner small{display:block;font-family:var(--f-body);font-size:14px;font-weight:500;color:var(--mute);margin-top:6px}
-#dmgRank{margin-top:56px;width:max-content;min-width:118px;max-width:min(215px,52vw);pointer-events:none;font-size:11px;line-height:1.5;color:rgba(205,205,205,.62);text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8);font-variant-numeric:tabular-nums;white-space:nowrap}
+#dmgRank{margin-top:12px;width:max-content;max-width:min(215px,52vw);pointer-events:none;font-size:11.5px;font-weight:700;line-height:1;color:#d9ccb4;text-shadow:0 1px 2px #000,0 0 3px #000;font-variant-numeric:tabular-nums;white-space:nowrap}
 #dmgRank[hidden]{display:none}
-#dmgRank div{display:flex;justify-content:space-between;gap:12px}#dmgRank b{font-weight:600}
+/* 데미지 순위: 3위까지 얼굴+데미지(.rk), 나머지는 겹친 작은 얼굴(.rs) · 얼굴 그림은 img/ui_faces.webp 한 장(순서 = RKF) */
+#dmgRank .rk,#dmgRank .rs{display:flex;align-items:center}#dmgRank .rk{gap:6px;margin-bottom:4px}
+#dmgRank s{--d:27px;position:relative;width:var(--d);height:var(--d);flex:none;border-radius:50%;background:#171210 url(img/ui_faces.webp) calc(var(--f,0)*var(--d)*-1) 0/auto 100% no-repeat;box-shadow:0 0 0 1.5px #6f6254,0 0 0 2.5px #000,0 2px 4px 2px #0008;text-decoration:none;display:grid;place-items:center;font-size:10px}
+#dmgRank s.np{background-image:none}
+#dmgRank .rk.f{font-size:13px;color:#f3e6cf}#dmgRank .rk.f s{--d:33px;margin-left:-3px;box-shadow:0 0 0 2px #a08a68,0 0 0 3px #000,0 2px 4px 2px #0008}
+#dmgRank .rs{margin-top:6px;padding-left:3px}#dmgRank .rs s{--d:19px;margin-right:-6px;font-size:8px;box-shadow:0 0 0 1px #5d5246,0 0 0 2px #000}
+#dmgRank .tdr{display:flex;justify-content:space-between;gap:14px;font-weight:600;font-size:11px;line-height:1.5}#dmgRank .tdr.dps{margin-top:3px;padding-top:3px;border-top:1px solid #6f625488;color:#ffd9a0}
 body.hud-norank #dmgRank,body.hud-nocombo #combo{display:none!important}
 .hudbox{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(12,9,8,.5)}
 .hudbox>b{display:block;font-size:13px;margin-bottom:6px;color:#e9dcc3}
@@ -1861,7 +1867,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1135</div>
+    <div class="ver" id="verT">v0.8.0.1136</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5327,20 +5333,27 @@ function dmgReset(){ DMGR.me=0; DMGR.mn={}; DMGR.pet=0; if(ally)ally.dd=null; }
 function dmgTally(fx,v){ if(!(v>0))return; if(fx&&fx.mk)DMGR.mn[fx.mk]=(DMGR.mn[fx.mk]||0)+v; else if(fx&&fx.pet)DMGR.pet+=v; else DMGR.me+=v; }
 function mnSkName(k){ const K=MNK[k]; if(K&&K.bear)return K.n; const sk=K&&SKBY[K.sk]; return sk?sk.n:(K?K.n:'소환수'); } /* 소환수는 스킬 이름으로 표시 (다시 소환돼도 같은 이름이면 합산) */
 function dmgNet(){ const mn=[]; for(const k in DMGR.mn){ const i=MNIDX.indexOf(k); if(i>=0&&DMGR.mn[k]>=1)mn.push([i,Math.round(DMGR.mn[k])]); } return (DMGR.me>=1||mn.length||DMGR.pet>=1)?[Math.round(DMGR.me),mn,Math.round(DMGR.pet)]:undefined; }
-function dmgRows(full){ const map=new Map(); const add=(key,n,v)=>{ if(!(v>0))return; const e=map.get(key); if(e)e.v+=v; else map.set(key,{n,v}); };
-  if(me)add('p:me',dispName(me),DMGR.me);
-  for(const k in DMGR.mn)add('m:'+mnSkName(k),mnSkName(k),DMGR.mn[k]);
-  { const pe=me&&petOf(me); add('pet:me','🐾 '+(pe&&PETS[pe.id]?PETS[pe.id].n:'펫'),DMGR.pet); }
-  if(ally&&!ally.lobby&&Array.isArray(ally.dd)){ add('p:ally',ally.name||'동료',+ally.dd[0]||0); add('pet:ally','🐾 동료 펫',+ally.dd[2]||0); for(const a of (Array.isArray(ally.dd[1])?ally.dd[1]:[])){ const k=MNIDX[a[0]|0]; if(k)add('m:'+mnSkName(k),mnSkName(k),+a[1]||0); } }
+function dmgRows(full){ const map=new Map(); const add=(key,n,v,fc)=>{ if(!(v>0))return; const e=map.get(key); if(e)e.v+=v; else map.set(key,{n,v,fc}); };   /* fc = 순위표 얼굴 이름(RKF) */
+  if(me)add('p:me',dispName(me),DMGR.me,me.cls);
+  for(const k in DMGR.mn)add('m:'+mnSkName(k),mnSkName(k),DMGR.mn[k],mnFace(k));
+  { const pe=me&&petOf(me); add('pet:me','🐾 '+(pe&&PETS[pe.id]?PETS[pe.id].n:'펫'),DMGR.pet,pe&&pe.id); }
+  if(ally&&!ally.lobby&&Array.isArray(ally.dd)){ add('p:ally',ally.name||'동료',+ally.dd[0]||0,ally.cls); add('pet:ally','🐾 동료 펫',+ally.dd[2]||0); for(const a of (Array.isArray(ally.dd[1])?ally.dd[1]:[])){ const k=MNIDX[a[0]|0]; if(k)add('m:'+mnSkName(k),mnSkName(k),+a[1]||0,mnFace(k)); } }
   const all=[...map.values()].sort((a,b)=>b.v-a.v); return full?all:all.slice(0,8); }
-let dmgRkHtml='';
+let dmgRkHtml='', dmgRkB=null;
+const RKF=['war','pal','sorc','necro','druid','guard','caster','colossus','fusion','dragon','raven','bear','azazel','trio','dealer','kamakun','kamakun2'];   /* img/ui_faces.webp 칸 순서 (새 직업·소환수·펫은 맨 뒤에 추가) */
+const mnFace=k=>/^rv/.test(k)?'raven':MNK[k]&&MNK[k].bear?'bear':k;
+const rkFace=(fc,z)=>{ const i=RKF.indexOf(fc); return `<s${i<0?' class="np"':''} style="${i<0?'':`--f:${i};`}${z?`z-index:${z}`:''}">${i<0?'펫':''}</s>`; };
+const rkNum=v=>v>=1e8?(v/1e8).toFixed(1)+'억':v>=1e6?Math.floor(v/1e4).toLocaleString('en-US')+'만':v>=1e4?(Math.floor(v/1e3)/10).toFixed(1)+'만':Math.round(v).toLocaleString('en-US');
 function renderDmgRank(){ const el=$('#dmgRank'); if(!el)return;
   if(G.train&&G.inGame&&hudOn('rank')){   /* 훈련장: 스킬 이름별 소계 순위 + 최근 10초 DPS(1초마다 갱신) */
     if(T-TR.dpsAt>=1||T<TR.dpsAt){ TR.dpsAt=T; let sum=0; for(const e of TR.ev)if(e[0]>=T-10)sum+=e[1]; TR.dps=sum/10; }
     const rs=Object.entries(TR.sum).sort((a,b)=>b[1]-a[1]);
-    const h2=rs.map(([n,v],i)=>`<div><span>${i+1}. ${esc(n)}</span><b>${Math.round(v).toLocaleString('en-US')}</b></div>`).join('')+`<div style="margin-top:3px;padding-top:2px;border-top:1px solid rgba(255,255,255,.18);color:#ffd9a0"><span>DPS (10초)</span><b>${Math.round(TR.dps).toLocaleString('en-US')}</b></div>`;
+    const h2=rs.map(([n,v],i)=>`<div class="tdr"><span>${esc(n)}</span><b>${Math.round(v).toLocaleString('en-US')}</b></div>`).join('')+`<div class="tdr dps"><span>DPS (10초)</span><b>${Math.round(TR.dps).toLocaleString('en-US')}</b></div>`;
     if(h2!==dmgRkHtml){ dmgRkHtml=h2; el.innerHTML=h2; } el.hidden=false; return; }
-  const rows=(hudOn('rank')&&G.inGame)?dmgRows():[]; const h=rows.map((r,i)=>`<div><span>${i+1}. ${esc(r.n)}</span><b>${Math.round(r.v).toLocaleString('en-US')}</b></div>`).join(''); if(h===dmgRkHtml)return; dmgRkHtml=h; el.innerHTML=h; el.hidden=!rows.length; }
+  let rows=(hudOn('rank')&&G.inGame)?dmgRows():[]; if(rows.length<2)rows=[];   /* 피해를 준 게 한 명뿐이면 순위가 의미 없어서 숨김 */
+  const top=rows.slice(0,3), h='R'+rows.map(r=>r.fc||'?').join();
+  if(h!==dmgRkHtml){ dmgRkHtml=h; el.innerHTML=top.map((r,i)=>`<div class="rk${i?'':' f'}">${rkFace(r.fc)}<b></b></div>`).join('')+(rows.length>3?`<div class="rs">${rows.slice(3).map((r,i)=>rkFace(r.fc,9-i)).join('')}</div>`:''); dmgRkB=[...el.querySelectorAll('b')]; el.hidden=!rows.length; }
+  top.forEach((r,i)=>{ const t=rkNum(r.v), b=dmgRkB[i]; if(b&&b._t!==t){ b._t=t; b.textContent=t; } }); }
 /* ===== 화면 표시(HUD) 켜기/끄기 — 설정 메뉴의 체크박스 ===== */
 const HUDK=[['mini','🗺️ 미니맵'],['label','🏷️ 바닥 아이템 이름표 (끄면 가까이 가면 자동 습득)'],['rank','🏆 데미지 랭크표'],['num','💥 피해 숫자'],['ult','⚡ 궁극기 컷인 연출'],['light','🌑 어둠·조명 효과 (끄면 더 가벼워요)'],];
 let HUDS={}; try{ HUDS=JSON.parse(lsGet('dkdef2.hud')||'{}')||{}; }catch(e){ HUDS={}; }
