@@ -468,3 +468,5 @@
 - v0.8.0.1148 (12/27): 2·3스테이지 일반 몬스터 걷기 시트(`mob_<이름>_s2/_s3_walk2.webp`) 추가, `MPUP`에 등록. 다음 후보: 드루이드 곰·소환수·동료의 이동 동작, 능력/스킬/상점/도감/메뉴 창 정리.
 
 - v0.8.0.1149 (12/27): 능력·스킬 창 목록형(시안 A). `renderStat()` + `#sheetB.stx` 스타일. 버튼 그림 `img/ui_btnb.webp`(청동)/`ui_btng.webp`(꺼짐)은 ui_btn.webp를 필터로 미리 구운 것. 펼침 상태 `stOpen`(Set)·`stAll`. 튜토리얼이 쓰는 `.skrow`·`[data-sk]`·`[data-st]`는 유지. 다음: 상점·도감·메뉴 창.
+
+- v0.8.0.1150 (12/27): 상점(시안 A, `renderShop/shopRow/shopAuto`)·전투 메뉴(시안 B, `renderMenu` + `mnTab`) 새 모양. 공통 단추 `.stx .zb`(.g 쇠/.r 붉은), 토글 `.stx .smsw`, 소리 목록 `sndList()`+`bindSnd(root,true)`(홈 설정창은 예전 `sndBtns()` 그대로). `carStep()`은 이동이 끊겨도 0.5초 뒤 끝 자리로 보정. 다음: 도감, 홈 설정창, 팝업(modal) 공통 모양.
