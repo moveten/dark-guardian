@@ -451,3 +451,9 @@
 ## v0.8.0.1143 (12/27) 보스 막대 A안
 - `drawBossBar()`: `bbFace`(얼굴, `img/ui_bosses.webp` 88px 칸, 순서 `BFK`) + `bbBar`(쇠 막대·잔상·페이즈 눈금) + `bbTxt`. 새 보스는 그림 맨 뒤 칸 + BFK 끝에 추가(파일은 새 이름 또는 ?v=).
 - 막대가 떠 있으면 `bbOn`=true, body.bbar → #dmgRank 아래로, `topY()`도 궁극기 제한 시간(G.awc) 동안 28px 더 내려감.
+
+## v0.8.0.1144 (12/27) 주인공 관절 시트
+- `HPUP`: 대기 그림 한 장을 다리·무기·몸으로 나눠 구운 `hero_<직업>_walk3.webp`·`_idle3.webp`(각 10칸). `sprGet`은 이름이 hero_…3이면 .webp를 읽음. 걷기 `PUPCYC`(두 걸음 42px)로 발 미끄러짐을 맞춤(기본 이동속도 125px/초).
+- 땅 높이 `G0`(y+16+hh*.12)에 대기·걷기·공격 발바닥을 모두 맞춤. 공격 시트 `HATK.ft`(발바닥 비율)·`sc`(얼굴 크기 맞춤 배율).
+- 만드는 도구: /mnt/user-data/outputs/puppet.py, bake.py (직업별 다리·무기 영역 좌표 P).
+- 옛 _walk/_idle png는 곰 변신·홈 화면에서 계속 씀. 곰, 몬스터, 소환수는 예전 방식.
