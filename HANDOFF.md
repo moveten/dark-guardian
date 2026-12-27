@@ -406,3 +406,7 @@
 
 ## v0.8.0.1133 (12/27) 상태표시줄 여백(SAT)
 - 아이폰에서 env(safe-area-inset-top)=47이면 `.tc`(HTML)만 내려오고 캔버스 미니맵·보스바는 그대로라 잘렸음. `satP` 측정 → 전역 `SAT`(=max(0,여백−8), 가로는 0)와 CSS `--sat`. **세로에서 위쪽에 고정하는 것은 캔버스든 HTML이든 SAT를 더할 것.** 여백은 접속 상황에 따라 0이거나 47이라 둘 다 시험(/tmp/runsat.sh 방식: env()를 47px로 바꿔치기).
+
+## v0.8.0.1134 (12/27) 습격 방향 표시 A-1
+- `drawLanesWorld`(바닥 잔불)·`drawLanesEdge`(쇠 촉 `img/ui_lane.webp` + 붉은 빛)·`laneGlow`(빛 그림 재사용). 북쪽은 체력바·보스바·가운데 안내(`bnBot`) 아래에 둠.
+- 화면 밖 적 점은 `drawOffscreen`에서 불씨. 고블린·광산 포털 화살표와 보스 표시는 예전 모양(chevron) 그대로.
