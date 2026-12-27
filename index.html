@@ -1867,7 +1867,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1136</div>
+    <div class="ver" id="verT">v0.8.0.1137</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3465,8 +3465,8 @@ function guestEvent(e){
   const t=e[1];
   if(t==='k'){ { const gm=G.mobMap.get(e[2]); if(gm&&!gm.dead)corpseFx(gm); } onKill(e[3],e[4],e[5],e[6],e[7],e[8],e[9]); }
   else if(t==='gem'){ gemDrop(e[2]|0,e[3]|0,e[4]|0); }
-  else if(t==='gs'){ announce('💰 황금 고블린이 나타났습니다!','#ffd84a'); toast('💰 황금 고블린이 나타났습니다!','#ffd84a'); sfx('rare'); }
-  else if(t==='ga'){ gobBegin(e[2]|0,e[3]|0); banner('💰 황금 고블린 출현!'); announce('💰 황금 고블린 출현!','#ffd84a'); sfx('rare'); const gm=G.mobMap.get(e[3]|0); burst(e[4]|0,(e[5]|0)-20,'#ffd84a',30,300); efx.push({k:'ring',x:e[4]|0,y:e[5]|0,r0:8,r1:130,t:0,life:.55,col:'#ffd84a',w:9}); }
+  else if(t==='gs'){ announce('황금 고블린이 나타났습니다!','#ffd84a'); toast('황금 고블린이 나타났습니다!','#ffd84a'); sfx('rare'); }
+  else if(t==='ga'){ gobBegin(e[2]|0,e[3]|0); banner('황금 고블린 출현!'); announce('황금 고블린 출현!','#ffd84a'); sfx('rare'); const gm=G.mobMap.get(e[3]|0); burst(e[4]|0,(e[5]|0)-20,'#ffd84a',30,300); efx.push({k:'ring',x:e[4]|0,y:e[5]|0,r0:8,r1:130,t:0,life:.55,col:'#ffd84a',w:9}); }
   else if(t==='gb'){ if(GB){ if(!GB.started){ GB.started=true; GB.left=GOB_T; } GB.paid+=e[3]|0; const gm=G.mobMap.get(GB.id)||{x:e[4]|0,y:e[5]|0,r:20*MOBS}; me.gold+=e[3]|0; uiDirty=true; G.gobGot=(G.gobGot|0)+(e[3]|0); gobFx(gm,e[2]|0,e[3]|0); GB.paid=Math.max(GB.paid,0); } }
   else if(t==='ge'){ if(GB){ GB.end=1; GB.endT=0; GB.n=e[2]|0; GB.full=(e[2]|0)>=GOB_N; } gobEndTxt(e[2]|0,e[3]|0,(e[2]|0)>=GOB_N); if((e[2]|0)===0)ttfSet('gob0'); saveChar(); }
   else if(t==='h'){ if(!me.dead) takeDmg(e[3],false,e[4]?1:0); }
@@ -4442,7 +4442,7 @@ let GB=null;
 const gobTy=()=>MT.findIndex(q=>q.gob);
 function gobInit(){ GB=null; G.gobRoll=false; G.gobGem=false; if(G.mode==='guest'||!G.stg||!G.stg.raid)return;
   if(Math.random()<(G.stg.id==='4'?GOB_P4:GOB_P)){ G.gobRoll=true; G.gobGem=(G.stg.id==='5'||G.stg.id==='6')&&Math.random()<GEMGOB_P; if(G.gobGem)sprGet('gem_goblin');
-    later(1.4,()=>{ if(!G.inGame||!G.gobRoll)return; const t=G.gobGem?'💎 보석 고블린이 나타났습니다!':'💰 황금 고블린이 나타났습니다!', c=G.gobGem?'#d6b8ff':'#ffd84a'; announce(t,c); toast(t,c); sfx('rare'); pushEv(['gs']); }); } }
+    later(1.4,()=>{ if(!G.inGame||!G.gobRoll)return; const t=G.gobGem?'보석 고블린이 나타났습니다!':'황금 고블린이 나타났습니다!', c=G.gobGem?'#d6b8ff':'#ffd84a'; announce(t,c); toast(t,c); sfx('rare'); pushEv(['gs']); }); } }
 function gobBegin(R,id){ GB={R,id,n:0,paid:0,left:GOB_T,wait:GOB_WAIT,started:true,end:0,endT:0,full:false,pops:[],rays:[],coins:[],glow:0,bump:0,pg:0}; }
 function gobSpawn(){
   if(G.mode==='guest'||!G.gobRoll)return; G.gobRoll=false; const ty=gobTy(); if(ty<0)return;
@@ -4452,9 +4452,8 @@ function gobSpawn(){
   if(gem){ m.gem=1; m.gd=0; m.gq=[]; for(const [t,a,b] of GEMGOB_N){ const n=Math.floor(rand(a,b+1)); for(let i=0;i<n;i++)m.gq.push(t); } while(m.gq.length<GOB_N)m.gq.push(1);   /* 모두 30개(한 번 때릴 때마다 1개) — 모자라는 만큼 하급으로 채워요 · 뒤로 갈수록 좋은 보석 (끝까지 때릴수록 이득) */
     m.gq.sort((a,b)=>a-b); for(let i=m.gq.length-1;i>0;i--){ if(Math.random()<.3){ const j=i-1; [m.gq[i],m.gq[j]]=[m.gq[j],m.gq[i]]; } } }
   G.mobs.push(m); gobBegin(R,m.id); if(gem){ GB.gem=1; GB.gc=[0,0,0,0]; }
-  const C=gem?'#d6b8ff':'#ffd84a', nm=gem?'💎 보석 고블린 출현!':'💰 황금 고블린 출현!';
+  const C=gem?'#d6b8ff':'#ffd84a', nm=gem?'보석 고블린 출현!':'황금 고블린 출현!';
   banner(nm); announce(nm,C); sfx('rare'); burst(x,y-20,C,30,300); if(gem)spark(x,y-20,'#ffffff',14); efx.push({k:'ring',x,y,r0:8,r1:130,t:0,life:.55,col:C,w:9}); pushEv(['ga',R,m.id,Math.round(x),Math.round(y)]); }
-function gobRR(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function gobGoldPulse(){ const e=$('#hGold'); if(!e)return; e.classList.remove('gp'); void e.offsetWidth; e.classList.add('gp'); }
 function gobFx(m,n,pay,lab){ const B=GB; if(!B)return; const x=m.x,y=m.y-m.r*1.1, big=n%10===0, last=n>=GOB_N, C1=B.gem?GEMGOB_COL[n%GEMGOB_COL.length]:'#ffd84a', C2=B.gem?'#ffffff':'#fff3b0';
   burst(x,y,C1,big?28:12,big?320:250); spark(x,y,C2,big?14:7);
@@ -4463,7 +4462,7 @@ function gobFx(m,n,pay,lab){ const B=GB; if(!B)return; const x=m.x,y=m.y-m.r*1.1
   B.rays.push({x,y,t:0,life:big?.42:.3,a:Math.random()*6.283,big}); if(B.rays.length>6)B.rays.shift();
   B.glow=Math.min(1,B.glow+(big?.9:.5)); B.bump=1; B.n=n;
   const sz=B.gem?(big?26:17):(big?34:20)+rand(0,10); if(lab||!B.gem)B.pops.push({x:x+rand(-26,26),y:y-rand(6,30),v:lab||'+'+pay.toLocaleString()+'G',s:sz,rot:rand(-.3,.3),t:0,life:.95,col:B.gem?C1:big?'#fff3b0':'#ffd84a'});
-  B.pops.push({x:x+rand(-34,34),y:y-rand(46,70),v:last?'🎉 30 HIT!':big?'🔥 '+n+' HIT!':n+' HIT!',s:last?40:big?30:15,rot:rand(-.18,.18),t:0,life:last?1.3:big?1.1:.7,col:last?'#ffffff':big?'#ffb347':'#ffe9a0'});
+  B.pops.push({x:x+rand(-34,34),y:y-rand(46,70),v:last?'30 HIT!':big?n+' HIT!':n+' HIT!',s:last?40:big?30:15,rot:rand(-.18,.18),t:0,life:last?1.3:big?1.1:.7,col:last?'#ffffff':big?'#ffb347':'#ffe9a0'});
   while(B.pops.length>16)B.pops.shift();
   if(!B.gem)for(let i=0;i<3&&B.coins.length<36;i++)B.coins.push({x,y,t:0,life:rand(.5,.8),vx:rand(-90,90),vy:rand(-120,-30)});
   sfx('gcoin',1+Math.min(n,GOB_N)*.028); if(big)sfx('gfin'); vib(big?40:12); if(!B.gem)gobGoldPulse(); }
@@ -4485,12 +4484,12 @@ function gobEnd(m){ if(m.run)return; m.run=1; m.rt=0; m.stunT=0; m.af=0; const B
   else { gobEndTxt(n,paid,full); if(n===0)ttfSet('gob0'); }
   saveChar(); pushEv(['ge',n,paid]); }
 function gemGobEndTxt(n,full){ const c=(GB&&GB.gc)||[0,0,0,0], sub=`하급 ${c[1]} · 중급 ${c[2]} · 상급 ${c[3]}`;
-  if(full){ banner('💎 보석 고블린 격파!',sub); announce('💎 보석 고블린 격파! '+sub,'#d6b8ff'); sfx('gfin'); }
-  else if(n>0){ banner('💨 보석 고블린이 도망쳤어요',sub+' ('+n+'번 적중)'); announce('💨 보석 고블린이 도망쳤어요 · '+sub,'#d6b8ff'); }
-  else announce('💨 보석 고블린이 도망쳤어요','#cfc6b0'); }
-function gobEndTxt(n,paid,full){ if(full){ banner('💰 황금 고블린 격파!','+'+paid.toLocaleString()+'G'); announce('💰 황금 고블린 격파! +'+paid.toLocaleString()+'G','#ffd84a'); sfx('gfin'); }
-  else if(n>0){ banner('💨 황금 고블린이 도망쳤어요','+'+paid.toLocaleString()+'G ('+n+'번 적중)'); announce('💨 황금 고블린이 도망쳤어요 · +'+paid.toLocaleString()+'G','#ffd84a'); }
-  else { announce('💨 황금 고블린이 도망쳤어요','#cfc6b0'); } }
+  if(full){ banner('보석 고블린 격파!',sub); announce('보석 고블린 격파! '+sub,'#d6b8ff'); sfx('gfin'); }
+  else if(n>0){ banner('보석 고블린이 도망쳤어요',sub+' · '+n+'번 적중'); announce('보석 고블린이 도망쳤어요 · '+sub,'#d6b8ff'); }
+  else announce('보석 고블린이 도망쳤어요','#cfc6b0'); }
+function gobEndTxt(n,paid,full){ if(full){ banner('황금 고블린 격파!',paid.toLocaleString()+'G 획득'); announce('황금 고블린 격파! +'+paid.toLocaleString()+'G','#ffd84a'); sfx('gfin'); }
+  else if(n>0){ banner('황금 고블린이 도망쳤어요',paid.toLocaleString()+'G 획득 · '+n+'번 적중'); announce('황금 고블린이 도망쳤어요 · +'+paid.toLocaleString()+'G','#ffd84a'); }
+  else { announce('황금 고블린이 도망쳤어요','#cfc6b0'); } }
 const gobBusy=()=>!!(GB&&!GB.end);   /* 황금 고블린이 나와 있는 동안(잡히거나 도망갈 때까지) */
 function gobTick(dt){ const B=GB; if(!B)return;
   if(B.end)B.endT+=dt; else if(G.mode!=='guest'){ if(B.started){ B.left-=dt; } else B.wait-=dt; }
@@ -4511,10 +4510,13 @@ function gobStep(m,dt){
   if(m.stunT>0){ m.stunT-=dt; if(m.stunT<=0)m.af=0; }
   else { const sp=m.run?330:(bd<260?46:0); if(sp>0){ const a=Math.atan2(m.y-ne.y,m.x-ne.x); m.fa=a; m.x=clamp(m.x+Math.cos(a)*sp*dt,70,WW-70); m.y=clamp(m.y+Math.sin(a)*sp*dt,70,WH-70); } }
   if(m.run){ m.rt+=dt; if(m.rt>1.3){ m.dead=true; burst(m.x,m.y-20,'#ffd84a',24,260); spark(m.x,m.y-20,'#fff3b0',10); } } }
+const GOBGL={};   /* 고블린 뒤 은은한 빛: 한 번만 그려 두고 재사용 */
+function gobGlow(gem){ const k=gem?'g':'c'; if(GOBGL[k])return GOBGL[k]; const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), q=g.createRadialGradient(64,64,0,64,64,64), C=gem?'190,140,255':'255,205,90'; q.addColorStop(0,`rgba(${C},1)`); q.addColorStop(.45,`rgba(${C},.42)`); q.addColorStop(1,`rgba(${C},0)`); g.fillStyle=q; g.fillRect(0,0,128,128); return GOBGL[k]=c; }
+const UIIM={}, uiIm=f=>{ let e=UIIM[f]; if(!e){ e=UIIM[f]=new Image(); e.src='img/'+f; } return e.complete&&e.naturalWidth?e:null; };   /* 캔버스에 그리는 UI 그림 (처음 쓸 때 한 번만 받음) */
 function drawGob(m,t){
   const im=sprGet(m.gem?'gem_goblin':'golden_goblin'), x=m.x, y=m.y, r=m.r, frz=m.stunT>0, h=r*3.9, ph=t*9+m.id;
   ctx.save(); ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x+2,y+r*.62,r*1.0,r*.5,0,0,6.283); ctx.fill();
-  const gl=.16+.07*Math.sin(t*6+m.id); circle(x,y-r*.9,r*2.1,m.gem?`rgba(190,140,255,${gl})`:`rgba(255,210,70,${gl})`);
+  const gl=.16+.07*Math.sin(t*6+m.id); { const R=r*2.9; ctx.globalAlpha=gl*2.6; ctx.drawImage(gobGlow(m.gem),x-R,y-r*.9-R,R*2,R*2); ctx.globalAlpha=1; }
   if(Math.random()<.2)parts.push({x:x+rand(-r,r),y:y-rand(0,r*2.4),vx:rand(-10,10),vy:-rand(14,34),t:0,life:rand(.5,.9),col:m.gem?GEMGOB_COL[Math.floor(Math.random()*6)]:'#ffe27a',r:rand(1.5,3)});
   if(im){ const cw=im.width/6, fi=frz?0:Math.floor(ph)%6, mv=!frz&&(m.run||m.fa!==0), bob=frz?0:Math.abs(Math.sin(ph*.5))*3;
     sprDraw(im,x,y+r*.5,h,m.fa||0,{fr:[fi*cw,cw,im.height],hop:bob,sx:1+m.sq*1.4,sy:1-m.sq*1.1}); }
@@ -4527,17 +4529,20 @@ function drawGobHud(t){ const B=GB; if(!B||!G.inGame)return;
   if(B.rays.length){ ctx.save(); ctx.lineCap='round'; for(const o of B.rays){ const p=o.t/o.life, sx=(o.x-camX)*ZOOM, sy=(o.y-camY)*ZOOM, r0=(14+p*30)*ZOOM, r1=(o.big?150:90)*ZOOM*(.35+p*.65); ctx.globalAlpha=(1-p)*.9; ctx.strokeStyle=B.gem?(o.big?'#ffffff':'#d6b8ff'):o.big?'#fff3b0':'#ffd84a'; ctx.lineWidth=(o.big?4:3)*(1-p*.5); ctx.beginPath(); for(let i=0;i<12;i++){ const a=o.a+i*.5236; ctx.moveTo(sx+Math.cos(a)*r0,sy+Math.sin(a)*r0); ctx.lineTo(sx+Math.cos(a)*r1,sy+Math.sin(a)*r1); } ctx.stroke(); } ctx.restore(); }
   if(B.coins.length){ const tx=(me.x-camX)*ZOOM, ty=(me.y-camY)*ZOOM-20; for(const o of B.coins){ const p=o.t/o.life, sx=(o.x-camX)*ZOOM+o.vx*Math.min(p,.4)*.8, sy=(o.y-camY)*ZOOM+o.vy*Math.min(p,.4)*.8, k=p<.35?0:Math.pow((p-.35)/.65,2), cx=sx+(tx-sx)*k, cy=sy+(ty-sy)*k; ctx.globalAlpha=1-k*.4; circle(cx,cy,5,'#c98a10'); circle(cx-.6,cy-.6,3.6,'#ffd84a'); circle(cx-1.4,cy-1.4,1.3,'#fff6c8'); } ctx.globalAlpha=1; }
   if(B.pops.length){ ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round'; for(const o of B.pops){ const p=o.t/o.life, sx=(o.x-camX)*ZOOM, sy=(o.y-camY)*ZOOM-p*54*(1-p*.3), pop=1+.6*Math.max(0,1-o.t/.13); ctx.save(); ctx.translate(sx,sy); ctx.rotate(o.rot*(1-p*.5)); ctx.globalAlpha=p<.7?1:1-(p-.7)/.3; ctx.font=`900 ${Math.round(o.s*pop)}px "Noto Sans KR",sans-serif`; ctx.lineWidth=Math.max(3,o.s*.2); ctx.strokeStyle='rgba(60,25,0,.95)'; ctx.strokeText(o.v,0,0); ctx.fillStyle=o.col; ctx.fillText(o.v,0,0); ctx.restore(); } ctx.restore(); }
-  /* 위쪽 카드(Card): 제목·남은 시간·진행 바(Progress bar)·누적 금액·맞힌 횟수 */
+  /* 위쪽 쇠 막대: 고블린 얼굴 + 남은 시간(줄어드는 막대) + 번 금액·보석 수 + 맞힌 횟수 */
   if(B.end&&B.endT>2.2)return;
-  const mw=mmW(), mh=mw*WH/WW, cw=Math.min(290,LAND?Math.max(190,VW-mw-150):VW-24), ch=64, x=LAND?Math.max(10,(VW-mw-8-cw)/2):(VW-cw)/2, y=LAND?8:Math.max(14+mh+10,192)+SAT, fade=B.end?clamp(1-(B.endT-1.7)/.5,0,1):1;
-  ctx.save(); ctx.globalAlpha=fade; ctx.fillStyle='rgba(24,16,4,.84)'; gobRR(x,y,cw,ch,10); ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=`rgba(255,${200+Math.round(B.bump*55)},${60+Math.round(B.bump*140)},${.75+B.bump*.25})`; gobRR(x,y,cw,ch,10); ctx.stroke();
-  ctx.textBaseline='alphabetic'; ctx.textAlign='left'; ctx.font='800 13px "Noto Sans KR",sans-serif'; ctx.fillStyle=B.gem?'#d6b8ff':'#ffd84a'; ctx.fillText(B.end?(B.full?(B.gem?'💎':'💰')+' 격파!':'💨 도망갔어요'):(B.gem?'💎 보석 고블린':'💰 황금 고블린'),x+12,y+20);
-  const lf=B.started?B.left:GOB_T, hot=B.started&&!B.end&&lf<3; ctx.textAlign='right'; ctx.font='800 13px "Noto Sans KR",sans-serif'; ctx.fillStyle=hot?(Math.sin(t*14)>0?'#ff6a4a':'#ffd0c0'):'#fff3d0'; ctx.fillText(B.end?'':lf.toFixed(1)+'초',x+cw-12,y+20);
-  const bx=x+12, bw=cw-24, by=y+28, pr=B.end?B.n/GOB_N:clamp(lf/GOB_T,0,1); ctx.fillStyle='rgba(255,255,255,.12)'; gobRR(bx,by,bw,8,4); ctx.fill();
-  if(pr>0){ const g=ctx.createLinearGradient(bx,0,bx+bw,0); if(B.gem){ g.addColorStop(0,'#8a5cff'); g.addColorStop(.5,'#5aa8ff'); g.addColorStop(1,'#ff7ad0'); } else { g.addColorStop(0,'#ffb300'); g.addColorStop(1,'#fff07a'); } ctx.fillStyle=g; gobRR(bx,by,Math.max(8,bw*pr),8,4); ctx.fill(); }
-  ctx.textAlign='left'; ctx.font='700 12px "Noto Sans KR",sans-serif'; ctx.fillStyle='#ffe9a0'; ctx.fillText(B.gem?(B.n>0?`💎 하급 ${B.gc[1]} · 중급 ${B.gc[2]} · 상급 ${B.gc[3]}`:'맞힌 횟수'):(B.n>0?'누적 +'+B.paid.toLocaleString()+'G':'맞힌 횟수'),bx,y+54);
-  ctx.textAlign='right'; const bs=1+B.bump*.3; ctx.font=`900 ${Math.round(22*bs)}px "Noto Sans KR",sans-serif`; ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.7)'; const ct=B.n+' / '+GOB_N; ctx.strokeText(ct,x+cw-12,y+56); ctx.fillStyle=B.n>=GOB_N?'#fff':B.gem?'#d6b8ff':'#ffd84a'; ctx.fillText(ct,x+cw-12,y+56);
+  const mw=mmW(), mh=mw*WH/WW, R=23, w=LAND?Math.min(236,Math.max(150,VW-mw-420)):Math.min(236,VW-120), x=LAND?(VW-w)/2+R:(VW-w)/2+16, y=(LAND?12:Math.max(14+mh+16,112)+SAT+6), h=22, k=h/60, cap=40*k, lf=B.started?B.left:GOB_T, hot=!B.end&&B.started&&lf<3, pr=B.end?B.n/GOB_N:clamp(lf/GOB_T,0,1), C=B.gem?['#b48cff','#5a2fa0','#d9c6ff']:['#f0b93a','#8a5208','#ffd978'];
+  const txt=(v,tx,ty,sz,col,al)=>{ ctx.textAlign=al; ctx.font=`800 ${sz}px "Noto Sans KR",sans-serif`; ctx.strokeText(v,tx,ty); ctx.fillStyle=col; ctx.fillText(v,tx,ty); };
+  ctx.save(); ctx.globalAlpha=B.end?clamp(1-(B.endT-1.7)/.5,0,1):1; ctx.textBaseline='middle'; ctx.lineJoin='round'; ctx.lineWidth=3.2; ctx.strokeStyle='rgba(0,0,0,.85)';
+  ctx.fillStyle='#0d0a08'; ctx.fillRect(x+10*k,y+12*k,w-20*k,36*k); { const fx=x+14*k, fw=(w-28*k)*pr, g=ctx.createLinearGradient(0,y+14*k,0,y+46*k); g.addColorStop(0,hot?'#e0563a':C[0]); g.addColorStop(1,hot?'#7a1a10':C[1]); ctx.fillStyle=g; ctx.fillRect(fx,y+15*k,fw,31*k); ctx.fillStyle=`rgba(255,255,255,${.18+B.bump*.3})`; ctx.fillRect(fx,y+16*k,fw,8*k); }
+  { const im=uiIm('ui_bar.webp'); if(im){ ctx.drawImage(im,0,0,40,60,x,y,cap,h); ctx.drawImage(im,40,0,100,60,x+cap-.5,y,w-2*cap+1,h); ctx.drawImage(im,140,0,40,60,x+w-cap,y,cap,h); } }
+  txt(B.end?(B.full?'격파':'도망갔어요'):lf.toFixed(1)+'초',x+w/2+6,y+11.5,12,hot&&Math.sin(t*14)>0?'#ffd0c0':'#fff6e0','center');
+  { const cx=x-4, cy=y+14, im=sprGet(B.gem?'gem_goblin':'golden_goblin'), o=uiIm('ui_orb_ring.webp'); circle(cx,cy,R,'#171210'); if(im){ const f=im.width/6, z=R*2/(im.height*.62); ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,R-2,0,6.283); ctx.clip(); ctx.drawImage(im,0,0,f,im.height,cx-f*z*.56,cy-im.height*z*.37,f*z,im.height*z); ctx.restore(); } if(o)ctx.drawImage(o,cx-R*1.42,cy-R*1.42,R*2.84,R*2.84); }
+  if(B.gem){ let gx=x+30; for(let i=0;i<3;i++){ const im=uiIm(GOBGEM[i]), n=B.gc[i+1]; if(im)ctx.drawImage(im,gx,y+27.5,17,17); txt(String(n),gx+20,y+36.5,12.5,'#efe4cf','left'); gx+=n>9?47:39; } }
+  else if(B.paid>0)txt('+'+(B.paid>=1e4?Math.floor(B.paid/1e4).toLocaleString()+'만':B.paid.toLocaleString())+' G',x+32,y+36,15,C[2],'left');
+  txt(B.n+' / '+GOB_N,x+w-3,y+36,Math.round(15*(1+B.bump*.3)),B.n>=GOB_N?'#fff':'#f3e6cf','right');
   ctx.restore(); }
+const GOBGEM=['gem_topaz_1.png','gem_sapphire_2.png','gem_ruby_3.png'];   /* 하급·중급·상급 표시 그림 */
 function endClear(){ if(G.phase!=='clear')return; G.phase='win'; showEnd(); }
 function playersForAI(){
   const a=[]; if(!me.dead)a.push({x:me.x,y:me.y,i:1});
@@ -6052,7 +6057,7 @@ let noteQ=[], noteTm=0, noteAt=0, noteTx='';
 let bnBot=0;   /* 가운데 안내의 아래쪽 끝 (북쪽 습격 표시가 겹치지 않게) */
 function notePos(){ const n=$('#note'); if(n)n.style.top=(LAND?52:(G.phase==='boss'||(G.stg&&G.stg.raid)?168:112)+SAT)+(bannerT>0?($('#banner').offsetHeight||70)+8:0)+'px'; const b=$('#banner'); b.style.top=(LAND?52:(G.phase==='boss'||(G.stg&&G.stg.raid)?168:112)+SAT)+'px'; bnBot=(LAND?52:(G.phase==='boss'||(G.stg&&G.stg.raid)?168:112)+SAT)+(b.offsetHeight||0); }
 function noteShow(){ const n=$('#note'), q=noteQ.shift(); clearTimeout(noteTm); if(!q){ n.style.opacity=0; noteTx=''; return; } noteTx=q.t; noteAt=Date.now(); n.textContent=q.t; n.style.color=q.col||'#ece3d3'; notePos(); n.style.opacity=1; noteTm=setTimeout(noteShow,Math.min(4200,1700+q.t.length*45)); }
-function note(t,col,keep){ t=noEmo(t); if(bannerT>0){ const b=$('#banner b'); if(b&&b.textContent===t)return; }   /* 가운데 제목과 같은 말은 두 번 띄우지 않음 */ if(!keep&&NOTE_SKIP.test(t))return; if(t===noteTx){ clearTimeout(noteTm); noteTm=setTimeout(noteShow,1700); return; } if(noteQ.some(q=>q.t===t))return; if(t.length>32&&bannerT>1)bannerT=1; noteQ.push({t,col}); if(noteQ.length>3)noteQ.shift(); if(!noteTx)noteShow(); else { const w=Math.max(0,Math.min(1800,600+noteTx.length*30)-(Date.now()-noteAt)); clearTimeout(noteTm); noteTm=setTimeout(noteShow,w); } }
+function note(t,col,keep){ t=noEmo(t); if(bannerT>0){ const b=$('#banner b'); if(b&&(b.textContent===t||(b.textContent.length>5&&t.startsWith(b.textContent))))return; }   /* 가운데 제목과 같은 말은 두 번 띄우지 않음 */ if(!keep&&NOTE_SKIP.test(t))return; if(t===noteTx){ clearTimeout(noteTm); noteTm=setTimeout(noteShow,1700); return; } if(noteQ.some(q=>q.t===t))return; if(t.length>32&&bannerT>1)bannerT=1; noteQ.push({t,col}); if(noteQ.length>3)noteQ.shift(); if(!noteTx)noteShow(); else { const w=Math.max(0,Math.min(1800,600+noteTx.length*30)-(Date.now()-noteAt)); clearTimeout(noteTm); noteTm=setTimeout(noteShow,w); } }
 /* 보스 등장 배너: 아래에 보스 치명타 확률 감소 한 줄 */
 function bossBanner(t,s){ const r=bossCritRed(); banner(t,s,r>0?`🎯 치명타 확률 -${r}%`:''); }
 function alClear(){ noteQ=[]; noteTx=''; clearTimeout(noteTm); $('#note').style.opacity=0; }
