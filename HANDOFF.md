@@ -470,3 +470,5 @@
 - v0.8.0.1149 (12/27): 능력·스킬 창 목록형(시안 A). `renderStat()` + `#sheetB.stx` 스타일. 버튼 그림 `img/ui_btnb.webp`(청동)/`ui_btng.webp`(꺼짐)은 ui_btn.webp를 필터로 미리 구운 것. 펼침 상태 `stOpen`(Set)·`stAll`. 튜토리얼이 쓰는 `.skrow`·`[data-sk]`·`[data-st]`는 유지. 다음: 상점·도감·메뉴 창.
 
 - v0.8.0.1150 (12/27): 상점(시안 A, `renderShop/shopRow/shopAuto`)·전투 메뉴(시안 B, `renderMenu` + `mnTab`) 새 모양. 공통 단추 `.stx .zb`(.g 쇠/.r 붉은), 토글 `.stx .smsw`, 소리 목록 `sndList()`+`bindSnd(root,true)`(홈 설정창은 예전 `sndBtns()` 그대로). `carStep()`은 이동이 끊겨도 0.5초 뒤 끝 자리로 보정. 다음: 도감, 홈 설정창, 팝업(modal) 공통 모양.
+
+- v0.8.0.1151 (12/27): 도감(시안 B, `renderDex` + `dxStage/dexGroup/dxHas/dxNew/dxImg`, 고른 칸 `dexSel`, 새 표시 `.znw`)·홈 설정창(시안 A, `menuModal`). 쇠틀 팝업은 modal() 안 `.card`에 `irn stx` 붙이고 `.ih`(제목)+`.ib`(내용) 구조. 카드 안 버튼을 누를 때 `.cc`가 같이 눌리지 않게 `:has(:is(.cpet,.ttb):active)`. 다음: 우편함·클라우드·칭호·확인 팝업 등 나머지 modal을 `.irn`으로.
