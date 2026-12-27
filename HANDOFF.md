@@ -425,3 +425,7 @@
 - `drawGobHud` 아래쪽: `ui_bar.webp` 3조각 + `ui_orb_ring.webp` + 고블린 첫 칸 얼굴. 세로는 112+SAT(+6)에 고정, 가운데 안내(레이드 168+SAT)와 안 겹침. 보석 수 표시는 `GOBGEM` 그림.
 - 캔버스용 UI 그림은 `uiIm(파일명)`으로. 고블린 빛은 `gobGlow()` 재사용.
 - `note()`: 가운데 제목으로 시작하는 말은 다시 띄우지 않음.
+
+## v0.8.0.1138 (12/27) 성 공격 경고 A안
+- 가운데 안내 높이는 `topY()` 하나로(#banner·#note·#casAl·#casMs 공통). `casAlert()`는 가운데 안내(bannerT>0)가 떠 있으면 글자 생략, 빛만. `banner()`가 뜨면 #casAl을 치움.
+- 성 붉은 빛은 `G.castle.agT`(경고 시각)부터 2.4초, `drawCastle`에서 laneGlow().e 재사용. 북쪽 습격 촉도 이 동안 아래로 비켜남.
