@@ -534,3 +534,10 @@
 - 우편함: mailModal/mailRead/mailClaimAll 모두 qWin, 양피지 img/ui_parch.webp(.q-pm 목록, .q-lp 편지). 편지의 X는 목록으로. 첨부 그림은 MATT.*.ic(그림 파일).
 - 칭호: openTtSheet(탭 2개, .q-tt). 보내기: qTo/qToSet/qIt/tgTo, 수량은 qtyHtml(.q-qt, .q-rg).
 - 아직 옛 모양: 초기화 확인, 클라우드, 광석 조합법, 경고 창(warn), 스마트 정리, 모험 안내.
+
+## v0.8.0.1165 1-1 버려진 전장
+- 1-1에만 적용. `PROPK`(종류) / `PROPS['스테이지id']`(배치) / `propHit·propBreak·propCover·propPush·drawPropRest`. 다른 스테이지는 PROPS에 배치만 추가하면 됨.
+- 그림: img/prop_*.webp 16장(242KB). `propReset()`은 startStage에서, 비우기는 gmWipe·resetWorld에서.
+- 협동에서는 부서짐이 각자 화면 기준(동기화 안 함). 한 판 안에서는 다시 생기지 않음.
+- 확인: 그리기 0.045ms/프레임(PC), 14곳 전투 오류 없음, 1-3·타이틀에서는 0개. 실제 폰·협동·보스 돌진은 미확인.
+- 다음: 나머지 14개 스테이지 구조물(1-3은 "무너진 옛 성터" 제안).
