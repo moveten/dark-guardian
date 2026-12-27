@@ -529,3 +529,8 @@
 - 공통 창 `qWin(제목, 내용, 아래 고정, 연결)`, CSS는 .qq / .q-* . 얼굴 구슬 qFace, 골드 그림 qGold, 숫자 nf.
 - enhModal: main(원형) → pickM(재료 고르기) → 확인 → doEnh. sendGold: main/pick, 받을 곳이 하나뿐이면 미리 고름. takeGold: 모두 받기 확인 창 없앰. bulkSell/bulkSellMisc/bsAsk/gsAmtPop도 같은 모양.
 - 아직 옛 모양: 아이템 보내기 창(보내기 대상 목록), 초기화 확인, 우편함, 클라우드, 칭호, 광석 조합법, 경고 창(warn).
+
+## v0.8.0.1164 우편함, 칭호, 보내기 창 새 단장
+- 우편함: mailModal/mailRead/mailClaimAll 모두 qWin, 양피지 img/ui_parch.webp(.q-pm 목록, .q-lp 편지). 편지의 X는 목록으로. 첨부 그림은 MATT.*.ic(그림 파일).
+- 칭호: openTtSheet(탭 2개, .q-tt). 보내기: qTo/qToSet/qIt/tgTo, 수량은 qtyHtml(.q-qt, .q-rg).
+- 아직 옛 모양: 초기화 확인, 클라우드, 광석 조합법, 경고 창(warn), 스마트 정리, 모험 안내.
