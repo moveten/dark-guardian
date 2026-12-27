@@ -516,3 +516,7 @@
 ## v0.8.0.1160 아이템 상세 창: 누른 아이템 하나만
 - `showPop(html)`만 받음(지금 장비 칸·옵션별 비교색 삭제, curCmpHtml 삭제). 차이는 `lvCmp(it,own)`의 .cpx 한 줄(cpu/cpd/cpn/cpe 착용 중). PC 마우스 올림 풍선은 예전처럼 지금 장비도 보여 줌(ringPair).
 - 아직 옛 모양: 골드 받기·보내기, 일괄 판매, 강화 창.
+
+## v0.8.0.1161 공격 예고를 단순하고 또렷하게
+- 속성 그림(img/tel_*)과 TELE·TELSTG·협동 be 값 모두 삭제. 그림 없이 telFill(색칠)·telRag(테두리, 진행도 주면 깜빡임)·telFront(차오르는 끝)·telArw(화살표)로 그림. 색은 1158 이전 뜻 그대로(TRED 보스, TBLU 정예, TPUR 특수, TGRN 독, tl.col 기술별).
+- 터짐·자국: telReg/telTick (0.22초 번쩍 + 0.9초 자국, 최대 10개).
