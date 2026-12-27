@@ -479,3 +479,7 @@
 - 새 그림: img/town_night, town_plot, town_lot, town_path, town_grass (.webp). 옛 img/town_bg.webp는 이제 안 씀(원본으로 보관).
 - 확대·축소 삭제, 세로 밀기만. 하드코어 캐릭터는 아래 재화에 공유보관함이 합쳐지지 않음.
 - 건물 상세 창(townInfo/labInfo/smithModal/casinoModal)은 아직 옛 모양. 다음 순서로 쇠틀 팝업(.irn)으로 바꾸기.
+
+## v0.8.0.1153 건물 창 A안 (커밋만, 푸시 대기)
+- 공통 틀: `bwWin(제목, 내용, fn)`, 그림 `bwHero(k, 지금Lv, 다음Lv)`/`bwArt`(배율 `BWS`), 줄 `bwRow`, 버튼 `bwGo`. 새 건물 창도 이걸로 만들기.
+- 적용: townInfo, labInfo, 장인의 집 건설 창. 남은 것: 장인의 집 본 화면(smithModal/smSwap), 도박장(casinoModal), 조합법(mineRecipes).
