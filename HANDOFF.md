@@ -472,3 +472,10 @@
 - v0.8.0.1150 (12/27): 상점(시안 A, `renderShop/shopRow/shopAuto`)·전투 메뉴(시안 B, `renderMenu` + `mnTab`) 새 모양. 공통 단추 `.stx .zb`(.g 쇠/.r 붉은), 토글 `.stx .smsw`, 소리 목록 `sndList()`+`bindSnd(root,true)`(홈 설정창은 예전 `sndBtns()` 그대로). `carStep()`은 이동이 끊겨도 0.5초 뒤 끝 자리로 보정. 다음: 도감, 홈 설정창, 팝업(modal) 공통 모양.
 
 - v0.8.0.1151 (12/27): 도감(시안 B, `renderDex` + `dxStage/dexGroup/dxHas/dxNew/dxImg`, 고른 칸 `dexSel`, 새 표시 `.znw`)·홈 설정창(시안 A, `menuModal`). 쇠틀 팝업은 modal() 안 `.card`에 `irn stx` 붙이고 `.ih`(제목)+`.ib`(내용) 구조. 카드 안 버튼을 누를 때 `.cc`가 같이 눌리지 않게 `:has(:is(.cpet,.ttb):active)`. 다음: 우편함·클라우드·칭호·확인 팝업 등 나머지 modal을 `.irn`으로.
+
+## v0.8.0.1152 마을 새 단장 (C안, 커밋만 하고 푸시 대기)
+- 건물 추가 방법: `TSITE` 배치표에 한 줄(`{id,n,im,s,go}` 또는 `{k,im,s}`)만 더하면 됨. x,y를 안 쓰면 좌우 번갈아 다음 줄에 자동 배치되고 지도가 아래로 길어짐(`TROW`). 터·그림자·앞길·밤 색감·이름표는 `townBake`/`tGrade`가 자동 처리. `lot`은 안 지었을 때 비용.
+- 땅+건물은 캔버스 1장(`twC`)에 구움. 레벨·크기가 바뀔 때만 다시 구움(시험 환경 약 50ms). 풍차 날개·연구소·장인·고양이·올빼미·Phaser 연출만 위에서 움직임.
+- 새 그림: img/town_night, town_plot, town_lot, town_path, town_grass (.webp). 옛 img/town_bg.webp는 이제 안 씀(원본으로 보관).
+- 확대·축소 삭제, 세로 밀기만. 하드코어 캐릭터는 아래 재화에 공유보관함이 합쳐지지 않음.
+- 건물 상세 창(townInfo/labInfo/smithModal/casinoModal)은 아직 옛 모양. 다음 순서로 쇠틀 팝업(.irn)으로 바꾸기.
