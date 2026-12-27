@@ -1917,7 +1917,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1146</div>
+    <div class="ver" id="verT">v0.8.0.1147</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -9874,7 +9874,7 @@ function ceye(x,y,r,fa,iris,pup){ cball(x,y,r,'#fff',1.7); const px=x+Math.cos(f
 function cline(x1,y1,x2,y2,w,col){ ctx.lineCap='round'; ctx.strokeStyle=OUT; ctx.lineWidth=w+3.4; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
 const SPRN=['imp','zombie','skeleton','morg','grak','malek','bat','kargon','izra','archer','bomber','healer','rbwar','rbsorc','rbshd'];
 const SPR={};
-function sprLoad(k,e){ const im=new Image(); e.im=im; im.onload=()=>{e.ok=true;}; im.onerror=()=>{ e.ok=false; if(k.startsWith('mn_')&&(e.n|0)<3){ e.n=(e.n|0)+1; setTimeout(()=>sprLoad(k,e),1200*e.n); } else e.bad=true; }; im.src='img/'+k+(/^hero_.*3$/.test(k)?'.webp':'.png')+(e.n?'?r='+e.n:''); }   /* 소환수(mn_) 그림은 일시적으로 못 불러와도 최대 3번 다시 시도해요 (도형으로만 보이는 것 방지) */
+function sprLoad(k,e){ const im=new Image(); e.im=im; im.onload=()=>{e.ok=true;}; im.onerror=()=>{ e.ok=false; if(k.startsWith('mn_')&&(e.n|0)<3){ e.n=(e.n|0)+1; setTimeout(()=>sprLoad(k,e),1200*e.n); } else e.bad=true; }; im.src='img/'+k+(/^hero_.*3$|^mob_.*_walk2$/.test(k)?'.webp':'.png')+(e.n?'?r='+e.n:''); }   /* 소환수(mn_) 그림은 일시적으로 못 불러와도 최대 3번 다시 시도해요 (도형으로만 보이는 것 방지) */
 function sprGet(k){ let e=SPR[k]; if(!e){ e=SPR[k]={ok:false,im:null}; sprLoad(k,e); } return e.ok?e.im:null; }
 /* 걷기 시트: hero_<직업>_walk.png = n프레임 가로 시트 (k = 저장 배율, cyc = 한 사이클을 걷는 데 필요한 이동 거리) */
 /* 보스 걷기 시트: <보스 그림 이름>_walk.png (n프레임 가로 시트, k=저장 배율, cyc=한 사이클(두 걸음)에 필요한 이동 거리 = 몸집 r의 배수) */
@@ -10039,7 +10039,7 @@ function mobGait(m,t){
   const dt=m._lt===undefined?.016:clamp(t-m._lt,.001,.1); m._lt=t;
   let dist=m._lx===undefined?0:Math.hypot(m.x-m._lx,m.y-m._ly); m._lx=m.x; m._ly=m.y; if(dist>40)dist=0;
   m._wp=(m._wp||0)+Math.min(dist,9)*Math.PI/(m.r*(m.boss?1.8:1.4));
-  m._wa=(m._wa||0)+(((dist/dt)>12?1:0)-(m._wa||0))*(1-Math.exp(-dt*12));
+  m._wa=(m._wa||0)+(((dist/dt)>(m.boss?12:5)?1:0)-(m._wa||0))*(1-Math.exp(-dt*12));
   const TF=turnFlip(m,t,Math.cos(m.fa||0),.2), flip=TF.flip, tk=TF.k;
   const ak0=m.atk>0?Math.min(1,m.atk/.25):0, ak1=m._ak||0; m._ak=ak1+(ak0-ak1)*(1-Math.exp(-dt*(ak0>ak1?30:14)));
   return {wp:m._wp,wa:m._wa,flip,ak:m._ak,tk};
@@ -10080,6 +10080,8 @@ function casTelDraw(tl){ const k=tl.kind, p=tl.p||0, pu=.5+.5*Math.sin(T*(10+p*1
   const msg=k==='cas_horn'?'📯 공성 나팔 · 밖으로!':'🚪 성문 닫기'; ctx.font='800 16px "Noto Sans KR",sans-serif'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='#000'; ctx.strokeText(msg,tl.x,tl.y-tl.r-10); ctx.fillStyle='#ffe0b0'; ctx.fillText(msg,tl.x,tl.y-tl.r-10); }
 const SPTOP={};
 function sprTop(im,k){ let v=SPTOP[k]; if(v!==undefined)return v; v=0; try{ const c=document.createElement('canvas'); c.width=c.height=40; const g=c.getContext('2d'); g.drawImage(im,0,0,40,40); const d=g.getImageData(0,0,40,40).data; o:for(let y=0;y<40;y++)for(let x=0;x<40;x++)if(d[(y*40+x)*4+3]>90){ v=y/40; break o; } }catch(e){} return SPTOP[k]=v; }   /* 그림 위쪽 빈칸 비율 (그림마다 한 번만 잼) → 체력 막대를 머리 바로 위에 */
+/* 일반 몬스터 걷기 시트: <그림 이름>_walk2.webp (8칸, 칸=원본+사방 28px, 1px=원본 1px) — 다리가 이동 거리에 맞춰 움직여 미끄러지지 않아요. cyc=한 사이클에 걷는 거리(보폭/그림 높이×4) · 0이면 날갯짓(시간 기준) */
+const MPUP={mob_imp:.68,mob_zombie:.64,mob_skeleton:.6,mob_archer:.68,mob_bomber:.64,mob_healer:.48,mob_bat:0}, MPN=8, MPM=28;
 function drawMob(m,t){
   if(m.bar>0&&!m.gmc){ ctx.strokeStyle='rgba(120,200,255,.75)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(m.x,m.y-m.r*.4,m.r*1.15,0,6.283); ctx.stroke(); }
   if(m.ore){ drawOre(m,t); return; }
@@ -10113,13 +10115,16 @@ function drawMob(m,t){
     const SO={flip:GT.flip,rot:Math.sin(ph)*(m.boss?.04:.1)*wa+ak*.25+GT.tk*.08,hop:(m.type===6?(Math.sin(m.anim*5)*r*.25+r*.4):Math.abs(Math.sin(ph))*r*(m.boss?.06:.16)*wa),sx:(1-fl*.05)*(1-.12*GT.tk),sy:(1+fl*.12)*(1+.04*GT.tk)+Math.sin(ph*2)*.03*wa+(m.type===6?0:Math.sin(t*2.2+(m.id||0))*.014*(1-wa)),fx:ak*r*.4};
     const BH=RK==='awk'?78*1.75:RK==='cas'?78*3.1:RK?78*1.3:r*3.2;   /* 레이드 보스: 일반 캐릭터(78)의 1.3배 */
     footSh(sprGet(bk)||SI,x,y+r*.5,m.boss?BH:r*3.4,GT.flip===undefined?(ca<0?-1:1):GT.flip,m.type===6?{fly:1,al:.6}:0);
+    const MW=!m.boss&&!bps&&MPUP[bk]!==undefined?sprGet(bk+'_walk2'):null; if(MW){ if(GT.wa>.35)m._wkOn=true; else if(GT.wa<.15)m._wkOn=false; } const useMW=!!(MW&&(m._wkOn||!MPUP[bk]));
+    if(useMW){ SO.hop=m.type===6?r*.4:0; SO.rot=0; SO.sx=1-.12*GT.tk; SO.sy=1+.04*GT.tk; }
     if(RK==='cas')m._cdr={X,Y:Y+r*.5,fa,flip:SO.flip,h:BH};   /* 쓰러짐 연출이 같은 자리·크기·방향으로 그려지게 기억 */
     let cur={im:SI,h:(GSP?.8:1)*(m.boss?BH:r*3.4)*(m.boss&&bps&&!GSP?SI.height/(sprGet(bk)||SI).height:1)};   /* 포즈 그림 캔버스 높이가 달라도 같은 배율로 */
     if(useWK){ const cw=WK.width/BW.n, fi=Math.floor((((GT.wp*1.8/(Math.PI*BW.cyc))%1)+1)%1*BW.n); cur={im:WK,fr:[fi*cw,cw,WK.height],h:BH*(WK.height/BW.k)/sprGet(bk).height}; }
+    if(useMW){ const cw=MW.width/MPN, cy=MPUP[bk], c1=cy?GT.wp*1.4/(Math.PI*3.4*cy):t*2.6+(m.id||0)*.37, fi=Math.floor(((c1%1)+1)%1*MPN); cur={im:MW,fr:[fi*cw,cw,MW.height],h:r*3.4*MW.height/SI.height,oy:MPM*r*3.4/SI.height}; }
     if(RK==='cas'){ const nb=!m.tel&&!(m.inv>0)&&!m.charge&&!(m.gt>0); if(nb&&m.atk>(m._aP||0)+.001)m._aT0=t; m._aP=m.atk||0;   /* 카스텔 일반공격 시트(boss_6_atk2, 6칸): 치켜듦→내려침→타격→반동→복귀. 그림 자체에 동작이 있어 코드 흔들림은 끔 */
       const CA=(nb&&m._aT0!==undefined&&t-m._aT0<.42)?sprGet(bk+'_atk2'):null; if(CA){ const ap=(t-m._aT0)/.42, fi=ap<.12?2:ap<.5?3:ap<.75?4:5, cw=CA.width/6; cur={im:CA,fr:[fi*cw,cw,CA.height],h:BH*(CA.height/.454)/sprGet(bk).height,dy:24.4}; } }
     let PV=null,pq=1; if(m.boss){ if(m._pc&&m._pc.im!==cur.im){ m._pv=m._pc; m._pt=t; } m._pc=cur; if(m._pv){ pq=clamp((t-m._pt)/.1,0,1); if(pq<1)PV=m._pv; } }   /* 보스 포즈 교체: 0.1초 크로스페이드 */
-    const dr=(c,al)=>{ const ga=ctx.globalAlpha; if(al<1)ctx.globalAlpha=ga*al; const o=c.fr?(c.dy!==undefined?{...SO,fr:c.fr,rot:SO.rot-ak*.25,fx:0}:{...SO,fr:c.fr}):SO, YY=Y+r*.5+(c.dy||0)*c.h/c.im.height;
+    const dr=(c,al)=>{ const ga=ctx.globalAlpha; if(al<1)ctx.globalAlpha=ga*al; const o=c.fr?(c.dy!==undefined?{...SO,fr:c.fr,rot:SO.rot-ak*.25,fx:0}:{...SO,fr:c.fr}):SO, YY=Y+r*.5+(c.dy||0)*c.h/c.im.height+(c.oy||0)*.76;
       if(RK&&(G.sib||0)>0){ const pu=.55+.3*Math.sin(t*6+(m.id||0)); ctx.globalAlpha=ga*al*pu; ctx.save(); ctx.globalCompositeOperation='lighter'; sprDraw(rbTint(c.im,'glow'),X,YY+c.h*.02,c.h*1.08,fa,o); ctx.restore(); ctx.globalAlpha=ga*(al<1?al:1); }   /* 형제가 쓰러지면 붉은 테두리 빛 */
       sprDraw(RK&&RK!=='awk'&&RK!=='cas'?(RK==='shd'&&!m.awk?c.im:rbTint(c.im,RK==='shd'?'red':'dark')):c.im,X,YY,c.h,fa,o);
       if(m.flash>0){ ctx.globalAlpha=ga*al*Math.min(.75,m.flash*7); sprDraw(rbTint(c.im,'white'),X,YY,c.h,fa,o); silDone=true; }   /* 맞은 순간 몸 모양 그대로 하얗게 번쩍 (색 입힌 그림은 처음 한 번만 만들어 재사용) */
