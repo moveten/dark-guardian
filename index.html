@@ -1806,6 +1806,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
 .fgd{position:absolute;inset:6px 8px;z-index:4;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:10px 12px;background:#0d0a09f2;box-shadow:0 0 0 1px #5f5549;font-size:12.5px}
 .sw2{display:grid;grid-template-columns:1fr 26px 1fr;align-items:start;justify-items:center;width:100%;padding:0 6px;box-sizing:border-box}.sw2 .so.lg{width:92px;height:92px}.sw2>i{align-self:center;width:14px;height:14px;box-sizing:border-box;margin-top:-34px;border:solid #ffd98a;border-width:3px 3px 0 0;transform:rotate(45deg)}.sw2 .nm{font-size:16px}.sw2 .ds{font-size:12.5px;line-height:1.35}
 @media (orientation:landscape) and (max-height:500px){.fg{height:128px}.stx .so.lg,.stx .sw2 .so.lg{width:62px;height:62px;margin-bottom:0}.fgi .nm{font-size:16px}}
+@media (orientation:landscape) and (max-height:500px){#sheet.isstore #sheetB.bag{display:block;overflow:auto}#sheet.isstore #sheetB.bag .bagtop{display:flex!important;flex-direction:column;height:auto;overflow:visible;margin-bottom:6px}#sheet.isstore #sheetB.bag .bagtop .tbs{flex-direction:row;border:0;padding:0}#sheet.isstore #sheetB.bag .bagtop .tbs .tb,#sheet.isstore #sheetB.bag .bagtop .tbs .tb.on{flex:1;flex-direction:row;justify-content:center;gap:7px;padding:8px 4px}}   /* 가로 화면 공유보관함: 골드·탭·정렬 버튼이 안 보이던 문제 */
 </style>
 
 <nav id="dock" hidden>
@@ -1875,7 +1876,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1155</div>
+    <div class="ver" id="verT">v0.8.0.1156</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -2450,22 +2451,27 @@ const pickImgKey=it=>'pick_'+Math.max(1,Math.min(5,it.pk|0));   /* 곡괭이 등
 function unqImg(it){ if(!it)return null; const f=it.pk?pickImgKey(it):((it.rar===3||it.rar===4)?UNQIMG[it.name]:null); if(!f)return null; let e=UIMGS[f]; if(!e){ e=UIMGS[f]={ok:false,im:new Image()}; e.im.onload=()=>{ e.ok=true; iconCache.clear(); uiDirty=true; }; e.im.onerror=()=>{ e.bad=true; }; e.im.src='img/'+f+(it.pk?'.webp':'.png'); } return e; }
 Object.keys(UNQIMG).forEach(n=>unqImg({rar:/^그림자 /.test(n)?4:3,name:n}));
 for(let g=1;g<=5;g++)unqImg({pk:g});   /* 곡괭이 그림도 미리 불러둠 (처음 볼 때 임시 그림이 보이다가 창을 껐다 켜야 바뀌던 문제) */
+/* 기본 장비 그림(img/base_*.webp): 종류마다 한 장. 새 기본 장비는 여기에 한 줄 추가 · 그림이 아직 안 왔거나 표에 없으면 예전 도형으로 그려요 */
+const BASEIMG={'낡은 단검':'dagger','장검':'sword','철퇴':'mace','참나무 지팡이':'staff','전투 도끼':'axe','대검':'gsword','가죽 투구':'helm1','철 투구':'helm2','뿔 달린 투구':'helm3','누비 갑옷':'armor1','가죽 갑옷':'armor2','사슬 갑옷':'armor3','나무 방패':'sh1','철 방패':'sh2','성스러운 방패':'sh3','손도끼':'haxe','쌍날 단검':'twin','전쟁의 뿔':'horn','수정구':'orb1','마력의 오브':'orb2','별빛 오브':'orb3','혼등':'lan1','영혼 등불':'lan2','망령의 등불':'lan3','나무 토템':'tot1','뿔 토템':'tot2','정령 토템':'tot3'}, BIMGS={};
+const baseKey=it=>it.slot==='amulet'?'amu':it.slot==='ring'?([...String(it.name||'')].reduce((h,c)=>h+c.charCodeAt(0),0)%2?'ring2':'ring'):BASEIMG[it.base];   /* 반지는 이름에 따라 두 가지 모양 */
+function baseImg(k){ if(!k)return null; let e=BIMGS[k]; if(!e){ e=BIMGS[k]={ok:false,im:new Image()}; e.im.onload=()=>{ e.ok=true; clearTimeout(baseImg.t); baseImg.t=setTimeout(()=>{ iconCache.clear(); uiDirty=true; },60); }; e.im.src='img/base_'+k+'.webp'; } return e; }
+[...new Set(Object.values(BASEIMG)),'amu','ring','ring2'].forEach(baseImg);
 function itemIcon(it){
   if(isGem(it)){ const ge=gemImg(it), key=(it.jw?'J|':'G|')+it.gk+'|'+gemTier(it); let e=ge.ok?iconCache.get(key):null; if(e)return e;
     const cvs=document.createElement('canvas'); cvs.width=cvs.height=96; const c=cvs.getContext('2d');
     if(it.cd){ cardIcon(c,it,ge); } else if(ge.ok){ c.imageSmoothingQuality='high'; const gz=(!it.jw&&gemTier(it)===1)?77:96, go=(96-gz)/2; c.drawImage(ge.im,go,go,gz,gz); }   /* 하급 보석은 20% 작게 */ else { c.fillStyle=GEM_C[it.gk]||'#ccc'; c.globalAlpha=.7; c.beginPath(); c.arc(48,48,20,0,6.283); c.fill(); }
     e={cv:cvs,url:cvs.toDataURL()}; if(ge.ok)iconCache.set(key,e); return e; }   /* 그림이 아직 안 왔으면 임시 구슬(저장 안 함) → 도착하면 다시 그려요 */
   const ue=unqImg(it), uk=ue&&ue.ok?'U|'+(it.pk?pickImgKey(it):UNQIMG[it.name]):null;
-  const sge=it.sk&&it.gm?gemImg(it.gm):null, key=(uk||(it.slot+'|'+it.base+'|'+it.rar+(it.ep?'e':'')+(it.slot==='shield'?'|'+(it.oc||''):'')))+(it.sk?'|k'+(it.gm?(it.gm.jw?'j':'')+it.gm.gk+gemTier(it.gm):'0'):'');
+  const bk=uk?null:baseKey(it), be=baseImg(bk), sge=it.sk&&it.gm?gemImg(it.gm):null, key=(uk||((be&&be.ok?bk+'|':'')+it.slot+'|'+it.base+'|'+it.rar+(it.ep?'e':'')+(it.slot==='shield'?'|'+(it.oc||''):'')))+(it.sk?'|k'+(it.gm?(it.gm.jw?'j':'')+it.gm.gk+gemTier(it.gm):'0'):'');
   let e=iconCache.get(key); if(e)return e;
-  const cvs=document.createElement('canvas'); cvs.width=cvs.height=96; const c=cvs.getContext('2d');
-  c.translate(48,48); c.scale(2,2);
+  const cvs=document.createElement('canvas'); cvs.width=cvs.height=144; const c=cvs.getContext('2d'), draw=g=>{ if(be&&be.ok){ g.imageSmoothingQuality='high'; g.drawImage(be.im,-22,-22,44,44); } else drawIconBody(g,it); };   /* 좌표는 96 기준, 실제 칸은 144로 선명하게 */
+  c.scale(1.5,1.5); c.translate(48,48); c.scale(2,2);
   if(it.rar>=2){ const g=c.createRadialGradient(0,0,2,0,0,30); g.addColorStop(0,it.ep?'rgba('+EP_RGB+',.5)':it.rar===4?'rgba(255,60,110,.5)':it.rar===3?'rgba(240,180,70,.45)':'rgba(255,220,80,.32)'); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(-24,-24,48,48); }
   if(uk){ c.imageSmoothingQuality='high'; c.drawImage(ue.im,-24,-24,48,48); }
-  else if(it.rar===4){ const tc=document.createElement('canvas'); tc.width=tc.height=96; const g2=tc.getContext('2d'); g2.translate(48,48); g2.scale(2,2); drawIconBody(g2,it);
-    g2.setTransform(1,0,0,1,0,0); g2.globalCompositeOperation='source-atop'; g2.fillStyle='rgba(28,6,40,.5)'; g2.fillRect(0,0,96,96); c.save(); c.setTransform(1,0,0,1,0,0); c.drawImage(tc,0,0); c.restore(); }
-  else drawIconBody(c,it);
-  if(it.sk){ c.save(); c.setTransform(1,0,0,1,0,0); drawSock(c,it.gm,sge); c.restore(); }   /* 소켓: 아이템 가운데 어둡고 투명한 원 + 어두운 금빛 테두리, 박힌 보석은 반투명(빛나지 않게) */
+  else if(it.rar===4){ const tc=document.createElement('canvas'); tc.width=tc.height=144; const g2=tc.getContext('2d'); g2.translate(72,72); g2.scale(3,3); draw(g2);
+    g2.setTransform(1,0,0,1,0,0); g2.globalCompositeOperation='source-atop'; g2.fillStyle='rgba(28,6,40,.5)'; g2.fillRect(0,0,144,144); c.save(); c.setTransform(1,0,0,1,0,0); c.drawImage(tc,0,0); c.restore(); }
+  else draw(c);
+  if(it.sk){ c.save(); c.setTransform(1.5,0,0,1.5,0,0); drawSock(c,it.gm,sge); c.restore(); }   /* 소켓: 아이템 가운데 어둡고 투명한 원 + 어두운 금빛 테두리, 박힌 보석은 반투명(빛나지 않게) */
   e={cv:cvs,url:cvs.toDataURL()}; if(!sge||sge.ok)iconCache.set(key,e); return e;   /* 보석 그림이 아직 안 왔으면 저장 안 함 → 도착하면 다시 그려요 */
 }
 function cardIcon(c,it,ge){ if(ge.ok){ c.imageSmoothingQuality='high'; const h=92, w=Math.min(92,h*ge.im.width/ge.im.height); c.drawImage(ge.im,(96-w)/2,2,w,h); return; }
