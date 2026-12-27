@@ -483,3 +483,8 @@
 ## v0.8.0.1153 건물 창 A안 (커밋만, 푸시 대기)
 - 공통 틀: `bwWin(제목, 내용, fn)`, 그림 `bwHero(k, 지금Lv, 다음Lv)`/`bwArt`(배율 `BWS`), 줄 `bwRow`, 버튼 `bwGo`. 새 건물 창도 이걸로 만들기.
 - 적용: townInfo, labInfo, 장인의 집 건설 창. 남은 것: 장인의 집 본 화면(smithModal/smSwap), 도박장(casinoModal), 조합법(mineRecipes).
+
+## v0.8.0.1154 장인의 집 B, 도박장 B (커밋만, 푸시 대기)
+- 장인의 집: `smTabs`, `.fg`(화로) `.so`(고리 칸) `.srl`(옆으로 미는 줄). 도박장: `.cs-*` 전체 화면, 결과 처리는 `done()`/`flash()`로 정리. 레버·동전·이모지 삭제.
+- 창 쇠틀: 사용자 아이폰에서 `border-image` 틀이 안 보여서(원인 미확정) img/ui_fr_*.webp 8조각 배경 + translateZ(0)로 교체. 폰에서 보이는지 확인 필요. 홈 카드(#sTitle)는 예전 방식 그대로.
+- 대기: 가방·보관함 탭(장비품/기타) 시안 A 솟은 철판 / B 쇠 버튼 중 선택.
