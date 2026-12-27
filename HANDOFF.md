@@ -568,3 +568,6 @@
 - ALL_CAP 60→90. 보상은 waveXf로 나눠 합계 유지. 부하 PC 측정 2-1 기준 약 +19%, 실제 폰 미확인.
 - 비교: optKv/optSrc/optMap/cmpMark(showPop 끝에서 덧붙임). 무작위 500개로 표시 개수 대조, 어긋남 0. 반지는 cmpCur(레벨 낮은 쪽)과 비교.
 - 지도: .mapbar/.mn/.mch/.mpin/.mapx 새 CSS, 이모지(📍🔒🐉) 제거. 배너(renderStagePanel)는 그대로.
+
+## v0.8.0.1171 아이템 비교 창 정리
+- cmpMark(p,it): .w9h(착용 중 줄, sticky) .w9b(착용 옵션) .m9(위에 남는 이름). acts를 .pf로 옮긴 뒤에 불러야 높이가 맞음.
