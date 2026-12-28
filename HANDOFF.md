@@ -686,3 +686,6 @@
 
 ## v0.8.0.1200 물건 부수기
 사용자 선택: A(내 몸 + 스킬). 몬스터 몸으로는 안 부서짐. propHit(x,y,r,SKB): 큰 벽 -2, 나머지 한 번에. skIn = propHit + mobsIn (castSkill·necroCast·druidCast의 real 범위 판정에 사용), propLine = 번개 줄기, 투사체는 p.pt 0.04초마다. propBump: hp1짜리만, 0.08초마다 실제 이동량으로 판정. 협동 동료가 부순 것은 ng(보상 없음). 시험: /tmp/hm/t1201.py
+
+## v0.8.0.1201 강화 연출
+사용자 선택: B(하나씩 내리꽂기). enhPlay(m,ok,show): .enCv 캔버스(창 위 고정), 결과는 doEnh에서 저장까지 끝난 뒤 재생하므로 중간에 닫아도 안전. 예전 enhFx 삭제(.efx.ok/.no CSS는 미사용으로 남음). 흔들림은 circ.style.translate, 가로 화면 크기는 CSS scale .5.
