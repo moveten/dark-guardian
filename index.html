@@ -1088,6 +1088,9 @@ body.land #bBas{position:absolute;width:calc(var(--u) + 4px);height:calc(var(--u
 #sty .sp{height:min(44vh,60vw);display:flex;align-items:flex-end;transition:opacity .2s}
 #sty .sp img{height:100%;width:auto;max-width:48vw;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.7));animation:stIn .25s ease-out}
 #sty .sp.off{opacity:.36}
+#sty.dyA .sp.r img{transform:scaleX(-1) translateY(9%) rotate(7deg);filter:saturate(.45) brightness(.72) drop-shadow(0 4px 10px rgba(0,0,0,.7))!important}
+
+#sty.big .sp{height:auto;--u:min(44vh,60vw)}#sty.big .sp img{max-width:none}#sty.big .sp.l img{height:calc(var(--u)*.66)}#sty.big .sp.r{margin-left:-20vw}#sty.big .sp.r img{height:calc(var(--u)*var(--fz,1))}
 #sty .sp.no{visibility:hidden}
 #sty.say .sp.r img{animation:stBob .45s ease-in-out infinite}   /* 말하는 그림이 없는 NPC: 글자가 나오는 동안 살짝 들썩 */
 @keyframes stBob{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-5px)}}
@@ -1927,7 +1930,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1194</div>
+    <div class="ver" id="verT">v0.8.0.1195</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4982,7 +4985,7 @@ function killMob(m){
   if(m.gmb)gmDeathStart(m);   /* 거인왕: 천천히 쓰러져 절벽 아래로 가라앉는 연출 */
   if(m.rk==='cas'&&m._cdr)casDeathStart(m);   /* 수문장: 비틀거리다 한쪽 무릎을 꿇고 서서히 잿빛으로 */
   if(m.boss){ { const c=G.castle; if(c){ if(G.phase==='lose'&&!G.endShown&&c.hp<=0){ c.hp=Math.max(1,Math.round(c.max*.02)); G.lostCastle=false; G.lostBoss=false; announce('🏰 성이 간신히 버텼어요!','#9fe08a'); } c.inv=true; } }   /* 우두머리를 쓰러뜨린 순간 성도 무적 (그 직전 1.5초 안에 성이 무너졌어도 처치가 우선) */
-    G.phase='clear'; if(!me.dead)voice('win'); G.clearT=CLEAR_T; me.god=Math.max(me.god||0,CLEAR_T+5); me.poison=0; if(!me.dead)addNum(me.x,me.y-50,'🛡️ 무적','#9fd0ff',true); for(const o of G.mobs) if(o!==m)o.dead=true; banner('우두머리 처치!',`${CLEAR_T}초 안에 전리품을 주워 보세요`); if(G.gobRoll&&G.mode!=='guest')later(1.3,()=>{ if(G.inGame&&G.phase==='clear')gobSpawn(); }); }
+    G.phase='clear'; if(!me.dead)voice('win'); G.clearT=CLEAR_T; me.god=Math.max(me.god||0,CLEAR_T+5); me.poison=0; if(!me.dead)addNum(me.x,me.y-50,'🛡️ 무적','#9fd0ff',true); for(const o of G.mobs) if(o!==m)o.dead=true; if(G.dy)G.dyBan=1; else clearBan(); if(G.gobRoll&&G.mode!=='guest')later(1.3,()=>{ if(G.inGame&&G.phase==='clear')gobSpawn(); }); }
 }
 
 /* ================= KILL / LOOT / XP ================= */
@@ -5029,7 +5032,7 @@ function dropItem(it,x,y){
   if(gmA)cy=Math.max(oy,GM_CLIFF+24+d*.85);   /* 거인왕 전장: 고르무스가 절벽 위에 서 있어서, 퍼지는 중심을 절벽 앞쪽으로 옮겨 둥글게 다 보이게 */
   x=ox+Math.cos(a)*d*1.25; y=cy+Math.sin(a)*d*.85;
   if(gmA)y=Math.max(y,GM_CLIFF+24);   /* 거인왕 전장: 절벽 위(못 가는 곳)에 떨어지지 않게 */
-  ground.push({it,x:clamp(x,20,WW-20),y:clamp(y,20,WH-20),t:0,ox,oy});
+  ground.push({it,x:clamp(x,20,WW-20),y:clamp(y,20,WH-20),t:0,ox,oy}); if(G.dy){ const g=ground[ground.length-1]; g.dyh=1; g.t=-1e4; }
   G.stDrops=(G.stDrops||0)+1;
   if(it.rar>=2){ if(it.rar>=3)toast('아이템이 떨어졌습니다!',rcol(it),'drop',it.rar>=4); sfx('rare'); G.flash=Math.max(G.flash||0,it.rar>=3?.5:.2); }
   /* 레어 이상 고리·빛 연출은 아이템이 땅에 닿는 순간(dropLandFx)에 나와요 */
@@ -5653,7 +5656,22 @@ function cpsBake(c){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const p of c.ps){ co
   const z=Math.min(2,ZOOM*DPR), w=x1-x0, h=y1-y0, cv=document.createElement('canvas'); cv.width=Math.ceil(w*z); cv.height=Math.ceil(h*z); const g=cv.getContext('2d'); g.setTransform(z,0,0,z,-(c.x+x0)*z,-(c.y+y0)*z); c.t=50; cpsDraw(c,g);
   DBR.push({cv,x:c.x+x0,y:c.y+y0,w,h,t:0,b:c.e===2}); const cap=G.lowFx?DBK.lo:DBK.max; let n=0; for(const d of DBR)if(!d.b)n++; while(n>cap){ DBR.splice(DBR.findIndex(d=>!d.b),1); n--; } }
 function cpsFloor(){ if(BLD.length)bloodDraw(); for(const d of DBR){ if(d.x>camX+VW/ZOOM||d.x+d.w<camX||d.y>camY+VH/ZOOM||d.y+d.h<camY)continue; const a=d.b?1:Math.min(1,(DBK.s-d.t)/3); if(a<=0)continue; ctx.globalAlpha=a; ctx.drawImage(d.cv,d.x,d.y,d.w,d.h); } ctx.globalAlpha=1; }
-function corpseFx(m){ bloodFx(m); if(m.boss){ if(!bossShat(m))bossAsh(m); return; } if(m.gob||m.ore||m.dev||m.gmc||m.gmo||m.gmp||m.obj||m.scare)return;
+/* ===== 우두머리의 마지막 말: 처치 뒤 대사가 남아 있으면 바로 부서지지 않고 주저앉아 말한 다음 부서져요 (혼자 할 때, 대사를 처음 볼 때만) ===== */
+function dyHold(m){ const id=G.stg&&G.stg.id; if(G.mode!=='solo'||G.coop||(m.rk&&m.rk!=='awk')||m.gmb||m.fake||!m._shc||!id||!STORY[id]||!STORY[id].post||!me||!me.tut||storySeen(storyKey(id,'post'))||G.train||G.mine)return false;
+  G.dy={m,t0:T,cv:dyArt(m),end:0,h:m._shc.h}; G.shake=Math.max(G.shake,.7); dustFx(m.x,m.y+m.r*.5,m.r*2,G.lowFx?5:10); later(.42,()=>{ if(G.dy){ dustFx(m.x,m.y+m.r*.5,m.r*2.2,G.lowFx?6:12); G.shake=Math.max(G.shake,.5); sfx('slam'); } }); return true; }
+function dyArt(m){ const c=m._shc, im=c.im, sx=c.fr?c.fr[0]:0, sw=c.fr?c.fr[1]:im.width, sh=c.fr?c.fr[2]:im.height, cv=document.createElement('canvas'); cv.width=sw; cv.height=sh; const g=cv.getContext('2d'); g.drawImage(im,sx,0,sw,sh,0,0,sw,sh); g.globalCompositeOperation='source-atop'; g.fillStyle='rgba(14,8,10,.3)'; g.fillRect(0,0,sw,sh);
+  const bk=(G.stg&&G.stg.bs)||'mob_'+SPRN[m.type], k=uiIm('floor_crack.webp'), gl=uiIm('hunt_crack.webp'); if(BSHAT[bk]&&k){ for(const [x,y,z,a] of [[.52,.4,.95,.4],[.36,.7,.7,2.1],[.68,.72,.7,4]]){ g.save(); g.translate(sw*x,sh*y); g.rotate(a); g.drawImage(k,-sh*z/2,-sh*z/2,sh*z,sh*z); if(gl&&/2_2|3_1/.test(bk)){ g.globalAlpha=.55; g.globalCompositeOperation='source-atop'; g.drawImage(gl,0,512,512,512,-sh*z/2,-sh*z/2,sh*z,sh*z); } g.restore(); } }
+  return cv; }
+function dyDraw(){ const D=G.dy, m=D.m, q=T-D.t0, u=clamp((q-.12)/.32,0,1), e=u*u, fl=m._shf===undefined?1:m._shf, h=D.h, w=h*D.cv.width/D.cv.height, X=m._shx, Y=m._shy+h*.12, st=q<.12?Math.sin(q*60)*3:0, b=Math.sin(q*2.1)*.012, tr=q>.5&&(q%1.7)<.16?Math.sin(q*70)*1.6:0;
+  const S=shIm(); ctx.globalAlpha=.75; ctx.drawImage(S,X-w*.5,Y-w*.17-4,w,w*.32); ctx.globalAlpha=1;
+  /* 다리 쪽이 접히며 내려앉는 모습: 아래 24%를 눌러 접고 윗몸은 앞으로 숙여요 */
+  const im=D.cv, H=im.height, cut=.7, k=h/H, low=h*(1-cut)*(1-.52*e); ctx.save(); ctx.translate(X+st+tr,Y); ctx.scale(fl,1); ctx.drawImage(im,0,H*cut,im.width,H*(1-cut),-w/2-w*.03*e,-low,w*(1+.06*e),low+.5);
+  ctx.translate(0,-low+1); ctx.rotate((.13*e+b)); ctx.scale(1,1-b); ctx.drawImage(im,0,0,im.width,H*cut+1,-w/2,-h*cut,w,h*cut+1); ctx.restore();
+  { if(Math.random()<.18)parts.push({x:X+rand(-.3,.3)*w,y:Y-rand(.1,.7)*h,vx:rand(-10,10),vy:rand(10,40),g:240,t:0,life:rand(.5,.9),col:(BSHAT[(G.stg&&G.stg.bs)||'mob_'+SPRN[m.type]]||['#6a5a52','#3a302c'])[Math.random()*2|0],r:rand(1.4,3)}); } }
+function dyGo(){ const D=G.dy; if(!D||D.end)return; D.end=1; const m=D.m; G.dy=null; { let k=0; for(const g of ground)if(g.dyh){ g.dyh=0; g.t=-.12-.07*k++; } }   /* 전리품은 부서지는 순간 쏟아져요 */ G.dyC={x:m.x,y:m.y,t:T}; if(!bossShat(m))bossAsh(m); G.shake=Math.max(G.shake,1); sfx('slam'); sfx('boss'); }
+/* 카메라: 말하는 동안 보스가 화면 위쪽 1/3에 오게 */
+function dyCam(){ const D=G.dy, C=G.dyC; if(D){ const u=clamp((T-D.t0-.25)/.7,0,1); return u*u*(3-2*u); } if(C){ const e=stS?0:(C.r==null?(C.r=T):0,T-C.r), u=1-clamp(e/.6,0,1); if(u<=0){ G.dyC=null; return 0; } return u*u*(3-2*u); } return 0; }
+function corpseFx(m){ if(m.boss){ if(!m.gmb)bloodFx(m); if(dyHold(m))return; if(!bossShat(m))bossAsh(m); return; } bloodFx(m); if(m.gob||m.ore||m.dev||m.gmc||m.gmo||m.gmp||m.obj||m.scare)return;
   const lo=G.lowFx, E=m.elite||m.gmg||m.leg?1:0, a=m.sqa!=null?m.sqa:m.fa!=null?m.fa+Math.PI:Math.random()*6.283, dx=Math.cos(a), dy=Math.sin(a), C=CPB[m.type]||CPB[2], c=cpsArt(m), w=c?c.w:m.r*2.4, h=c?c.h:m.r*3.2; let now=0; for(const q of CPS)now+=q.ps.length;
   if(c){ const cap=lo?CPN.lo:CPN.max, left=cap-now, fl=c.fl; let N=E?(lo?14:26):lo?6:now>150?8:12; if(N>left)N=E?(lo?8:14):3; if(now>cap*1.6)for(let k=0;k<CPS.length&&now>cap;k++)if(CPS[k].t>.4&&!CPS[k].e){ now-=CPS[k].ps.length; CPS.splice(k--,1); }
     const R=shardSet(c.im,0,c.im.width,c.im.height,N), sc=h/c.im.height; c.sc=sc; c.t=0; c.dx=dx; c.dy=dy; c.e=E; c.L=E?99:CPT; const P=c.ps=[], pw=E?1.12:1; if(R.q.length)CPS.push(c);
@@ -6685,6 +6703,8 @@ const tutSt=k=>(k===4&&me&&me.hc)?TUTS_HC4:TUTS[k];
    - 캐릭터마다 처음 한 번만 (me.tut.sg[키]=1, '건너뛰기'를 눌러도 본 것으로 침). 키: 스테이지id+'a'(시작) / 'z'(끝)
    - 시작 대화는 혼자 하기에서만(멈추고 보여줌), 끝 대화(보스 처치 직후)는 협동에서도 보임(게임은 안 멈추고 화면 아래쪽에만 표시)
    - 대사 정의: [화자키, 내용, (나레이션일 때 오른쪽에 보여줄 화자)] · 화자 me = 내 캐릭터, nar = 나레이션 */
+/* 대사 그림 크기: 우두머리는 주인공보다 크게 (주인공 = .66). 값 = 보이는 키 ÷ 그림 속 몸 비율 */
+const STBIG=(()=>{ const o={}, A=(z,l)=>{ for(const [k,b] of l)o[k]=+(z/b).toFixed(3); }; A(.84,[['gk',.95],['ml',.95],['iz',.92],['fr',.94],['sk',.93],['sn',.94],['ni',.91],['awk',.94],['awk2',.88],['awk3',.96]]); A(.93,[['mg',.91],['kg',.95],['bz',.89],['azz',.96],['dl',.92],['rg',.97]]); A(1,[['ig',.95],['tr',.93],['cas',.84],['cas2',.84],['cas3',.84],['gm',.99]]); return o; })();
 const STSP={
  gk:{n:'그라크',t:'묘지기',img:'img/mob_grak.png',c:'#c9b48a'},
  ar:{n:'방패 근위대장',t:'우리 성의 정예',img:'img/ally7_royal.png',c:'#9fd0ff'},   /* 7스테이지: 우리 편 정예 (시작 대화에 잠깐 출연) */
@@ -7036,13 +7056,16 @@ function storyShow(i){ const S=stS; if(!S)return; S.i=i; const ln=S.ls[i], sp=ln
   const L=el.querySelector('.sp.l'), R=el.querySelector('.sp.r'), li=L.firstElementChild, ri=R.firstElementChild, ms='img/hero_'+ch.cls+'.png';
   if(li.getAttribute('src')!==ms)li.src=ms; L.classList.toggle('off',!me0);
   const f=S.foe&&STSP[S.foe]; R.classList.toggle('no',!f); if(f){ if(ri.getAttribute('src')!==f.img)ri.src=f.img; ri.style.filter=f.f?f.f+' drop-shadow(0 4px 10px rgba(0,0,0,.7))':''; R.classList.toggle('off',me0||nar&&false); }
+  { if(S.big==null)S.big=S.ls.some(l=>STBIG[l[0]]||STBIG[l[2]]); el.classList.toggle('big',S.big); if(S.big&&S.foe)R.style.setProperty('--fz',STBIG[S.foe]||.68); }   /* 한 이야기 안에서는 주인공 크기가 바뀌지 않게 */
   S.full=ln[1]; S.n=0; $('#stA').textContent=''; $('#stB').textContent=S.full; $('#stGo').classList.add('hid'); $('#stAsk').hidden=true; $('#sty').classList.remove('asking'); $('#stPg').textContent=(i+1)+' / '+S.ls.length;
+  { const lastFoe=S.kind==='post'&&!S.ls.slice(i).some(l=>l[0]!=='nar'&&l[0]!=='me'); if(G.dy&&S.kind==='post'&&lastFoe&&nar)dyGo(); el.classList.toggle('dyA',S.kind==='post'&&!!G.dy); if(S.kind==='post'&&!G.dy&&G.dyC)R.classList.add('no'); }   /* 보스의 말이 끝나고 해설이 나오는 순간 부서져요 */
   storyBox(); clearInterval(stTm); stTm=setInterval(storyTick,32); }
 function storyBox(){ const b=$('#sty .sbox'); if(b)$('#sty').style.setProperty('--sbh',b.offsetHeight+'px'); }
 function storyTick(){ const S=stS; if(!S){ clearInterval(stTm); return; } S.n=Math.min(S.full.length,S.n+1); $('#stA').textContent=S.full.slice(0,S.n); $('#stB').textContent=S.full.slice(S.n); if(S.n>=S.full.length){ clearInterval(stTm); $('#sty').classList.remove('say'); if(S.ask&&S.i>=S.ls.length-1){ $('#stYes').textContent=(S.lb&&S.lb[0])||'수락'; $('#stNo').textContent=(S.lb&&S.lb[1])||'나중에'; $('#stAsk').hidden=false; $('#sty').classList.add('asking'); } else $('#stGo').classList.remove('hid'); } }
 function storyNext(){ const S=stS; if(!S)return; if(S.n<S.full.length){ S.n=S.full.length; storyTick(); return; } sfx('ui'); if(S.i+1>=S.ls.length){ if(!S.ask)storyEnd(); } else storyShow(S.i+1); }
 function storySkip(){ if(stS){ sfx('ui'); storyEnd(); } }
-function storyClose(){ const S=stS; clearInterval(stTm); stS=null; const el=$('#sty'); if(el){ el.hidden=true; el.classList.remove('nar','nb','rt','say'); } if(S&&S.pz)G.paused=G.mode==='solo'&&!$('#sheet').hidden; return S; }
+const clearBan=()=>banner('우두머리 처치!',`${CLEAR_T}초 안에 전리품을 주워 보세요`);
+function storyClose(){ if(G.dyBan&&stS&&stS.kind==='post'){ G.dyBan=0; if(G.inGame&&G.phase==='clear')later(.3,clearBan); } if(G.dy&&stS&&stS.kind==='post')dyGo(); const S=stS; clearInterval(stTm); stS=null; const el=$('#sty'); if(el){ el.hidden=true; el.classList.remove('nar','nb','rt','say','dyA','big'); } if(S&&S.pz)G.paused=G.mode==='solo'&&!$('#sheet').hidden; return S; }
 /* 스토리 다시 보기: 버튼을 누르면 '시작하기'에 NEW가 붙고, 그 스테이지를 시작하면 처음처럼 모든 대화(시작·페이즈·끝)가 다시 나와요. 한 번 더 누르면 취소 */
 let storyRe=null;
 function storyReUi(){ const S=STAGES[selStage], on=!!(S&&storyRe===S.id); if(!on)storyRe=null; const b=$('#bSolo'); if(b)b.innerHTML='시작하기'+(on?' <span class="newb">NEW</span>':''); }
@@ -8716,7 +8739,7 @@ zones.push=function(...a){ if(G.train)for(const z of a)if(z&&z.sk==null)z.sk=TR.
 const TR_CN=[0,-480];   /* 반격 허수아비: 중심에서 위로 480 */
 const TR_D=45.25, TR_POS=[[-320,0],[320,0],[320-TR_D,-TR_D],[320+TR_D,-TR_D],[320-TR_D,TR_D],[320+TR_D,TR_D]];   /* 왼쪽 1기 · 오른쪽 X자 5기(반경 64) */
 /* 7스테이지 전용 상태를 한곳에서 모두 비움 — 새 상태(G.gm…)를 만들면 여기에도 꼭 추가 */
-function gmWipe(){ G.bin=null; G.lgp=null; G.legW=null; G.leg=null; G.goneM=null; G.biCr=null; biY=0; { const e=$('#banner'); if(e)e.classList.remove('biT'); } G.props=[]; CPS.length=0; RAIN.length=0; DBR.length=0; BLD.length=0; G.amb=null; G.gmDeath=null; G.gmArena=0; G.gmTel=[]; G.gmB=null; G.gmCut=null; G.gmFl=[]; G.gmc=null; G.gal=[]; G.galDone=0; G.gmTomb=[]; G.gmRock=[]; G.rift=null; G.gmDoor=null; G.gmDoorT=0; G.gmStones=null; G.gmRuins=null; G.gmDw=null; G.gmCnTip=0; G.gmKills=0; G.gmDone=0; G.gmPen=0; G.gmSp=null; }
+function gmWipe(){ G.dy=null; G.dyBan=0; G.dyC=null; G.bin=null; G.lgp=null; G.legW=null; G.leg=null; G.goneM=null; G.biCr=null; biY=0; { const e=$('#banner'); if(e)e.classList.remove('biT'); } G.props=[]; CPS.length=0; RAIN.length=0; DBR.length=0; BLD.length=0; G.amb=null; G.gmDeath=null; G.gmArena=0; G.gmTel=[]; G.gmB=null; G.gmCut=null; G.gmFl=[]; G.gmc=null; G.gal=[]; G.galDone=0; G.gmTomb=[]; G.gmRock=[]; G.rift=null; G.gmDoor=null; G.gmDoorT=0; G.gmStones=null; G.gmRuins=null; G.gmDw=null; G.gmCnTip=0; G.gmKills=0; G.gmDone=0; G.gmPen=0; G.gmSp=null; }
 function gmArenaClear(){ gmWipe(); if(!G.mine)worldSet(null); }   /* 광산·훈련장 들어갈 때 7스테이지 아레나 흔적 한 번 더 정리 */
 function startTraining(){
   if(!rsLab()||G.inGame||!selId)return; if(hcDead(loadChar(selId)))return;
@@ -11220,13 +11243,13 @@ function drawDark(t,pass){   /* 바닥에만 어둠을 덮어요 (몹·플레이
     ctx.restore();
   }
 }
-function render(t){ const k=binCam(); if(!k){ render0(t); return; } const z=ZOOM; ZOOM=z*(1+.2*k); try{ render0(t); }finally{ ZOOM=z; } }
+function render(t){ const k=Math.max(binCam(),G.dy||G.dyC?dyCam()*.5:0); if(!k){ render0(t); return; } const z=ZOOM; ZOOM=z*(1+.2*k); try{ render0(t); }finally{ ZOOM=z; } }
 function render0(t){
   blockTick(0);   /* 회복 봉쇄: 그리기 전에 한 번 더 잠금 */
   ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle='#070605'; ctx.fillRect(0,0,cv.width,cv.height);
   if(!me)return;
   const vw=VW/ZOOM, vh=VH/ZOOM;
-  { const cf=G.gmCut&&G.gmCut.cam, bk=cf?0:binCam()*.8, fx=cf?cf.x:me.x+(bk?(G.bin.m.x-me.x)*bk:0), fy=cf?cf.y:me.y+(bk?(G.bin.m.y-20-me.y)*bk:0), tx=vw>=WW?(WW-vw)/2:clamp(fx-vw/2,0,WW-vw), ty=vh>=WH?(WH-vh)/2:clamp(fy-vh/2,0,WH-vh), dtc=t-_camT; _camT=t;
+  { const cf=G.gmCut&&G.gmCut.cam, bk=cf||!G.bin?0:binCam()*.8, dk=G.dy||G.dyC?dyCam():0, dm=dk?(G.dy?G.dy.m:G.dyC):null, fx=cf?cf.x:me.x+(bk?(G.bin.m.x-me.x)*bk:0), fy0=cf?cf.y:me.y+(bk?(G.bin.m.y-20-me.y)*bk:0), fxd=dm?fx+(dm.x-fx)*dk:fx, fy=dm?fy0+(dm.y-50+vh*.2-fy0)*dk:fy0, tx=vw>=WW?(WW-vw)/2:clamp(fxd-vw/2,0,WW-vw), ty=vh>=WH?(WH-vh)/2:clamp(fy-vh/2,0,WH-vh), dtc=t-_camT; _camT=t;
     if(!_camOk||dtc<0||dtc>.5||Math.hypot(tx-camX,ty-camY)>260){ camX=tx; camY=ty; _camOk=true; } else { const k=1-Math.exp(-dtc*14); camX+=(tx-camX)*k; camY+=(ty-camY)*k; } }
   let shx=0,shy=0; if(G.shake>0){ const a=G.shake*8, d=G.shd&&T<(G.shdT||0)?G.shd:null;
     if(d){ const w=.55+Math.random()*.45; shx=d[0]*a*w+rand(-1,1)*a*.35; shy=d[1]*a*w+rand(-1,1)*a*.35; }   /* 때린 방향으로 밀렸다 돌아옴 */
@@ -11248,6 +11271,7 @@ function render0(t){
   if(G.gmCut){ actors.push({y:GM_ARENA.y-20,f:()=>drawGmCut(t,0)}); actors.push({y:99999,f:()=>drawGmCut(t,1)}); }   /* 솟는 거인왕은 바닥선에 맞춰 캐릭터·정예 뒤로, 유물 연출만 맨 위 */
   if(G.gmTel&&G.gmTel.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm)actors.push({y:-1,f:()=>drawGmTel()});
   if(G.ash)for(const D of G.ash)actors.push({y:D.wy,f:()=>drawAsh(D)});   /* 우두머리가 재로 흩어짐 */
+  if(G.dy)actors.push({y:G.dy.m.y,f:dyDraw});
   if(G.casDeath&&G.stg&&G.stg.raid===3)actors.push({y:G.casDeath.y,f:()=>drawCasDeath()});   /* 수문장 쓰러짐 */
   if(G.gmTomb&&G.gmTomb.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm)for(const z of G.gmTomb)actors.push({y:z.y,f:()=>drawGmTomb(z)});
   if(me&&!me.dead&&(me.bnBar!=null||T-(me.bnBrk||-9)<.5))actors.push({y:me.y+3,f:()=>drawBoneBar()});   /* 늑골 흉갑 뼈의 장막 */
@@ -11301,7 +11325,7 @@ function step(now){
   if(bannerT>0){bannerT-=dt; if(bannerT<=0){$('#banner').style.opacity=0; notePos();}}
   AUD.setMood(G.inGame?(G.phase==='boss'?'boss':G.phase==='wave'?'battle':'calm'):'calm');
   if(!me||!G.inGame){ if(me&&G.phase!=='title'&&G.phase!=='lobby')render(T); else {ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#070605';ctx.fillRect(0,0,cv.width,cv.height);} return; }
-  if(G.phase!=='clear')G.stT=null; else if(!G.stZ&&!stS&&!tutS){ if(G.stT==null)G.stT=T; if(T-G.stT>=2.2){ G.stZ=1; storyRun('post'); } }   /* 보스 처치 2.2초 뒤(쓰러지는 연출을 본 다음) 끝 대화 (혼자: 멈춤 / 협동·게스트: 안 멈춤) */
+  if(G.phase!=='clear')G.stT=null; else if(!G.stZ&&!stS&&!tutS){ if(G.stT==null)G.stT=T; if(T-G.stT>=(G.dy?1.25:2.2)){ G.stZ=1; if(!storyRun('post')&&G.dy)dyGo(); } }   /* 보스 처치 2.2초 뒤(쓰러지는 연출을 본 다음) 끝 대화 (혼자: 멈춤 / 협동·게스트: 안 멈춤) */
   if(!G.paused){
     G.runT=(G.runT||0)+rdt;   /* 클리어 시간은 배속과 상관없이 실제 시간 */
 
@@ -11331,6 +11355,7 @@ function step(now){
   }
   for(let i=parts.length-1;i>=0;i--){const p=parts[i]; p.t+=dt; if(p.g)p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; const dm=p.dm||.9; p.vx*=dm; p.vy*=dm; if(p.t>=p.life)parts.splice(i,1);}
   for(let i=nums.length-1;i>=0;i--){nums[i].t+=dt; if(nums[i].t>.9)nums.splice(i,1);}
+  if(G.dy&&!stS&&!G.paused&&T-G.dy.t0>4){ dyGo(); if(G.dyBan){ G.dyBan=0; clearBan(); } }   /* 대사가 못 열려도 전리품은 꼭 나와요 */
   if(G.bin&&!G.paused)binTick(dt); if(G.lgp&&!G.paused)legLeapTick(dt); if(G.leg&&G.mode==='guest')G.leg.t-=dt; if(CPS.length)cpsTick(dt); if(DBR.length)dbrTick(dt); if(BLD.length)bloodTick(dt); if(RAIN.length)rainTick(dt);
   for(let i=efx.length-1;i>=0;i--){efx[i].t+=dt; if(efx[i].t>=efx[i].life)efx.splice(i,1);}
   for(const g of ground)g.t+=dt;

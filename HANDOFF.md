@@ -663,3 +663,7 @@
 
 ## v0.8.0.1194 마을 풍차 날개 수정
 - 원인: .ml 클래스가 두 곳에서 쓰여(1282줄 근처의 transition:transform .3s) 마을을 다시 그릴 때 날개가 미끄러짐. 날개를 .mlb로 바꾸고 처음부터 millTf로 각도를 넣음. 시험 /tmp/hm/mill.py.
+
+## v0.8.0.1195 우두머리의 마지막 말
+- G.dy={m,t0,cv,h}: dyHold(corpseFx) → dyDraw → dyGo(해설 줄이 나오거나 대사가 닫힐 때, 4초 안에 대사가 안 열리면 자동). 삼남매·카스텔·고르무스 제외. 전리품은 g.dyh로 숨겼다가 dyGo에서 t=-.12부터 차례로. 처치 배너 clearBan은 대사 뒤.
+- 대사 그림 크기 STBIG, #sty.big. 카메라 dyCam. 시험 /tmp/hm/t1195.py, t1195b.py.
