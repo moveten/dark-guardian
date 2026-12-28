@@ -647,3 +647,8 @@
 - 등장 장면: G.bin={m,t,hit,roar,z}, 시간표 BI. binStart/binTick(step)/binFloor/binMob/binDark/binCam(render가 ZOOM을 잠시 키움)/binTitle(#banner.biT, biY). 자세는 m.biP. 바닥 자국 G.biCr + img/floor_crack.webp. 떨어지는 중 무적 binAir. gmWipe에서 정리.
 - 협동 게스트: 카스텔이 처음 보일 때(체력 100%) binStart. 흉내 시험 /tmp/hm/g1190.py 통과, 실제 두 기기 시험은 안 함.
 - 다음: 삼남매·각성 그림자·고르무스 등장도 같은 틀로. 처치 뒤 대사가 부서진 뒤 나오는 문제, 카스텔 수비대(leg) 연출 개선 제안 중.
+
+## v0.8.0.1191 카스텔 군단 새 단장
+- 군단: LGM(행군)·XBM(석궁병)·xbMove·legLeap(G.lgp 뛰어오르기/착지)·drawLeg(걷기 시트 leg_*_walk2.webp, 도구 /tmp/hm/bosspup.py)·drawLegTel·ballFx/boltFx·legWheels(G.legW).
+- 협동: snapMobs 표시 2048=카스텔 숨음, 4096=마나 흡수 예고, 8192=구르기. 병사 a[6]=1 방어 오라. 이벤트 lk(병사 죽음)·lb(화살 박힘)·lz(발리스타 발사). gonePick: 사라진 몹을 잠시 기억해 게스트에서도 파편을 그림. 시험 /tmp/hm/t1191.py(두 화면 연결 흉내), 실제 두 기기 시험은 안 함.
+- 다음 후보: 보스 처치 뒤 대사 → 부서지기 순서, 삼남매·각성 그림자·고르무스 등장.
