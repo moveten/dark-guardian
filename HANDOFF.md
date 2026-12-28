@@ -652,3 +652,7 @@
 - 군단: LGM(행군)·XBM(석궁병)·xbMove·legLeap(G.lgp 뛰어오르기/착지)·drawLeg(걷기 시트 leg_*_walk2.webp, 도구 /tmp/hm/bosspup.py)·drawLegTel·ballFx/boltFx·legWheels(G.legW).
 - 협동: snapMobs 표시 2048=카스텔 숨음, 4096=마나 흡수 예고, 8192=구르기. 병사 a[6]=1 방어 오라. 이벤트 lk(병사 죽음)·lb(화살 박힘)·lz(발리스타 발사). gonePick: 사라진 몹을 잠시 기억해 게스트에서도 파편을 그림. 시험 /tmp/hm/t1191.py(두 화면 연결 흉내), 실제 두 기기 시험은 안 함.
 - 다음 후보: 보스 처치 뒤 대사 → 부서지기 순서, 삼남매·각성 그림자·고르무스 등장.
+
+## v0.8.0.1192 바닥 불 새 단장
+- drawFires → fireDraw(f,t). img/fire_ground.webp(120×170, 가로 12동작 × 세로 3종류, 만든 도구 /tmp/hm/fire/art.py, 원본 fx_gm_flame.png). 불 26개에서 시험 환경 1.4ms.
+- 만들다 둔 것: 보스 처치 뒤 마지막 대사(주저앉기 → 대사 → 부서지기) 시안 /tmp/hm/dy_wip.py, 영상 /tmp/hm/dyv.py.
