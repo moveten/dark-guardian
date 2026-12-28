@@ -679,3 +679,7 @@
 ## v0.8.0.1198 옛 창 37개 새 단장
 - modal() 끝에서 mdSkin(m): <h3>로 시작하는 창을 .q-h/.q-b/.q-ft로 나눠 담고 .irn.qq.olm.stx를 붙임. 이모지 제거(MD_EM). 새 창은 qWin을 쓸 것.
 - 시험 /tmp/hm/all37.py(37개 전부 띄워 넘침 검사), t1198.py(버튼 동작).
+
+## v0.8.0.1199 웅덩이 밟은 표시
+- poolIn(h,x,y): 발 위치(y+14) 기준 납작한 타원. me.pool = 지금 밟은 웅덩이(없으면 null). poolSink/poolStep, h.on = 밝아진 정도. img/pool2.webp(도구 /tmp/hm/pool/gen2.py). img/pool.webp는 이제 안 씀.
+- 자동 사냥의 용암 피하기(inLava, lavaSteer)는 일부러 예전처럼 조금 넓은 원을 그대로 씀.
