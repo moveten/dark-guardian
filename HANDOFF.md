@@ -672,3 +672,6 @@
 - G.bin.k = cas/awk/sib, 시간표 BIC/BIA/BIB(BI는 Proxy). binAwk, binSibT, binMob2, binRise(바닥에서 솟기), binPool, binEye, 번개 efx 'zapv'. 삼남매는 VX±104에 모였다가 BIB.go~re 사이에 사라지고 m.bgo 자리에서 다시 나타남(미끄러지는 이동은 사용자가 싫어해서 뺌).
 - 고르무스는 원래 gmCut 등장 장면이 있어 그대로 둠. 시험 /tmp/hm/t1196.py(세 보스, 혼자·참가자).
 - 다음: 옛 창 정리(배속·AUTO 해금, 스마트 정리, 초기화 확인).
+
+## v0.8.0.1197 둘째의 번개
+- zapAt/zapDraw/zapGround, img/fx_bolt.webp(260×640 5종, 만든 도구 /tmp/hm/bolt/gen.py). 화면 전체 섬광은 한 번만(G.bin.fl).
