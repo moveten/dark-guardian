@@ -596,3 +596,6 @@
 - 그림 img/tel_blood.webp(384px 3×3칸: 테두리/바깥선/얼룩 × 작은/중간/큰 원), tel_stain.webp(이음새 없는 얼룩). tTint로 색마다 물들여 TBT/TBP에 보관. 그림이 없으면 telDisc0(예전 원).
 - 화살비: arrowFx의 y가 목표 y-340이면 RAIN에 넣어 1초에 맞춰 떨어짐(협동 참가자도 같은 신호). bombFx는 RAIN 자리면 흙먼지만.
 - 공격 예고 시안 B(새긴 홈)는 채택 안 됨.
+
+## v0.8.0.1178 정예 파편 강화
+- corpseFx: 조각 수 한도 CPN(420/저사양 170). 넘치면 새 몹은 2조각으로 줄이고, 0.4초 지난 시체만 지움. cpsDraw는 setTransform으로 좌표만 바꿔 그림. telWarm이 예고 무늬를 미리 물들임.
