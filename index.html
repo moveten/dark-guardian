@@ -1906,7 +1906,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1183</div>
+    <div class="ver" id="verT">v0.8.0.1184</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5528,13 +5528,30 @@ function bossShat(m){ const c0=m._shc, bk=(G.stg&&G.stg.bs)||'mob_'+SPRN[m.type]
   CPS.push({sc,th:h*BSH.thick,sr:bw*.62,x:m._shx,y:m.y+m.r*.5+h*.12,w,h,fl,dx:0,dy:0,t:0,e:2,L:99,ps:P,hold:.12});
   dustFx(m.x,m.y+m.r*.4,m.r*2.4,lo?6:12); later(.6,()=>{ dustFx(m.x,m.y+m.r*.5,m.r*3,lo?5:12); G.shake=Math.max(G.shake,.6); sfx('slam'); });
   for(let k=0;k<(lo?20:56);k++)parts.push({x:m.x+rand(-.35,.35)*w,y:m.y-rand(0,h*.8),vx:rand(-240,240),vy:-rand(60,360),g:620,dm:.96,t:0,life:rand(.5,1.1),col:C[k&1],r:rand(2,5)}); return true; }
+/* 바닥 핏자국: 살이 있는 몸만 피가 튀어요. 해골·얼음·미라는 없음, 용암 몸은 용암, 나무 괴물은 초록 수액
+   그림 img/blood_splat.webp = 256px 6칸(앞 4칸 보통, 뒤 2칸 큰 웅덩이), 오른쪽이 튀는 방향. 색마다 한 번만 물들여요 */
+const BLC={red:'150,18,16',dark:'104,20,18',lava:'255,104,24',sap:'84,128,34',void:'92,42,150'};
+const BLM={imp:'red',zombie:'dark',bat:'red',bomber:'red',healer:'red',imp_s2:'lava',bomber_s2:'lava'};
+const BLB={mob_grak:'dark',mob_malek:'red',mob_morg:'red',mob_izra:'red',boss_2_2:'lava',boss_2_3:'sap',boss_2_5:'red',boss_3_1:'red',boss_3_2:'red',boss_3_4:'void',boss_3_5:'red'};
+const BLD=[], BLK={max:46,lo:18,s:25,es:40}, BLT=new Map();
+function bloodKind(m){ if(m.boss)return m.rk||m.gmb||MT[m.type].raid?null:BLB[(G.stg&&G.stg.bs)||'mob_'+SPRN[m.type]]; if(m.gmg)return 'red'; if(m.leg)return m.lk==='bl'?null:'red'; const k=mobKey(m.type).slice(4); return BLM[k]||BLM[k.replace(/_s\d$/,'')]; }
+function bloodAdd(k,x,y,s,a,L,big,d){ BLD.push({k,v:big?4+(Math.random()*2|0):Math.random()*4|0,x,y,s,a,t:-(d||0),L}); }
+function bloodFx(m){ const k=bloodKind(m); if(!k)return; const lo=G.lowFx, a=m.sqa!=null?m.sqa:m.fa!=null?m.fa+Math.PI:Math.random()*6.283, y=m.y+m.r*.45, B=m.boss, E=m.elite||m.gmg, c=`rgb(${BLC[k]})`;
+  if(B){ const R=m.r*2.9; bloodAdd(k,m.x,y,R,a,1e9,1); for(let i=0;i<(lo?3:7);i++){ const q=a+rand(-1.7,1.7), d=m.r*rand(.7,2.1); bloodAdd(k,m.x+Math.cos(q)*d,y+Math.sin(q)*d*.6,R*rand(.3,.6),q,1e9,0,rand(0,.25)); } }
+  else { bloodAdd(k,m.x,y,m.r*(E?4.6:3.3)*rand(.85,1.15),a+rand(-.35,.35),E?BLK.es:BLK.s,E); if(E)for(let i=0;i<(lo?1:3);i++){ const q=a+rand(-1.3,1.3), d=m.r*rand(1,2.4); bloodAdd(k,m.x+Math.cos(q)*d,y+Math.sin(q)*d*.6,m.r*rand(1.3,2.3),q,BLK.es,0,rand(.04,.2)); } }
+  const cap=lo?BLK.lo:BLK.max; let n=0; for(const e of BLD)if(e.L<1e8)n++; while(n>cap){ BLD.splice(BLD.findIndex(e=>e.L<1e8),1); n--; }
+  const pn=B?(lo?16:44):E?(lo?8:20):lo?2:BLD.length>30?4:8, v=B?330:E?240:170; for(let i=0;i<pn;i++){ const q=a+rand(-1,1); parts.push({x:m.x+rand(-.3,.3)*m.r,y:m.y-m.r*rand(.2,1.6),vx:Math.cos(q)*rand(.2,1)*v,vy:Math.sin(q)*rand(.2,1)*v*.5-rand(30,v*.9),g:640,dm:.98,t:0,life:rand(.35,.7),col:c,r:rand(1.6,B?4.4:3)}); } }
+function bloodTick(dt){ for(let i=BLD.length-1;i>=0;i--){ const e=BLD[i]; e.t+=dt; if(e.t>e.L)BLD.splice(i,1); } }
+function bloodDraw(){ const im=uiIm('blood_splat.webp'); if(!im)return; ctx.save(); const M=ctx.getTransform(), z=M.a; for(const e of BLD){ if(e.t<0||e.x+e.s<camX||e.x-e.s>camX+VW/ZOOM||e.y+e.s<camY||e.y-e.s>camY+VH/ZOOM)continue; let A=BLT.get(e.k); if(!A)BLT.set(e.k,A=tTint(im,0,0,1536,256,BLC[e.k]));
+    const u=Math.min(1,e.t/.16), s=e.s*(.35+.65*(1-(1-u)*(1-u)))/256*2, al=.9*Math.min(1,(e.L-e.t)/3), cs=Math.cos(e.a), sn=Math.sin(e.a); ctx.globalAlpha=al; ctx.setTransform(cs*s*z,sn*s*z*.62,-sn*s*z,cs*s*z*.62,e.x*z+M.e,e.y*z+M.f); ctx.drawImage(A,e.v*256,0,256,256,-108,-128,256,256); }
+  ctx.restore(); }   /* 원근: 세로로 62%만큼 눌러 바닥에 붙여요 */
 /* 바닥에 남는 파편: 조각이 모두 떨어지면 그림 한 장으로 합쳐서 가볍게 둬요. 우두머리는 스테이지가 끝날 때까지, 정예는 DBK.s초(마지막 3초 동안 흐려짐) */
 const DBR=[], DBK={s:40,max:24,lo:12};
 function cpsBake(c){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const p of c.ps){ const m=Math.hypot(p.q[2],p.q[3])*c.sc*p.k*.5+4+(c.th?c.th*1.3+c.sr*.2:0), x=p.ox+p.vx*(p.tl+.07), y=p.oy+p.vy*p.tl+430*p.tl*p.tl; x0=Math.min(x0,x-m); x1=Math.max(x1,x+m); y0=Math.min(y0,y-m); y1=Math.max(y1,y+m); }
   const z=Math.min(2,ZOOM*DPR), w=x1-x0, h=y1-y0, cv=document.createElement('canvas'); cv.width=Math.ceil(w*z); cv.height=Math.ceil(h*z); const g=cv.getContext('2d'); g.setTransform(z,0,0,z,-(c.x+x0)*z,-(c.y+y0)*z); c.t=50; cpsDraw(c,g);
   DBR.push({cv,x:c.x+x0,y:c.y+y0,w,h,t:0,b:c.e===2}); const cap=G.lowFx?DBK.lo:DBK.max; let n=0; for(const d of DBR)if(!d.b)n++; while(n>cap){ DBR.splice(DBR.findIndex(d=>!d.b),1); n--; } }
-function cpsFloor(){ for(const d of DBR){ if(d.x>camX+VW/ZOOM||d.x+d.w<camX||d.y>camY+VH/ZOOM||d.y+d.h<camY)continue; const a=d.b?1:Math.min(1,(DBK.s-d.t)/3); if(a<=0)continue; ctx.globalAlpha=a; ctx.drawImage(d.cv,d.x,d.y,d.w,d.h); } ctx.globalAlpha=1; }
-function corpseFx(m){ if(m.boss){ if(!bossShat(m))bossAsh(m); return; } if(m.gob||m.ore||m.dev||m.gmc||m.gmo||m.gmp||m.obj||m.scare)return;
+function cpsFloor(){ if(BLD.length)bloodDraw(); for(const d of DBR){ if(d.x>camX+VW/ZOOM||d.x+d.w<camX||d.y>camY+VH/ZOOM||d.y+d.h<camY)continue; const a=d.b?1:Math.min(1,(DBK.s-d.t)/3); if(a<=0)continue; ctx.globalAlpha=a; ctx.drawImage(d.cv,d.x,d.y,d.w,d.h); } ctx.globalAlpha=1; }
+function corpseFx(m){ bloodFx(m); if(m.boss){ if(!bossShat(m))bossAsh(m); return; } if(m.gob||m.ore||m.dev||m.gmc||m.gmo||m.gmp||m.obj||m.scare)return;
   const lo=G.lowFx, E=m.elite||m.gmg?1:0, a=m.sqa!=null?m.sqa:m.fa!=null?m.fa+Math.PI:Math.random()*6.283, dx=Math.cos(a), dy=Math.sin(a), C=CPB[m.type]||CPB[2], c=cpsArt(m), w=c?c.w:m.r*2.4, h=c?c.h:m.r*3.2; let now=0; for(const q of CPS)now+=q.ps.length;
   if(c){ const cap=lo?CPN.lo:CPN.max, left=cap-now, fl=c.fl; let N=E?(lo?14:26):lo?6:now>150?8:12; if(N>left)N=E?(lo?8:14):3; if(now>cap*1.6)for(let k=0;k<CPS.length&&now>cap;k++)if(CPS[k].t>.4&&!CPS[k].e){ now-=CPS[k].ps.length; CPS.splice(k--,1); }
     const R=shardSet(c.im,0,c.im.width,c.im.height,N), sc=h/c.im.height; c.sc=sc; c.t=0; c.dx=dx; c.dy=dy; c.e=E; c.L=E?99:CPT; const P=c.ps=[], pw=E?1.12:1; if(R.q.length)CPS.push(c);
@@ -8588,7 +8605,7 @@ zones.push=function(...a){ if(G.train)for(const z of a)if(z&&z.sk==null)z.sk=TR.
 const TR_CN=[0,-480];   /* 반격 허수아비: 중심에서 위로 480 */
 const TR_D=45.25, TR_POS=[[-320,0],[320,0],[320-TR_D,-TR_D],[320+TR_D,-TR_D],[320-TR_D,TR_D],[320+TR_D,TR_D]];   /* 왼쪽 1기 · 오른쪽 X자 5기(반경 64) */
 /* 7스테이지 전용 상태를 한곳에서 모두 비움 — 새 상태(G.gm…)를 만들면 여기에도 꼭 추가 */
-function gmWipe(){ G.props=[]; CPS.length=0; RAIN.length=0; DBR.length=0; G.amb=null; G.gmDeath=null; G.gmArena=0; G.gmTel=[]; G.gmB=null; G.gmCut=null; G.gmFl=[]; G.gmc=null; G.gal=[]; G.galDone=0; G.gmTomb=[]; G.gmRock=[]; G.rift=null; G.gmDoor=null; G.gmDoorT=0; G.gmStones=null; G.gmRuins=null; G.gmDw=null; G.gmCnTip=0; G.gmKills=0; G.gmDone=0; G.gmPen=0; G.gmSp=null; }
+function gmWipe(){ G.props=[]; CPS.length=0; RAIN.length=0; DBR.length=0; BLD.length=0; G.amb=null; G.gmDeath=null; G.gmArena=0; G.gmTel=[]; G.gmB=null; G.gmCut=null; G.gmFl=[]; G.gmc=null; G.gal=[]; G.galDone=0; G.gmTomb=[]; G.gmRock=[]; G.rift=null; G.gmDoor=null; G.gmDoorT=0; G.gmStones=null; G.gmRuins=null; G.gmDw=null; G.gmCnTip=0; G.gmKills=0; G.gmDone=0; G.gmPen=0; G.gmSp=null; }
 function gmArenaClear(){ gmWipe(); if(!G.mine)worldSet(null); }   /* 광산·훈련장 들어갈 때 7스테이지 아레나 흔적 한 번 더 정리 */
 function startTraining(){
   if(!rsLab()||G.inGame||!selId)return; if(hcDead(loadChar(selId)))return;
@@ -10247,7 +10264,7 @@ let _tw=0; function telWarm(n){ if(_tw>8)return; if(!uiIm('tel_blood.webp')){ if
 /* 스테이지가 시작될 때 우두머리와 몹의 깨진 조각을 하나씩 미리 만들어 둬요 (싸움 중에 멈칫하지 않게) */
 let _swN=0; function shardWarm(){ const S=G.stg, my=++_swN; if(!S||S.raid)return; const J=[0,1,2,6,9,10,11].map(ty=>[mobKey(ty),12]), bk=S.bs||(S.boss!=null?'mob_'+SPRN[S.boss]:''); if(BSHAT[bk])J.push([bk,BSH.n,1],[bk,70,1]); let tr=0;
   const go=()=>{ if(my!==_swN||!J.length)return; const [k,n,b]=J[0], im=sprGet(k); if(!im){ if(++tr<40){ J.push(J.shift()); setTimeout(go,300); } return; } J.shift(); const R=shardSet(im,0,im.width,im.height,n); if(b)shardDark(R); setTimeout(go,140); }; setTimeout(go,700); }
-const preBoss=()=>{ try{ telWarm(); shardWarm();  uiIm('tel_blood.webp'); uiIm('tel_stain.webp');  if(G.stg&&G.stg.raid===3){ for(const p of ['','_hurt1','_hurt2'])for(const q of ['','_atk','_sk','_cast','_hit'])sprGet('boss_6'+p+q); sprGet('boss_6_death'); sprGet('boss_6_gate'); sprGet('boss_6_atk2'); } if(G.stg&&G.stg.raid===2){ for(const p of ['','2','3'])for(const q of ['','_atk','_sk','_cast'])sprGet('boss_awake'+p+q); } if(G.stg&&G.stg.raid===1){ for(const k of ['hero_war','hero_sorc']){ sprGet(k); sprGet(k+'_walk'); } sprGet('boss_shadow'); sprGet('boss_shadow_walk2'); } const bt=G.stg&&G.stg.boss; if(bt!=null&&!(G.stg&&G.stg.raid)){ const bk=G.stg.bs||'mob_'+SPRN[bt]; sprGet(bk); sprGet(bk+'_atk'); sprGet(bk+'_sk'); if(MPUP[bk]!==undefined)sprGet(bk+'_walk2'); else if(BWALKS[bk]&&!BFLOAT[bk])sprGet(bk+'_walk'); if(BWU[bk])sprGet(bk+'_wu'); }
+const preBoss=()=>{ try{ uiIm('blood_splat.webp'); telWarm(); shardWarm();  uiIm('tel_blood.webp'); uiIm('tel_stain.webp');  if(G.stg&&G.stg.raid===3){ for(const p of ['','_hurt1','_hurt2'])for(const q of ['','_atk','_sk','_cast','_hit'])sprGet('boss_6'+p+q); sprGet('boss_6_death'); sprGet('boss_6_gate'); sprGet('boss_6_atk2'); } if(G.stg&&G.stg.raid===2){ for(const p of ['','2','3'])for(const q of ['','_atk','_sk','_cast'])sprGet('boss_awake'+p+q); } if(G.stg&&G.stg.raid===1){ for(const k of ['hero_war','hero_sorc']){ sprGet(k); sprGet(k+'_walk'); } sprGet('boss_shadow'); sprGet('boss_shadow_walk2'); } const bt=G.stg&&G.stg.boss; if(bt!=null&&!(G.stg&&G.stg.raid)){ const bk=G.stg.bs||'mob_'+SPRN[bt]; sprGet(bk); sprGet(bk+'_atk'); sprGet(bk+'_sk'); if(MPUP[bk]!==undefined)sprGet(bk+'_walk2'); else if(BWALKS[bk]&&!BFLOAT[bk])sprGet(bk+'_walk'); if(BWU[bk])sprGet(bk+'_wu'); }
   const sf=mobSfx(); for(const t of [0,1,2,6,9,10,11]){ const k='mob_'+SPRN[t]; sprGet(k+sf); sprGet(k+sf+'_atk'); if(sf){ sprGet(k); sprGet(k+'_atk'); } } }catch(e){} };
 /* 몹 걸음·방향 상태: 실제로 움직인 거리만큼만 걸음 진행 · 좌우 반전은 부드럽게 돌아서기 · 공격 자세도 서서히 */
 function mobGait(m,t){
@@ -11188,7 +11205,7 @@ function step(now){
   }
   for(let i=parts.length-1;i>=0;i--){const p=parts[i]; p.t+=dt; if(p.g)p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; const dm=p.dm||.9; p.vx*=dm; p.vy*=dm; if(p.t>=p.life)parts.splice(i,1);}
   for(let i=nums.length-1;i>=0;i--){nums[i].t+=dt; if(nums[i].t>.9)nums.splice(i,1);}
-  if(CPS.length)cpsTick(dt); if(DBR.length)dbrTick(dt); if(RAIN.length)rainTick(dt);
+  if(CPS.length)cpsTick(dt); if(DBR.length)dbrTick(dt); if(BLD.length)bloodTick(dt); if(RAIN.length)rainTick(dt);
   for(let i=efx.length-1;i>=0;i--){efx[i].t+=dt; if(efx[i].t>=efx[i].life)efx.splice(i,1);}
   for(const g of ground)g.t+=dt;
   if(!G.lowFx&&parts.length<380&&ground.length){ for(const g of ground){ if(g.it.rar<3||g.carry)continue; if(Math.random()<dt*(g.it.rar>=4?5:3))parts.push({x:g.x+rand(-12,12),y:g.y+rand(-4,6),vx:rand(-8,8),vy:rand(-70,-40),t:0,life:rand(.7,1.3),col:rcol(g.it),r:rand(1.6,3),glow:1,dm:.985}); } }   /* 유니크·영웅 아이템 위로 빛 알갱이가 피어오름 */
