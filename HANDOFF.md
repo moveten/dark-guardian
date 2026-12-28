@@ -675,3 +675,7 @@
 
 ## v0.8.0.1197 둘째의 번개
 - zapAt/zapDraw/zapGround, img/fx_bolt.webp(260×640 5종, 만든 도구 /tmp/hm/bolt/gen.py). 화면 전체 섬광은 한 번만(G.bin.fl).
+
+## v0.8.0.1198 옛 창 37개 새 단장
+- modal() 끝에서 mdSkin(m): <h3>로 시작하는 창을 .q-h/.q-b/.q-ft로 나눠 담고 .irn.qq.olm.stx를 붙임. 이모지 제거(MD_EM). 새 창은 qWin을 쓸 것.
+- 시험 /tmp/hm/all37.py(37개 전부 띄워 넘침 검사), t1198.py(버튼 동작).
