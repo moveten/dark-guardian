@@ -689,3 +689,6 @@
 
 ## v0.8.0.1201 강화 연출
 사용자 선택: B(하나씩 내리꽂기). enhPlay(m,ok,show): .enCv 캔버스(창 위 고정), 결과는 doEnh에서 저장까지 끝난 뒤 재생하므로 중간에 닫아도 안전. 예전 enhFx 삭제(.efx.ok/.no CSS는 미사용으로 남음). 흔들림은 circ.style.translate, 가로 화면 크기는 CSS scale .5.
+
+## v0.8.0.1202 상태 표시
+사용자 선택: B. STG(문양 SVG 12개) → stImg(k,sh)가 96px 캔버스로 한 번만 굽고 재사용. stRow = 머리 위(나쁜 것 4개, pr 순서), stHud = #stGood 캔버스(0.12초마다). 최대 지속시간은 stMx/stHm에 기억. addNum이 상태 이모지를 떼고, 내 상태 글자는 휘장 위로 올림. 시험: /tmp/hm/t1202.py
