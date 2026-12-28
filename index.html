@@ -1906,7 +1906,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1179</div>
+    <div class="ver" id="verT">v0.8.0.1180</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -10048,7 +10048,7 @@ function ceye(x,y,r,fa,iris,pup){ cball(x,y,r,'#fff',1.7); const px=x+Math.cos(f
 function cline(x1,y1,x2,y2,w,col){ ctx.lineCap='round'; ctx.strokeStyle=OUT; ctx.lineWidth=w+3.4; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.strokeStyle=col; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
 const SPRN=['imp','zombie','skeleton','morg','grak','malek','bat','kargon','izra','archer','bomber','healer','rbwar','rbsorc','rbshd'];
 const SPR={};
-function sprLoad(k,e){ const im=new Image(); e.im=im; im.onload=()=>{e.ok=true;}; im.onerror=()=>{ e.ok=false; if(k.startsWith('mn_')&&(e.n|0)<3){ e.n=(e.n|0)+1; setTimeout(()=>sprLoad(k,e),1200*e.n); } else e.bad=true; }; im.src='img/'+k+(/^hero_.*3$|^mob_.*_walk2$/.test(k)?'.webp':'.png')+(e.n?'?r='+e.n:''); }   /* 소환수(mn_) 그림은 일시적으로 못 불러와도 최대 3번 다시 시도해요 (도형으로만 보이는 것 방지) */
+function sprLoad(k,e){ const im=new Image(); e.im=im; im.onload=()=>{e.ok=true;}; im.onerror=()=>{ e.ok=false; if(k.startsWith('mn_')&&(e.n|0)<3){ e.n=(e.n|0)+1; setTimeout(()=>sprLoad(k,e),1200*e.n); } else e.bad=true; }; im.src='img/'+k+(/^hero_.*3$|^(mob|boss)_.*_walk2$/.test(k)?'.webp':'.png')+(e.n?'?r='+e.n:''); }   /* 소환수(mn_) 그림은 일시적으로 못 불러와도 최대 3번 다시 시도해요 (도형으로만 보이는 것 방지) */
 function sprGet(k){ let e=SPR[k]; if(!e){ e=SPR[k]={ok:false,im:null}; sprLoad(k,e); } return e.ok?e.im:null; }
 /* 걷기 시트: hero_<직업>_walk.png = n프레임 가로 시트 (k = 저장 배율, cyc = 한 사이클을 걷는 데 필요한 이동 거리) */
 /* 보스 걷기 시트: <보스 그림 이름>_walk.png (n프레임 가로 시트, k=저장 배율, cyc=한 사이클(두 걸음)에 필요한 이동 거리 = 몸집 r의 배수) */
@@ -10207,7 +10207,7 @@ function heroAnim(o,t,melee,wk){ wk=wk===undefined?1:wk;  /* wk: 걷기 시트�
 const mobSfx=()=>{ const id=G.stg&&G.stg.id; return id?({'2':'_s2','3':'_s3'}[id[0]]||''):''; };  /* 스테이지별 일반 몹 이미지: mob_<이름>_s2 / _s3 (없으면 스테이지 1 이미지) */
 const mobKey=t=>{ const sf=mobSfx(), k='mob_'+SPRN[t]; return (sf&&sprGet(k+sf))?k+sf:k; };
 let _tw=0; function telWarm(n){ if(_tw>8)return; if(!uiIm('tel_blood.webp')){ if((n|0)<20)setTimeout(()=>telWarm((n|0)+1),400); return; } const c=_tw%3, z=[46,92,190][_tw/3|0]; _tw++; tCell(c,z,c===1?'10,5,4':TRED); setTimeout(telWarm,120); }   /* 싸움 중에 멈칫하지 않게 핏자국 무늬를 하나씩 미리 물들여 둬요 */
-const preBoss=()=>{ try{ telWarm();  uiIm('tel_blood.webp'); uiIm('tel_stain.webp');  if(G.stg&&G.stg.raid===3){ for(const p of ['','_hurt1','_hurt2'])for(const q of ['','_atk','_sk','_cast','_hit'])sprGet('boss_6'+p+q); sprGet('boss_6_death'); sprGet('boss_6_gate'); sprGet('boss_6_atk2'); } if(G.stg&&G.stg.raid===2){ for(const p of ['','2','3'])for(const q of ['','_atk','_sk','_cast'])sprGet('boss_awake'+p+q); } if(G.stg&&G.stg.raid===1){ for(const k of ['hero_war','hero_sorc']){ sprGet(k); sprGet(k+'_walk'); } sprGet('boss_shadow'); sprGet('boss_shadow_walk'); } const bt=G.stg&&G.stg.boss; if(bt!=null&&!(G.stg&&G.stg.raid)){ const bk=G.stg.bs||'mob_'+SPRN[bt]; sprGet(bk); sprGet(bk+'_atk'); sprGet(bk+'_sk'); if(BWALKS[bk])sprGet(bk+'_walk'); if(BWU[bk])sprGet(bk+'_wu'); }
+const preBoss=()=>{ try{ telWarm();  uiIm('tel_blood.webp'); uiIm('tel_stain.webp');  if(G.stg&&G.stg.raid===3){ for(const p of ['','_hurt1','_hurt2'])for(const q of ['','_atk','_sk','_cast','_hit'])sprGet('boss_6'+p+q); sprGet('boss_6_death'); sprGet('boss_6_gate'); sprGet('boss_6_atk2'); } if(G.stg&&G.stg.raid===2){ for(const p of ['','2','3'])for(const q of ['','_atk','_sk','_cast'])sprGet('boss_awake'+p+q); } if(G.stg&&G.stg.raid===1){ for(const k of ['hero_war','hero_sorc']){ sprGet(k); sprGet(k+'_walk'); } sprGet('boss_shadow'); sprGet('boss_shadow_walk2'); } const bt=G.stg&&G.stg.boss; if(bt!=null&&!(G.stg&&G.stg.raid)){ const bk=G.stg.bs||'mob_'+SPRN[bt]; sprGet(bk); sprGet(bk+'_atk'); sprGet(bk+'_sk'); if(MPUP[bk]!==undefined)sprGet(bk+'_walk2'); else if(BWALKS[bk]&&!BFLOAT[bk])sprGet(bk+'_walk'); if(BWU[bk])sprGet(bk+'_wu'); }
   const sf=mobSfx(); for(const t of [0,1,2,6,9,10,11]){ const k='mob_'+SPRN[t]; sprGet(k+sf); sprGet(k+sf+'_atk'); if(sf){ sprGet(k); sprGet(k+'_atk'); } } }catch(e){} };
 /* 몹 걸음·방향 상태: 실제로 움직인 거리만큼만 걸음 진행 · 좌우 반전은 부드럽게 돌아서기 · 공격 자세도 서서히 */
 function mobGait(m,t){
@@ -10256,7 +10256,10 @@ const SPTOP={};
 function sprTop(im,k){ let v=SPTOP[k]; if(v!==undefined)return v; v=0; try{ const c=document.createElement('canvas'); c.width=c.height=40; const g=c.getContext('2d'); g.drawImage(im,0,0,40,40); const d=g.getImageData(0,0,40,40).data; o:for(let y=0;y<40;y++)for(let x=0;x<40;x++)if(d[(y*40+x)*4+3]>90){ v=y/40; break o; } }catch(e){} return SPTOP[k]=v; }   /* 그림 위쪽 빈칸 비율 (그림마다 한 번만 잼) → 체력 막대를 머리 바로 위에 */
 /* 일반 몬스터 걷기 시트: <그림 이름>_walk2.webp (8칸, 칸=원본+사방 28px, 1px=원본 1px) — 다리가 이동 거리에 맞춰 움직여 미끄러지지 않아요. cyc=한 사이클에 걷는 거리(보폭/그림 높이×4) · 0이면 날갯짓(시간 기준) */
 const MPUP={mob_imp:.68,mob_zombie:.64,mob_skeleton:.6,mob_archer:.68,mob_bomber:.64,mob_healer:.48,mob_bat:0,
-  mob_imp_s2:.68,mob_zombie_s2:.64,mob_skeleton_s2:.6,mob_archer_s2:.6,mob_bomber_s2:.6,mob_healer_s2:.48,mob_bat_s2:0, mob_imp_s3:.68,mob_zombie_s3:.6,mob_skeleton_s3:.6,mob_archer_s3:.64,mob_bomber_s3:.56,mob_healer_s3:.32,mob_bat_s3:0}, MPN=8, MPM=28;
+  mob_imp_s2:.68,mob_zombie_s2:.64,mob_skeleton_s2:.6,mob_archer_s2:.6,mob_bomber_s2:.6,mob_healer_s2:.48,mob_bat_s2:0, mob_imp_s3:.68,mob_zombie_s3:.6,mob_skeleton_s3:.6,mob_archer_s3:.64,mob_bomber_s3:.56,mob_healer_s3:.32,mob_bat_s3:0,
+  mob_grak:.52,mob_kargon:.48,mob_morg:.4,boss_2_2:.48,boss_2_4:.48,boss_2_5:.4,boss_3_1:.4,boss_3_3:.4,boss_3_5:.44,boss_shadow:.52}, MPN=8, MPM=28;   /* 보스도 같은 방식(다리를 나눠 구운 시트) */
+/* 발이 옷자락에 가려 안 보이는 보스: 걷는 대신 땅에서 떠서 미끄러지듯 움직여요. 값 = 떠 있는 높이(키의 비율) */
+const BFLOAT={mob_malek:.05,mob_izra:.09,boss_2_1:.05,boss_3_2:.05,boss_3_4:.08};
 function drawMob(m,t){
   if(m.bar>0&&!m.gmc){ ctx.strokeStyle='rgba(120,200,255,.75)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(m.x,m.y-m.r*.4,m.r*1.15,0,6.283); ctx.stroke(); }
   if(m.ore){ drawOre(m,t); return; }
@@ -10284,18 +10287,19 @@ function drawMob(m,t){
   const bpx=(RK==='cas'&&m.casHs>0&&(bps===''||bps==='_atk'))?'_hit':bps;   /* 수문장 피격 경직 중: 피격 자세 */
   const GSP=bps==='_gate'?sprGet('boss_6_gate'):null, SI=bk&&(GSP||(bpx&&sprGet(bk+bpx))||sprGet(bk));   /* 성문 닫기: 시전 준비부터 닫혀 있는 동안 내내 방패 성문 그림 (페이즈와 상관없이) */
   if(!SI)shAt(x,y+r*.7,r*1.2,r*.45,1);
-  if(SI){ const BW=m.boss&&BWALKS[bk], WK=(BW&&!bps)?sprGet(bk+'_walk'):null;   /* 보스 걷기 시트 (움직일 때만, 스킬·공격 포즈가 아닐 때) */
+  if(SI){ const BHV=m.boss&&BFLOAT[bk]||0, BW=m.boss&&!BHV&&MPUP[bk]===undefined&&BWALKS[bk], WK=(BW&&!bps)?sprGet(bk+'_walk'):null;   /* 보스 걷기 시트 (움직일 때만, 스킬·공격 포즈가 아닐 때) */
     if(WK){ if(GT.wa>.35)m._wkOn=true; else if(GT.wa<.15)m._wkOn=false; } const useWK=!!(WK&&m._wkOn);
     const ph=m.type===6?0:GT.wp, wa=GT.wa*(useWK?.4:1), fl=m.type===6?Math.sin(m.anim*22):0, ak=GT.ak;  /* 걸음 위상은 실제 이동 거리 기준 (서 있으면 통통 튀지 않고 숨쉬기만) */
     const SO={flip:GT.flip,rot:Math.sin(ph)*(m.boss?.04:.1)*wa+ak*.25+GT.tk*.08,hop:(m.type===6?(Math.sin(m.anim*5)*r*.25+r*.4):Math.abs(Math.sin(ph))*r*(m.boss?.06:.16)*wa),sx:(1-fl*.05)*(1-.12*GT.tk),sy:(1+fl*.12)*(1+.04*GT.tk)+Math.sin(ph*2)*.03*wa+(m.type===6?0:Math.sin(t*2.2+(m.id||0))*.014*(1-wa)),fx:ak*r*.4};
     const BH=RK==='awk'?78*1.75:RK==='cas'?78*3.1:RK?78*1.3:r*3.2;   /* 레이드 보스: 일반 캐릭터(78)의 1.3배 */
-    footSh(sprGet(bk)||SI,x,y+r*.5,m.boss?BH:r*3.4,GT.flip===undefined?(ca<0?-1:1):GT.flip,m.type===6?{fly:1,al:.6}:0);
-    const MW=!m.boss&&!bps&&MPUP[bk]!==undefined?sprGet(bk+'_walk2'):null; if(MW){ if(GT.wa>.35)m._wkOn=true; else if(GT.wa<.15)m._wkOn=false; } const useMW=!!(MW&&(m._wkOn||!MPUP[bk]));
+    footSh(sprGet(bk)||SI,x,y+r*.5,m.boss?BH:r*3.4,GT.flip===undefined?(ca<0?-1:1):GT.flip,m.type===6?{fly:1,al:.6}:BHV?{fly:1,al:.75}:0);
+    if(BHV){ SO.rot=ak*.25+GT.tk*.08; SO.sx=1-.12*GT.tk; SO.sy=(1+.04*GT.tk)*(1+.012*Math.sin(t*2.2+(m.id||0))); SO.hop=BH*BHV*(1+.45*Math.sin(t*2.4+(m.id||0))); }
+    const MW=!bps&&MPUP[bk]!==undefined?sprGet(bk+'_walk2'):null; if(MW){ if(GT.wa>.35)m._wkOn=true; else if(GT.wa<.15)m._wkOn=false; } const useMW=!!(MW&&(m._wkOn||!MPUP[bk]));
     if(useMW){ SO.hop=m.type===6?r*.4:0; SO.rot=0; SO.sx=1-.12*GT.tk; SO.sy=1+.04*GT.tk; }
     if(RK==='cas')m._cdr={X,Y:Y+r*.5,fa,flip:SO.flip,h:BH};   /* 쓰러짐 연출이 같은 자리·크기·방향으로 그려지게 기억 */
     let cur={im:SI,h:(GSP?.8:1)*(m.boss?BH:r*3.4)*(m.boss&&bps&&!GSP?SI.height/(sprGet(bk)||SI).height:1)};   /* 포즈 그림 캔버스 높이가 달라도 같은 배율로 */
     if(useWK){ const cw=WK.width/BW.n, fi=Math.floor((((GT.wp*1.8/(Math.PI*BW.cyc))%1)+1)%1*BW.n); cur={im:WK,fr:[fi*cw,cw,WK.height],h:BH*(WK.height/BW.k)/sprGet(bk).height}; }
-    if(useMW){ const cw=MW.width/MPN, cy=MPUP[bk], c1=cy?GT.wp*1.4/(Math.PI*3.4*cy):t*2.6+(m.id||0)*.37, fi=Math.floor(((c1%1)+1)%1*MPN); cur={im:MW,fr:[fi*cw,cw,MW.height],h:r*3.4*MW.height/SI.height,oy:MPM*r*3.4/SI.height}; }
+    if(useMW){ const cw=MW.width/MPN, cy=MPUP[bk], hh0=m.boss?BH:r*3.4, c1=cy?GT.wp*(m.boss?1.8:1.4)*r/(Math.PI*hh0*cy):t*2.6+(m.id||0)*.37, fi=Math.floor(((c1%1)+1)%1*MPN); cur={im:MW,fr:[fi*cw,cw,MW.height],h:hh0*MW.height/SI.height,oy:MPM*hh0/SI.height}; }
     if(RK==='cas'){ const nb=!m.tel&&!(m.inv>0)&&!m.charge&&!(m.gt>0); if(nb&&m.atk>(m._aP||0)+.001)m._aT0=t; m._aP=m.atk||0;   /* 카스텔 일반공격 시트(boss_6_atk2, 6칸): 치켜듦→내려침→타격→반동→복귀. 그림 자체에 동작이 있어 코드 흔들림은 끔 */
       const CA=(nb&&m._aT0!==undefined&&t-m._aT0<.42)?sprGet(bk+'_atk2'):null; if(CA){ const ap=(t-m._aT0)/.42, fi=ap<.12?2:ap<.5?3:ap<.75?4:5, cw=CA.width/6; cur={im:CA,fr:[fi*cw,cw,CA.height],h:BH*(CA.height/.454)/sprGet(bk).height,dy:24.4}; } }
     let PV=null,pq=1; if(m.boss){ if(m._pc&&m._pc.im!==cur.im){ m._pv=m._pc; m._pt=t; } m._pc=cur; if(m._pv){ pq=clamp((t-m._pt)/.1,0,1); if(pq<1)PV=m._pv; } }   /* 보스 포즈 교체: 0.1초 크로스페이드 */
@@ -10304,7 +10308,7 @@ function drawMob(m,t){
       sprDraw(RK&&RK!=='awk'&&RK!=='cas'?(RK==='shd'&&!m.awk?c.im:rbTint(c.im,RK==='shd'?'red':'dark')):c.im,X,YY,c.h,fa,o);
       if(m.flash>0){ ctx.globalAlpha=ga*al*Math.min(.75,m.flash*7); sprDraw(rbTint(c.im,'white'),X,YY,c.h,fa,o); silDone=true; }   /* 맞은 순간 몸 모양 그대로 하얗게 번쩍 (색 입힌 그림은 처음 한 번만 만들어 재사용) */
       ctx.globalAlpha=ga; };
-    m._fl=GT.flip; if(m.boss){ m._shc=cur; m._shx=X; m._shy=Y+r*.5+(cur.dy||0)*cur.h/cur.im.height; m._shf=GT.flip; m._shk=RK; }   /* 쓰러질 때 같은 그림·자리·방향으로 재가 되게 기억 (bossAsh) */
+    m._fl=GT.flip; if(m.boss){ m._shc=cur; m._shx=X; m._shy=Y+r*.5+(cur.dy||0)*cur.h/cur.im.height+(cur.oy||0)*.76; m._shf=GT.flip; m._shk=RK; }   /* 쓰러질 때 같은 그림·자리·방향으로 재가 되게 기억 (bossAsh) */
     if(PV)dr(PV,1);
     dr(cur,pq); }
   else if(m.type===0){ // 타락자: 빨간 꼬마 악마
