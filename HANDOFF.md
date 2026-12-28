@@ -642,3 +642,8 @@
 
 ## v0.8.0.1189 랭킹 표시 보완
 - 1188에서 빠진 클리어 횟수(rkCc)·경신 날짜(rkCts)를 openRank의 cnt/sub에 되살림. 시상대는 <u>로 표시. 탭 너비는 글자 길이에 맞춤(flex:1 1 auto).
+
+## v0.8.0.1190 수문장 카스텔 등장 장면
+- 등장 장면: G.bin={m,t,hit,roar,z}, 시간표 BI. binStart/binTick(step)/binFloor/binMob/binDark/binCam(render가 ZOOM을 잠시 키움)/binTitle(#banner.biT, biY). 자세는 m.biP. 바닥 자국 G.biCr + img/floor_crack.webp. 떨어지는 중 무적 binAir. gmWipe에서 정리.
+- 협동 게스트: 카스텔이 처음 보일 때(체력 100%) binStart. 흉내 시험 /tmp/hm/g1190.py 통과, 실제 두 기기 시험은 안 함.
+- 다음: 삼남매·각성 그림자·고르무스 등장도 같은 틀로. 처치 뒤 대사가 부서진 뒤 나오는 문제, 카스텔 수비대(leg) 연출 개선 제안 중.
