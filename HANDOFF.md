@@ -634,3 +634,8 @@
 ## v0.8.0.1187 스테이지 로딩 줄이기
 - 보스·몬스터 그림 126장(boss_*, mob_*)을 1186과 같은 방식으로 압축(이름 .png 그대로, 내용만 WebP). 36.0 → 13.4MB, 63장은 무손실. 원본은 git 이력 6a3c6c3.
 - 다음 후보: 주인공 30장(17.9MB), 펫 15장, 성·공성 17장, 소환수·고블린 등 나머지.
+
+## v0.8.0.1188 랭킹 창 새 단장
+- openRank → qWin + .rnkW. 줄 .rnkR, 시상대 .rnkP(세로 화면만, PB()), 내 순위 #rkMe, 새로고침 #rkRe(글자 버튼). rkHeadHtml/rkProfile/rkItemDetail도 qWin(.rnkW2, .rnkI).
+- 관리자 탭(최근·클리어): TABS 그리기, openRank/setTab, rkFetch/rkCacheGet에서 rsOn() 확인. 일반·옛 표식·암행에서 안 보이는 것 자동 시험(/tmp/hm/t1188.py).
+- 주의: dd_rank 표는 anon이 읽기·쓰기·지우기 모두 가능(RLS qual=true). 순위 조작·삭제를 막으려면 서버 함수로 바꿔야 함 — 사용자에게 알림, 결정 대기.
