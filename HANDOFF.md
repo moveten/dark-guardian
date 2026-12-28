@@ -667,3 +667,8 @@
 ## v0.8.0.1195 우두머리의 마지막 말
 - G.dy={m,t0,cv,h}: dyHold(corpseFx) → dyDraw → dyGo(해설 줄이 나오거나 대사가 닫힐 때, 4초 안에 대사가 안 열리면 자동). 삼남매·카스텔·고르무스 제외. 전리품은 g.dyh로 숨겼다가 dyGo에서 t=-.12부터 차례로. 처치 배너 clearBan은 대사 뒤.
 - 대사 그림 크기 STBIG, #sty.big. 카메라 dyCam. 시험 /tmp/hm/t1195.py, t1195b.py.
+
+## v0.8.0.1196 삼남매와 각성 그림자 등장 장면
+- G.bin.k = cas/awk/sib, 시간표 BIC/BIA/BIB(BI는 Proxy). binAwk, binSibT, binMob2, binRise(바닥에서 솟기), binPool, binEye, 번개 efx 'zapv'. 삼남매는 VX±104에 모였다가 BIB.go~re 사이에 사라지고 m.bgo 자리에서 다시 나타남(미끄러지는 이동은 사용자가 싫어해서 뺌).
+- 고르무스는 원래 gmCut 등장 장면이 있어 그대로 둠. 시험 /tmp/hm/t1196.py(세 보스, 혼자·참가자).
+- 다음: 옛 창 정리(배속·AUTO 해금, 스마트 정리, 초기화 확인).
