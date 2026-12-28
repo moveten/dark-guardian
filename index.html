@@ -1906,7 +1906,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1178</div>
+    <div class="ver" id="verT">v0.8.0.1179</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -10668,8 +10668,10 @@ function crowShape(x,y,s,fl,col,al){ ctx.save(); ctx.translate(x,y); ctx.scale(s
 /* 땅갈라짐 그림(img/hunt_crack.webp, 2×2칸 · 검은 바탕): 칸마다 모양이 달라 내리찍을 때마다 다른 것을 씀 */
 let CRK_IMG=null;
 function crackImg(){ if(CRK_IMG===null){ CRK_IMG=new Image(); CRK_IMG.onload=()=>{ CRK_IMG.ok=true; }; CRK_IMG.onerror=()=>{ CRK_IMG.bad=true; }; CRK_IMG.src='img/hunt_crack.webp'; } return CRK_IMG.ok?CRK_IMG:null; }
-function drawEfx(t){
-  for(const e of efx){ const p=e.t/e.life;
+/* 바닥에 깔리는 효과(마법진·땅갈라짐·낙하 표시)는 성·캐릭터보다 먼저 그려요. 2 = 종말 마법진: 불기둥이 솟아서 캐릭터처럼 앞뒤를 맞춰 그림 */
+const EFLOOR={hrune:1,hcrack:1,crack:1,tele:1}, efLay=e=>e.k==='spr'&&!e.at?(e.row===9?1:e.row===7?2:0):EFLOOR[e.k]||0;
+function drawEfx(t,ly,one){ ly=ly|0;
+  for(const e of one?[one]:efx){ if(efLay(e)!==ly)continue; const p=e.t/e.life;
     if(e.k==='slash'){ const L=e.len, head=-L+2*L*Math.min(1,p*4), tail=-L+2*L*Math.max(0,(p-.3)/.7), al=1-p*p, w=1-p*.6;   /* 치명타: X자 베기 선 (선 4개만 그림) */
       ctx.save(); ctx.translate(e.x,e.y); ctx.lineCap='round';
       for(const s of [-1,1]){ ctx.save(); ctx.rotate(e.a+s*.62); ctx.beginPath(); ctx.moveTo(tail,0); ctx.lineTo(head,0); ctx.strokeStyle=`rgba(255,196,60,${al*.9})`; ctx.lineWidth=7*w; ctx.stroke(); ctx.strokeStyle=`rgba(255,255,255,${al})`; ctx.lineWidth=2.8*w; ctx.stroke(); ctx.restore(); }
@@ -11046,7 +11048,7 @@ function render(t){
   { const Z2=ZOOM*(1+(G.zp||0)), cx=camX+vw/2, cy=camY+vh/2;   /* 줌 펀치: 화면 가운데 기준으로 잠깐 커졌다 돌아옴 */
     ctx.setTransform(DPR*Z2,0,0,DPR*Z2,(VW/2-cx*Z2+shx)*DPR,(VH/2-cy*Z2+shy)*DPR); }
   { const em=$('#emg'); em.hidden=!(G.inGame&&G.allMode&&(G.phase==='prep'||G.phase==='wave')); }
-  drawWorld(t); ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,238,215,.13)'; ctx.fillRect(camX-10,camY-10,VW/ZOOM+20,VH/ZOOM+20); ctx.restore(); drawLanesWorld(t); drawDark(t,1); drawZones(t); drawFires(t); drawPetFx(t); drawAuras(t); drawPropRest(); drawBossTel(); if(G.gmDeath)drawGmDeath(); drawItemsWorld(t);   /* 거인왕 죽음 연출은 아이템보다 아래(몸에 아이템이 가려지지 않게) */
+  drawWorld(t); ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,238,215,.13)'; ctx.fillRect(camX-10,camY-10,VW/ZOOM+20,VH/ZOOM+20); ctx.restore(); drawLanesWorld(t); drawDark(t,1); drawZones(t); drawFires(t); drawPetFx(t); drawAuras(t); drawPropRest(); drawEfx(t,1); drawBossTel(); if(G.gmDeath)drawGmDeath(); drawItemsWorld(t);   /* 거인왕 죽음 연출은 아이템보다 아래(몸에 아이템이 가려지지 않게) */
   drawWrecks();   /* 부서진 공성장치 잔해는 몹·캐릭터 아래(바닥)에 */
   if(G.mine)mineDraw(t);   /* 광산 포탈 */
   const actors=[...G.mobs.filter(m=>!m.dead).map(m=>({y:m.y,o:m,f:()=>drawMob(m,t)})),{y:me.y,o:me,f:()=>drawPlayer(me,true,t)}];
@@ -11054,6 +11056,7 @@ function render(t){
   if(ally&&!ally.lobby)actors.push({y:ally.y,o:ally,f:()=>drawPlayer(ally,false,t)});
   for(const q of minions)if(q.rez<=0)actors.push({y:q.y,o:q,f:()=>drawMinion(q,t)});
   if(PET.on&&petNow()&&!me.dead)actors.push({y:PET.y,f:()=>drawPet(t)});
+  for(const e of efx)if(efLay(e)===2)actors.push({y:e.y-1,f:()=>drawEfx(t,2,e)});
   if(G.castle)actors.push({y:VY+CAS_BASE,cas:1,f:()=>drawCastle(t)});
   if(G.gal)for(const g of G.gal){ if(!g.dead)actors.push({y:g.y,f:()=>drawGal(g,t)}); }
   if(G.gmCut){ actors.push({y:GM_ARENA.y-20,f:()=>drawGmCut(t,0)}); actors.push({y:99999,f:()=>drawGmCut(t,1)}); }   /* 솟는 거인왕은 바닥선에 맞춰 캐릭터·정예 뒤로, 유물 연출만 맨 위 */
