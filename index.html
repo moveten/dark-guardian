@@ -1906,7 +1906,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1182</div>
+    <div class="ver" id="verT">v0.8.0.1183</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5503,44 +5503,54 @@ function cpsArt(m){ if(m.leg){ const k=m.lk, im=sprGet('leg_'+(k==='sh'?(m.sub==
 const CPN={max:420,lo:170};   /* 한 번에 그리는 조각 수 한도(보통·저사양). 넘치면 새로 죽는 몹의 조각을 줄여서, 몇 마리가 죽든 파편은 꼭 나와요 */
 /* 재로 사라지지 않고 부서져 바닥에 남는 우두머리: 뼈·얼음·바위·갑옷처럼 단단한 몸. [파편 색 둘, 먼지 있음] */
 const BSHAT={mob_kargon:['#d8cdb0','#8d8264'],boss_2_1:['#cfeeff','#6fb4e8'],boss_2_2:['#5a4a4a','#ff8a3a'],boss_3_1:['#4a3a36','#ff8a3a'],boss_3_3:['#8a8f98','#3fd8d8']};
-/* 조각이 네모나 보이지 않게, 칸마다 모서리를 제각각 깎은 그림을 한 번 만들어요 */
-function cpsCut(im,fx,fw,fh,X,Y){ const cv=document.createElement('canvas'); cv.width=fw; cv.height=fh; const g=cv.getContext('2d'); g.drawImage(im,fx,0,fw,fh,0,0,fw,fh); g.globalCompositeOperation='destination-in'; g.beginPath(); const a=fw/X, b=fh/Y, k=()=>Math.random()<.4?rand(.25,.5):rand(0,.16);
-  for(let i=0;i<X;i++)for(let j=0;j<Y;j++){ const x=i*a, y=j*b; g.moveTo(x+a*k(),y+b*k()); if(Math.random()<.5)g.lineTo(x+a*rand(.4,.6),y+b*rand(0,.2)); g.lineTo(x+a*(1-k()),y+b*k()); g.lineTo(x+a*(1-k()),y+b*(1-k())); if(Math.random()<.5)g.lineTo(x+a*rand(.4,.6),y+b*(1-rand(0,.2))); g.lineTo(x+a*k(),y+b*(1-k())); g.closePath(); }
-  g.fill(); return cv; }
+/* 깨진 조각 묶음: 그림 위에 크기가 제각각인 점을 흩뿌리고, 삐뚤빼뚤한 금을 따라 가장 가까운 점끼리 묶어 잘라요. 그림마다 한 번만 만들어 다시 써요
+   → {cv: 조각을 모아 둔 그림, q: [[sx,sy,sw,sh, 원래 그림 안에서의 가운데 x,y], …]} */
+const SHRDC=new WeakMap();
+function shardSet(im,fx,fw,fh,N){ let M=SHRDC.get(im); if(!M)SHRDC.set(im,M=new Map()); const id=fx+'|'+N; let R=M.get(id); if(R)return R;
+  const k=Math.min(1,170/Math.max(fw,fh)), W=Math.max(8,Math.round(fw*k)), H=Math.max(8,Math.round(fh*k)), t=document.createElement('canvas'); t.width=W; t.height=H; const g=t.getContext('2d',{willReadFrequently:true}); g.drawImage(im,fx,0,fw,fh,0,0,W,H); const I=g.getImageData(0,0,W,H), d=I.data, op=[]; for(let q=0;q<W*H;q++)if(d[q*4+3]>60)op.push(q);
+  if(op.length<20)return {cv:t,q:[]};
+  const S=[]; for(let n=0;n<N;n++){ let b=null,bd=-1; for(let c=0;c<5;c++){ const q=op[Math.random()*op.length|0], x=q%W, y=q/W|0; let m=1e9; for(const o of S)m=Math.min(m,(o[0]-x)**2+(o[1]-y)**2); if(m>bd){ bd=m; b=[x,y]; } } S.push([b[0],b[1],1/rand(.62,1.5)]); }
+  const tri=v=>Math.abs((v%1+1)%1-.5)*4-1, A=Math.max(W,H)*.03, p1=Math.random()*9, p2=Math.random()*9, L=new Uint8Array(W*H).fill(255), B=S.map(()=>[1e9,1e9,-1,-1,0]), f=1/Math.max(W,H);
+  for(const q of op){ const x0=q%W, y0=q/W|0, x=x0+A*(tri(y0*f*7+p1)+.55*tri((y0+x0*.6)*f*17+p2)), y=y0+A*(tri(x0*f*6+p2)+.55*tri((x0-y0*.7)*f*15+p1)); let b=0,bd=1e18; for(let n=0;n<S.length;n++){ const o=S[n], ax=x-o[0], ay=y-o[1], v=(ax*ax+ay*ay)*o[2]*o[2]; if(v<bd){ bd=v; b=n; } } L[q]=b; const c=B[b]; if(x0<c[0])c[0]=x0; if(y0<c[1])c[1]=y0; if(x0>c[2])c[2]=x0; if(y0>c[3])c[3]=y0; c[4]++; }
+  const z=1/k, P=[]; let ax=0, ay=0, rh=0, mw=Math.max(256,Math.ceil(fw*1.4)); for(let n=0;n<S.length;n++){ const c=B[n]; if(c[4]<op.length/N*.12)continue; const x=Math.max(0,c[0]-1), y=Math.max(0,c[1]-1), w=Math.min(W,c[2]+2)-x, h=Math.min(H,c[3]+2)-y, sw=Math.ceil(w*z), sh=Math.ceil(h*z); if(ax+sw>mw){ ax=0; ay+=rh+2; rh=0; } P.push({n,x,y,w,h,sw,sh,ax,ay}); ax+=sw+2; rh=Math.max(rh,sh); }
+  const cv=document.createElement('canvas'); cv.width=mw; cv.height=Math.max(1,ay+rh); const o=cv.getContext('2d'), mk=document.createElement('canvas'), mg=mk.getContext('2d'), pc=document.createElement('canvas'), pg=pc.getContext('2d'), out=[];
+  for(const p of P){ mk.width=p.w; mk.height=p.h; const J=mg.createImageData(p.w,p.h); for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++)if(L[(p.y+y)*W+p.x+x]===p.n)J.data[(y*p.w+x)*4+3]=255; mg.putImageData(J,0,0); pc.width=p.sw; pc.height=p.sh; pg.drawImage(mk,0,0,p.w,p.h,0,0,p.w*z,p.h*z); pg.globalCompositeOperation='source-in'; pg.drawImage(im,fx+p.x*z,p.y*z,p.w*z,p.h*z,0,0,p.w*z,p.h*z); pg.globalCompositeOperation='source-over'; o.drawImage(pc,p.ax,p.ay); out.push([p.ax,p.ay,p.sw,p.sh,(p.x+p.w/2)*z,(p.y+p.h/2)*z,p.w*p.h]); }
+  R={cv,q:out}; M.set(id,R); return R; }
+function shardDark(R){ if(R.dk)return R.dk; const dk=document.createElement('canvas'); dk.width=R.cv.width; dk.height=R.cv.height; const g=dk.getContext('2d'); g.drawImage(R.cv,0,0); g.globalCompositeOperation='source-atop'; g.fillStyle='rgba(12,8,8,.76)'; g.fillRect(0,0,dk.width,dk.height); return R.dk=dk; }
 /* 우두머리 파편: 큰 덩어리로 부서져 가운데가 높은 무더기로 쌓여요. 조각마다 아래로 두께(어두운 옆면)와 그림자가 있어요 */
-const BSH={X:5,Y:6,k:[1.2,1.5],wide:.46,high:.34,thick:.042,bits:16};
+const BSH={n:15,k:[1.02,1.25],wide:.46,high:.3,thick:.036,bits:26};
 function bossShat(m){ const c0=m._shc, bk=(G.stg&&G.stg.bs)||'mob_'+SPRN[m.type], C=BSHAT[bk]; if(!C||!c0||m.rk||m.gmb||MT[m.type].raid)return false;
-  const im=c0.im, fw=c0.fr?c0.fr[1]:im.width, fh=c0.fr?c0.fr[2]:im.height, h=c0.h, w=h*fw/fh, fl=m._shf===undefined?1:m._shf, lo=G.lowFx, X=BSH.X, Y=BSH.Y, cv=cpsCut(im,c0.fr?c0.fr[0]:0,fw,fh,X,Y), dk=document.createElement('canvas'), P=[], S=[];
-  dk.width=fw; dk.height=fh; { const g=dk.getContext('2d'); g.drawImage(cv,0,0); g.globalCompositeOperation='source-atop'; g.fillStyle='rgba(12,8,8,.74)'; g.fillRect(0,0,fw,fh); }
-  const sm=document.createElement('canvas'); sm.width=X*8; sm.height=Y*8; const sg=sm.getContext('2d',{willReadFrequently:true}); sg.drawImage(cv,0,0,X*8,Y*8); const D=sg.getImageData(0,0,X*8,Y*8).data; let x0=X*8,x1=0;
-  for(let x=0;x<X*8;x++)for(let y=0;y<Y*8;y++)if(D[(y*X*8+x)*4+3]>90){ x0=Math.min(x0,x); x1=Math.max(x1,x); } const bw=(x1-x0+1)/(X*8)*w;
-  for(let i=0;i<X;i++)for(let j=0;j<Y;j++){ let n=0; for(let y=0;y<8;y++)for(let x=0;x<8;x++)if(D[((j*8+y)*X*8+i*8+x)*4+3]>90)n++; if(n>11)S.push([i,j,n]); }
-  const mk=(q,bit)=>{ const [i,j,n]=q, ox=((i+.5)/X-.5)*w*fl, oy=-h+(j+.5)/Y*h, head=!bit&&j<2&&n>30, u=bit?(Math.random()<.5?-1:1)*rand(.45,1.05):clamp((Math.random()+Math.random()+Math.random()-1.5)/1.1,-1,1), tx=head?rand(-.16,.16)*bw:(!bit&&P.length%5<2?u*.62:u)*BSH.wide*1.25*bw, gz=head?rand(.05,.1)*h:rand(-.09,.09)*h, up=bit||head||P.length%5<2?0:Math.pow(Math.max(0,1-Math.abs(u)*1.05),1.1)*BSH.high*h*rand(.1,1), gy=gz-up;
-    const vy=-rand(50,230)*(.4+(1-j/Y)), tl=(-vy+Math.sqrt(vy*vy+4*430*Math.max(1,gy-oy)))/860, kk=bit?rand(.35,.6):rand(BSH.k[0],BSH.k[1])*(head?1.08:1), an=head?rand(-.5,.5):rand(-1.5,1.5); P.push({i:i/X,j:j/Y,ox,oy,vx:(tx-ox)/(tl+.07),vy,tl,vr:(an+(bit||head?0:0))/tl,k:kk,z:gz+up*.75}); };
-  for(const q of S)mk(q); for(let b=0;b<(lo?6:BSH.bits)&&S.length;b++)mk(pick(S),1); P.sort((a,b)=>a.z-b.z);
-  CPS.push({im:cv,dk,th:h*BSH.thick,sr:bw*.62,x:m._shx,y:m._shy+h*.12,w,h,fl,dx:0,dy:0,t:0,e:2,L:99,ps:P,pw:1/X,ph:1/Y,hold:.22});
+  const im=sprGet(bk); if(!im)return false; const fx=0, fw=im.width, fh=im.height, h=c0.h*fh/(c0.fr?c0.fr[2]:c0.im.height), sc=h/fh, w=fw*sc, fl=m._shf===undefined?1:m._shf, lo=G.lowFx, R=shardSet(im,fx,fw,fh,BSH.n), F=shardSet(im,fx,fw,fh,70); if(!R.q.length)return false;
+  let x0=1e9,x1=0; for(const q of R.q){ x0=Math.min(x0,q[4]-q[2]/2); x1=Math.max(x1,q[4]+q[2]/2); } const bw=Math.min((x1-x0)*sc,h*1.15), P=[], top=R.q.reduce((a,b)=>b[5]<a[5]&&b[6]>200?b:a);
+  const mk=(q,bit,n)=>{ const ox=(q[4]-fw/2)*sc*fl, oy=-h+q[5]*sc, head=!bit&&q===top, low=!bit&&n%5<2, u=bit?(Math.random()<.5?-1:1)*rand(.3,1.15):clamp((Math.random()+Math.random()+Math.random()-1.5)/1.1,-1,1)*(low?.7:1), tx=head?rand(-.18,.18)*bw:u*BSH.wide*1.2*bw, gz=head?rand(.06,.11)*h:rand(-.09,.09)*h, up=bit||head||low?0:Math.pow(Math.max(0,1-Math.abs(u)*1.05),1.1)*BSH.high*h*rand(.15,1), gy=gz-up;
+    const vy=-rand(50,230)*(.4+(1-q[5]/fh)), tl=(-vy+Math.sqrt(vy*vy+4*430*Math.max(1,gy-oy)))/860; P.push({q,a:bit?F:R,ox,oy,vx:(tx-ox)/(tl+.07),vy,tl,vr:(head?rand(-.5,.5):rand(-1.8,1.8))/tl,k:bit?rand(.7,1.2):rand(BSH.k[0],BSH.k[1]),z:gz+up*.75}); };
+  R.q.forEach((q,n)=>mk(q,0,n)); for(let b=0;b<(lo?8:BSH.bits)&&F.q.length;b++)mk(pick(F.q),1,b); P.sort((a,b)=>a.z-b.z); shardDark(R); shardDark(F);
+  CPS.push({sc,th:h*BSH.thick,sr:bw*.62,x:m._shx,y:m.y+m.r*.5+h*.12,w,h,fl,dx:0,dy:0,t:0,e:2,L:99,ps:P,hold:.12});
   dustFx(m.x,m.y+m.r*.4,m.r*2.4,lo?6:12); later(.6,()=>{ dustFx(m.x,m.y+m.r*.5,m.r*3,lo?5:12); G.shake=Math.max(G.shake,.6); sfx('slam'); });
   for(let k=0;k<(lo?20:56);k++)parts.push({x:m.x+rand(-.35,.35)*w,y:m.y-rand(0,h*.8),vx:rand(-240,240),vy:-rand(60,360),g:620,dm:.96,t:0,life:rand(.5,1.1),col:C[k&1],r:rand(2,5)}); return true; }
 /* 바닥에 남는 파편: 조각이 모두 떨어지면 그림 한 장으로 합쳐서 가볍게 둬요. 우두머리는 스테이지가 끝날 때까지, 정예는 DBK.s초(마지막 3초 동안 흐려짐) */
 const DBR=[], DBK={s:40,max:24,lo:12};
-function cpsBake(c){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; const m=Math.max(c.pw*c.w,c.ph*c.h)*(c.dk?1.25:.8)+4+(c.sr?c.sr*.3:0); for(const p of c.ps){ const x=p.ox+p.vx*(p.tl+.07), y=p.oy+p.vy*p.tl+430*p.tl*p.tl; x0=Math.min(x0,x-m); x1=Math.max(x1,x+m); y0=Math.min(y0,y-m); y1=Math.max(y1,y+m); }
+function cpsBake(c){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(const p of c.ps){ const m=Math.hypot(p.q[2],p.q[3])*c.sc*p.k*.5+4+(c.th?c.th*1.3+c.sr*.2:0), x=p.ox+p.vx*(p.tl+.07), y=p.oy+p.vy*p.tl+430*p.tl*p.tl; x0=Math.min(x0,x-m); x1=Math.max(x1,x+m); y0=Math.min(y0,y-m); y1=Math.max(y1,y+m); }
   const z=Math.min(2,ZOOM*DPR), w=x1-x0, h=y1-y0, cv=document.createElement('canvas'); cv.width=Math.ceil(w*z); cv.height=Math.ceil(h*z); const g=cv.getContext('2d'); g.setTransform(z,0,0,z,-(c.x+x0)*z,-(c.y+y0)*z); c.t=50; cpsDraw(c,g);
   DBR.push({cv,x:c.x+x0,y:c.y+y0,w,h,t:0,b:c.e===2}); const cap=G.lowFx?DBK.lo:DBK.max; let n=0; for(const d of DBR)if(!d.b)n++; while(n>cap){ DBR.splice(DBR.findIndex(d=>!d.b),1); n--; } }
 function cpsFloor(){ for(const d of DBR){ if(d.x>camX+VW/ZOOM||d.x+d.w<camX||d.y>camY+VH/ZOOM||d.y+d.h<camY)continue; const a=d.b?1:Math.min(1,(DBK.s-d.t)/3); if(a<=0)continue; ctx.globalAlpha=a; ctx.drawImage(d.cv,d.x,d.y,d.w,d.h); } ctx.globalAlpha=1; }
 function corpseFx(m){ if(m.boss){ if(!bossShat(m))bossAsh(m); return; } if(m.gob||m.ore||m.dev||m.gmc||m.gmo||m.gmp||m.obj||m.scare)return;
   const lo=G.lowFx, E=m.elite||m.gmg?1:0, a=m.sqa!=null?m.sqa:m.fa!=null?m.fa+Math.PI:Math.random()*6.283, dx=Math.cos(a), dy=Math.sin(a), C=CPB[m.type]||CPB[2], c=cpsArt(m), w=c?c.w:m.r*2.4, h=c?c.h:m.r*3.2; let now=0; for(const q of CPS)now+=q.ps.length;
-  if(c){ const cap=lo?CPN.lo:CPN.max, left=cap-now, fl=c.fl; let X=E?(lo?4:6):lo?2:now>150?3:4, Y=E?(lo?4:6):lo?3:now>150?3:4; if(X*Y>left){ if(E)X=Y=lo?3:4; else { X=1; Y=2; } } if(now>cap*1.6)for(let k=0;k<CPS.length&&now>cap;k++)if(CPS[k].t>.4&&!CPS[k].e){ now-=CPS[k].ps.length; CPS.splice(k--,1); }
-    c.t=0; c.dx=dx; c.dy=dy; c.e=E; c.L=E?99:CPT; if(E)c.im=cpsCut(c.im,0,c.im.width,c.im.height,X,Y); const P=c.ps=[], pw=E?1.12:1; CPS.push(c); for(let i=0;i<X;i++)for(let j=0;j<Y;j++){ const ox=((i+.5)/X-.5)*w*fl, oy=-h+(j+.5)/Y*h, vx=(ox*(E?3.4:5)+dx*rand(70,190)+rand(-45,45))*pw, vy=-rand(60,210)*(1.15-j/Y*.6)*(E?1.3:1)+dy*30, gy=rand(-8,14)*pw+dy*rand(0,26), tl=(-vy+Math.sqrt(vy*vy+4*430*Math.max(1,gy-oy)))/860; P.push({i:i/X,j:j/Y,ox,oy,vx,vy,tl,vr:rand(-9,9),k:rand(.7,1.05)}); }
-    c.pw=1/X; c.ph=1/Y; }
+  if(c){ const cap=lo?CPN.lo:CPN.max, left=cap-now, fl=c.fl; let N=E?(lo?14:26):lo?6:now>150?8:12; if(N>left)N=E?(lo?8:14):3; if(now>cap*1.6)for(let k=0;k<CPS.length&&now>cap;k++)if(CPS[k].t>.4&&!CPS[k].e){ now-=CPS[k].ps.length; CPS.splice(k--,1); }
+    const R=shardSet(c.im,0,c.im.width,c.im.height,N), sc=h/c.im.height; c.sc=sc; c.t=0; c.dx=dx; c.dy=dy; c.e=E; c.L=E?99:CPT; const P=c.ps=[], pw=E?1.12:1; if(R.q.length)CPS.push(c);
+    for(const q of R.q){ const ox=(q[4]*sc-w/2)*fl, oy=-h+q[5]*sc, vx=(ox*(E?3.4:5)+dx*rand(70,190)+rand(-45,45))*pw, vy=-rand(60,210)*(1.15-q[5]*sc/h*.6)*(E?1.3:1)+dy*30, gy=rand(-8,14)*pw+dy*rand(0,26), tl=(-vy+Math.sqrt(vy*vy+4*430*Math.max(1,gy-oy)))/860; P.push({q,a:R,ox,oy,vx,vy,tl,vr:rand(-9,9),k:rand(.85,1.1)}); } }
   const n=E?(lo?12:34):lo?3:now>150?5:10, sp=E?1.7:1; for(let k=0;k<n;k++)parts.push({x:m.x+rand(-.3,.3)*w,y:m.y-rand(0,h*.6),vx:(dx*rand(20,170)+rand(-60,60))*sp,vy:-rand(30,190)*sp,g:560,dm:.95,t:0,life:rand(.35,.7)*(E?1.4:1),col:C[k&1],r:rand(1.6,3.6)*(E?1.3:1)});
   if(E){ dustFx(m.x,m.y+m.r*.4,m.r*2.6,lo?5:9); chipFx(m.x,m.y,lo?5:12,260,[C[0],C[1],'#e8dcc0']); } }
 const CPT=1.25;
 function cpsPush(actors){ for(let i=CPS.length-1;i>=0;i--){ const c=CPS[i]; if(c.t>=c.L){ CPS.splice(i,1); continue; } if(c.x+130<camX||c.x-130>camX+VW/ZOOM||c.y<camY-60||c.y-160>camY+VH/ZOOM)continue; actors.push({y:c.y-c.h*.12-2,f:()=>cpsDraw(c)}); } }
 function cpsTick(dt){ for(let i=CPS.length-1;i>=0;i--){ const c=CPS[i]; if(c.hold>0)c.hold-=dt; else c.t+=dt; if(c.e){ if(!c.bk)c.bk=.25+Math.max(...c.ps.map(p=>p.tl)); if(c.t>c.bk){ CPS.splice(i,1); cpsBake(c); } } } }
 function dbrTick(dt){ for(let i=DBR.length-1;i>=0;i--){ const d=DBR[i]; d.t+=dt; if(!d.b&&d.t>DBK.s)DBR.splice(i,1); } }
-function cpsDraw(c,g=ctx){ const im=c.im, t=c.t, W=im.width, H=im.height; g.save();
-  { const NL=g!==ctx?12:G.lowFx?3:6, a=t<c.L-.45?1:Math.max(0,1-(t-c.L+.45)/.45), pw=c.pw*c.w, ph=c.ph*c.h, sw=c.pw*W, sh=c.ph*H, M=g.getTransform(), z=M.a, ox=c.x*z+M.e, oy=c.y*z+M.f, dr=wh=>{ for(const p of c.ps){ const u=Math.min(t,p.tl), v=t-p.tl, q=v>0&&v<.18?v/.18:v>0?1:0, b=q>0&&q<1?-Math.sin(q*Math.PI)*5:0, an=p.vr*u, cs=Math.cos(an)*z, sn=Math.sin(an)*z, kx=c.fl*p.k, ky=p.k*(v>0?c.dk?.9:.75:1), X0=ox+(p.ox+p.vx*(u+.07*q))*z, Y0=oy+(p.oy+p.vy*u+430*u*u+b)*z; if(c.dk&&wh!==1){ for(let l=NL;l>0;l--){ g.setTransform(cs*kx,sn*kx,-sn*ky,cs*ky,X0,Y0+c.th*p.k*l/NL*z); g.drawImage(c.dk,p.i*W,p.j*H,sw,sh,-pw/2,-ph/2,pw,ph); } } g.setTransform(cs*kx,sn*kx,-sn*ky,cs*ky,ox+(p.ox+p.vx*(u+.07*q))*z,oy+(p.oy+p.vy*u+430*u*u+b)*z); g.drawImage(im,p.i*W,p.j*H,sw,sh,-pw/2,-ph/2,pw,ph); } }; if(c.sr&&t>.35){ g.globalAlpha=a*Math.min(1,(t-.35)*2.2)*.6; g.drawImage(shIm(),c.x-c.sr*1.25,c.y-c.sr*.3,c.sr*2.5,c.sr*.72); } g.globalAlpha=a; dr(); if(t<.08){ g.globalCompositeOperation='lighter'; g.globalAlpha=c.hold>0?.8*c.hold/.22:c.e===2?0:.8; if(g.globalAlpha)dr(1); } }   /* 조각마다 상태를 저장하지 않고 좌표만 바꿔서 빠르게 */
-  g.restore(); }
+function cpsDraw(c,g=ctx){ const t=c.t, sc=c.sc, NL=g!==ctx?12:G.lowFx?3:6, a=t<c.L-.45?1:Math.max(0,1-(t-c.L+.45)/.45), M=g.getTransform(), z=M.a, ox=c.x*z+M.e, oy=c.y*z+M.f; g.save();
+  const dr=wh=>{ for(const p of c.ps){ const u=Math.min(t,p.tl), v=t-p.tl, q=v>0&&v<.18?v/.18:v>0?1:0, b=q>0&&q<1?-Math.sin(q*Math.PI)*5:0, an=p.vr*u, cs=Math.cos(an)*z, sn=Math.sin(an)*z, kx=c.fl*p.k*sc, ky=p.k*sc*(v>0?c.th?.9:.75:1), X=ox+(p.ox+p.vx*(u+.07*q))*z, Y=oy+(p.oy+p.vy*u+430*u*u+b)*z, s=p.q, w=s[2], h=s[3];
+      if(c.th&&!wh)for(let l=NL;l>0;l--){ g.setTransform(cs*kx,sn*kx,-sn*ky,cs*ky,X,Y+c.th*Math.min(1,p.k*s[6]/900+.25)*l/NL*z); g.drawImage(p.a.dk,s[0],s[1],w,h,-w/2,-h/2,w,h); }
+      g.setTransform(cs*kx,sn*kx,-sn*ky,cs*ky,X,Y); g.drawImage(p.a.cv,s[0],s[1],w,h,-w/2,-h/2,w,h); } };
+  if(c.sr&&t>.35){ g.globalAlpha=a*Math.min(1,(t-.35)*2.2)*.6; g.drawImage(shIm(),c.x-c.sr*1.25,c.y-c.sr*.3,c.sr*2.5,c.sr*.72); }
+  g.globalAlpha=a; dr(); if(t<.08){ const w=c.hold>0?.8*c.hold/.12:c.e===2?0:.8; if(w>0){ g.globalCompositeOperation='lighter'; g.globalAlpha=w; dr(1); } } g.restore(); }
 function killJuice(m){ corpseFx(m); const tier=m.boss?2:m.elite?1:0; if(!tier)return;
   G.zp=Math.max(G.zp||0,tier>1?.035:.02); vib(tier>1?35:18,1);
   if(G.mode==='solo'){ G.slow=Math.max(G.slow||0,tier>1?.1:.07); slowAt=performance.now(); } }
@@ -10234,7 +10244,10 @@ function heroAnim(o,t,melee,wk){ wk=wk===undefined?1:wk;  /* wk: 걷기 시트�
 const mobSfx=()=>{ const id=G.stg&&G.stg.id; return id?({'2':'_s2','3':'_s3'}[id[0]]||''):''; };  /* 스테이지별 일반 몹 이미지: mob_<이름>_s2 / _s3 (없으면 스테이지 1 이미지) */
 const mobKey=t=>{ const sf=mobSfx(), k='mob_'+SPRN[t]; return (sf&&sprGet(k+sf))?k+sf:k; };
 let _tw=0; function telWarm(n){ if(_tw>8)return; if(!uiIm('tel_blood.webp')){ if((n|0)<20)setTimeout(()=>telWarm((n|0)+1),400); return; } const c=_tw%3, z=[46,92,190][_tw/3|0]; _tw++; tCell(c,z,c===1?'10,5,4':TRED); setTimeout(telWarm,120); }   /* 싸움 중에 멈칫하지 않게 핏자국 무늬를 하나씩 미리 물들여 둬요 */
-const preBoss=()=>{ try{ telWarm();  uiIm('tel_blood.webp'); uiIm('tel_stain.webp');  if(G.stg&&G.stg.raid===3){ for(const p of ['','_hurt1','_hurt2'])for(const q of ['','_atk','_sk','_cast','_hit'])sprGet('boss_6'+p+q); sprGet('boss_6_death'); sprGet('boss_6_gate'); sprGet('boss_6_atk2'); } if(G.stg&&G.stg.raid===2){ for(const p of ['','2','3'])for(const q of ['','_atk','_sk','_cast'])sprGet('boss_awake'+p+q); } if(G.stg&&G.stg.raid===1){ for(const k of ['hero_war','hero_sorc']){ sprGet(k); sprGet(k+'_walk'); } sprGet('boss_shadow'); sprGet('boss_shadow_walk2'); } const bt=G.stg&&G.stg.boss; if(bt!=null&&!(G.stg&&G.stg.raid)){ const bk=G.stg.bs||'mob_'+SPRN[bt]; sprGet(bk); sprGet(bk+'_atk'); sprGet(bk+'_sk'); if(MPUP[bk]!==undefined)sprGet(bk+'_walk2'); else if(BWALKS[bk]&&!BFLOAT[bk])sprGet(bk+'_walk'); if(BWU[bk])sprGet(bk+'_wu'); }
+/* 스테이지가 시작될 때 우두머리와 몹의 깨진 조각을 하나씩 미리 만들어 둬요 (싸움 중에 멈칫하지 않게) */
+let _swN=0; function shardWarm(){ const S=G.stg, my=++_swN; if(!S||S.raid)return; const J=[0,1,2,6,9,10,11].map(ty=>[mobKey(ty),12]), bk=S.bs||(S.boss!=null?'mob_'+SPRN[S.boss]:''); if(BSHAT[bk])J.push([bk,BSH.n,1],[bk,70,1]); let tr=0;
+  const go=()=>{ if(my!==_swN||!J.length)return; const [k,n,b]=J[0], im=sprGet(k); if(!im){ if(++tr<40){ J.push(J.shift()); setTimeout(go,300); } return; } J.shift(); const R=shardSet(im,0,im.width,im.height,n); if(b)shardDark(R); setTimeout(go,140); }; setTimeout(go,700); }
+const preBoss=()=>{ try{ telWarm(); shardWarm();  uiIm('tel_blood.webp'); uiIm('tel_stain.webp');  if(G.stg&&G.stg.raid===3){ for(const p of ['','_hurt1','_hurt2'])for(const q of ['','_atk','_sk','_cast','_hit'])sprGet('boss_6'+p+q); sprGet('boss_6_death'); sprGet('boss_6_gate'); sprGet('boss_6_atk2'); } if(G.stg&&G.stg.raid===2){ for(const p of ['','2','3'])for(const q of ['','_atk','_sk','_cast'])sprGet('boss_awake'+p+q); } if(G.stg&&G.stg.raid===1){ for(const k of ['hero_war','hero_sorc']){ sprGet(k); sprGet(k+'_walk'); } sprGet('boss_shadow'); sprGet('boss_shadow_walk2'); } const bt=G.stg&&G.stg.boss; if(bt!=null&&!(G.stg&&G.stg.raid)){ const bk=G.stg.bs||'mob_'+SPRN[bt]; sprGet(bk); sprGet(bk+'_atk'); sprGet(bk+'_sk'); if(MPUP[bk]!==undefined)sprGet(bk+'_walk2'); else if(BWALKS[bk]&&!BFLOAT[bk])sprGet(bk+'_walk'); if(BWU[bk])sprGet(bk+'_wu'); }
   const sf=mobSfx(); for(const t of [0,1,2,6,9,10,11]){ const k='mob_'+SPRN[t]; sprGet(k+sf); sprGet(k+sf+'_atk'); if(sf){ sprGet(k); sprGet(k+'_atk'); } } }catch(e){} };
 /* 몹 걸음·방향 상태: 실제로 움직인 거리만큼만 걸음 진행 · 좌우 반전은 부드럽게 돌아서기 · 공격 자세도 서서히 */
 function mobGait(m,t){
