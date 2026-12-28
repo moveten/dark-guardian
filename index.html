@@ -1937,7 +1937,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1199</div>
+    <div class="ver" id="verT">v0.8.0.1200</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -6050,7 +6050,7 @@ function necroCast(o,key,real,lv,tgt){
   else if(key==='soulburst'){ let best=null,bd=1e9; const ref=nearestMob(me.x,me.y,NRG(500))||me; for(const q of minions){ if(q.k!=='guard'||q.rez>0)continue; const d=hyp(q.x-ref.x,q.y-ref.y); if(d<bd){bd=d;best=q;} }
     if(!best)return; const R=110*RS0(lv)*(me.D.rng>0?1+me.D.rng/100:1), cx=best.x, cy=best.y; const dmg=100+40*lv+best.hp*SBHP(lv); { const bi=minions.indexOf(best); if(bi>=0)minions.splice(bi,1); toast('수호 영혼이 폭발했어요 — 필요하면 다시 소환하세요','#8fe6d0'); } /* 폭발한 수호 영혼은 사라지고 자동으로 돌아오지 않음 */
     slamFx(cx,cy,R,'#ff9a6a'); impact(cx,cy,'255,150,100',200); efx.push({k:'ring',x:cx,y:cy,r0:20,r1:R,t:0,life:.5,col:'#ffb48a',w:12}); burst(cx,cy,'#ffb48a',40,420); burst(cx,cy,K.el,20,300); G.shake=Math.max(G.shake,.45); sfx('boom');
-    for(const m of mobsIn(cx,cy,R)){ const r=spellDmg(dmg*(1+(me.D.sm||0)/100),true); hitA(m,r,0,false,{stun:1,el:'soul'}); } }
+    for(const m of skIn(cx,cy,R)){ const r=spellDmg(dmg*(1+(me.D.sm||0)/100),true); hitA(m,r,0,false,{stun:1,el:'soul'}); } }
 }
 
 /* ================= 드루이드: 기본 공격 · 스킬 =================
@@ -6091,7 +6091,7 @@ function druidCast(o,key,real,lv,tgt,tx,ty,ang){
     efx.push({k:'ring',x:o.x,y:o.y,r0:10,r1:100,t:0,life:.5,col,w:9}); impact(o.x,o.y,'255,90,60',100); burst(o.x,o.y,'#ff7a4a',26,240);
     if(real){
       me.buffs.fury={t:8,m:8,v:FRV(lv)/100,dr:FRD(lv)/100};
-      for(let i=1;i<=8;i++) later(i,()=>{ if(me.dead||!(me.buffs.fury&&me.buffs.fury.t>0))return; const R=110*RS; efx.push({k:'ring',x:me.x,y:me.y,r0:20,r1:R,t:0,life:.35,col,w:8}); slamFx(me.x,me.y,R,col); sfx('slam'); G.shake=Math.max(G.shake,.2); for(const q of mobsIn(me.x,me.y,R)) hitMob(q,physDmg(1.2+.15*lv)); });
+      for(let i=1;i<=8;i++) later(i,()=>{ if(me.dead||!(me.buffs.fury&&me.buffs.fury.t>0))return; const R=110*RS; efx.push({k:'ring',x:me.x,y:me.y,r0:20,r1:R,t:0,life:.35,col,w:8}); slamFx(me.x,me.y,R,col); sfx('slam'); G.shake=Math.max(G.shake,.2); for(const q of skIn(me.x,me.y,R)) hitMob(q,physDmg(1.2+.15*lv)); });
       me.buffs.fury.form=f;
     }
     break;
@@ -6105,12 +6105,12 @@ function druidCast(o,key,real,lv,tgt,tx,ty,ang){
         if(px===undefined){ const a=rand(0,6.283), d=rand(40,320); px=clamp(o.x+Math.cos(a)*d,20,WW-20); py=clamp(o.y+Math.sin(a)*d,20,WH-20); }
         efx.push({k:'hcrow',dive:1,x:px,y:py,dx:rand(-90,90),h:300,col:'#120c1e',t:0,life:.26});
         later(.2,()=>{ efx.push({k:'hbeam',x:px,y:py,w:34,h:200,rgb:'130,100,210',t:0,life:.35}); efx.push({k:'ring',x:px,y:py,r0:10,r1:85,t:0,life:.3,col:'#9a86c8',w:7}); burst(px,py,'#1c1428',16,280); burst(px,py,'#b9a6e8',8,220); impact(px,py,'140,110,210',100); });
-        if(real) for(const m of mobsIn(px,py,75)) hitA(m,spellDmg(110+36*lv),0,false,{el:'nature'}); });
+        if(real) for(const m of skIn(px,py,75)) hitA(m,spellDmg(110+36*lv),0,false,{el:'nature'}); });
     } else { /* 곰: 대지의 분노 */
       efx.push({k:'ring',x:o.x,y:o.y,r0:300,r1:20,t:0,life:.5,col:'#c28a5a',w:10});
       for(let i=0;i<3;i++) later(.5+i*.45,()=>{ const cx=o===me?me.x:o.x, cy=o===me?me.y:o.y; slamFx(cx,cy,320,'#c28a5a'); efx.push({k:'ring',x:cx,y:cy,r0:20,r1:320,t:0,life:.5,col:'#e0b080',w:14}); impact(cx,cy,'220,170,110',240); burst(cx,cy,'#c9a27a',40,420); G.shake=Math.max(G.shake,i===2?.9:.6); sfx('slam');
         efx.push({k:'hcrack',x:cx,y:cy,r:330,v:(i+Math.floor(Math.random()*2))%4,rot:rand(0,6.283),t:0,life:1.7}); efx.push({k:'ring',x:cx,y:cy,r0:10,r1:210,t:0,life:.6,col:'#8a6a4a',w:22}); efx.push({k:'ring',x:cx,y:cy,r0:10,r1:130,t:0,life:.45,col:'#ffb060',w:10}); burst(cx,cy,'#5a4030',30,340); burst(cx,cy,'#b89870',20,200); burst(cx,cy,'#ff9a3a',14,260);
-        if(real) for(const m of mobsIn(me.x,me.y,320)){ const pr=physDmg(5+.9*lv); if(ADMX){ const dd=hyp(m.x-me.x,m.y-me.y); pr.v*=dd<=100?1:dd<=200?.5:.25; } hitMob(m,pr,0,false,i===0?{stun:2}:undefined); knock(m,me.x,me.y,i===0?30:14); } });
+        if(real) for(const m of skIn(me.x,me.y,320)){ const pr=physDmg(5+.9*lv); if(ADMX){ const dd=hyp(m.x-me.x,m.y-me.y); pr.v*=dd<=100?1:dd<=200?.5:.25; } hitMob(m,pr,0,false,i===0?{stun:2}:undefined); knock(m,me.x,me.y,i===0?30:14); } });
     }
     break;
   case 'bears':   /* 곰세마리: 아빠곰·엄마곰·아기곰을 한꺼번에 불러요 (시한 소환수, 이전에 불러둔 곰 가족/큰 소환수는 사라져요) */
@@ -6155,7 +6155,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
     if(G.mine&&o===me){ efx.push({k:'swing',o,a:ang,t:0,life:.2,col:'#c9b48a'}); if(real){ const m=nearestMob(o.x,o.y,MINE_REACH+5); if(m)hitMob(m,{v:1},0,false,BASICFX); } break; }   /* 광산: 원거리 직업도 투사체 없이 가까이서 채굴 */
     if(o.cls==='druid'){ druidAtk(o,real,ang,dx,dy); break; }
     if(C.melee){ efx.push({k:'swing',o,a:ang,t:0,life:.2,col:C.col});
-      if(real){const m=nearestMob(o.x,o.y,105); if(m){ const hf=(o===me&&me.aura==='holyfire'), hl=hf?skLv(me,'holyfire'):0, am=hf?hfMul(hl):1; hitMob(m,physDmg(am*atkM(),1),0,false,BASICFX); if(hf){ const R=HFR(hl); efx.push({k:'ring',x:m.x,y:m.y,r0:10,r1:R,t:0,life:.25,col:'#ffb347',w:6}); for(const q of mobsIn(m.x,m.y,R).filter(q=>q!==m)) hitMob(q,physDmg(am*.6*atkM(),1),0,false,BASICFX); } }} }
+      if(real){const m=nearestMob(o.x,o.y,105); if(m){ const hf=(o===me&&me.aura==='holyfire'), hl=hf?skLv(me,'holyfire'):0, am=hf?hfMul(hl):1; hitMob(m,physDmg(am*atkM(),1),0,false,BASICFX); if(hf){ const R=HFR(hl); efx.push({k:'ring',x:m.x,y:m.y,r0:10,r1:R,t:0,life:.25,col:'#ffb347',w:6}); for(const q of skIn(m.x,m.y,R).filter(q=>q!==m)) hitMob(q,physDmg(am*.6*atkM(),1),0,false,BASICFX); } }} }
     else proj({x:o.x+dx*14,y:o.y+dy*14,vx:dx*560,vy:dy*560,r:6,life:o.cls==='necro'?.5*NRM:.5,col:'#c9b8ff',kind:'bolt',trail:'170,150,255',real,
       hit:m=>hitMob(m,physDmg(rngM()*atkM(),1),0,false,BASICFX)});
     break;
@@ -6163,8 +6163,9 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
     if(key==='bash'&&warAtlas()){ const bx=o.x+dx*72, by=o.y+dy*58+8; wfx(1,0,7,bx,by,Math.min(200,150*RS(lv)),.45); wfx(0,0,7,bx,by-6,Math.min(190,135*RS(lv)),.42); burst(bx,by,'#9a7a56',G.lowFx?4:8,190); }
     else { efx.push({k:'swing',o,a:ang,t:0,life:.25,col:s.el,big:1});
     efx.push({k:'ring',x:o.x+dx*50,y:o.y+dy*50,r0:20,r1:(key==='bash'?100:105)*RS(lv),t:0,life:.3,col:s.el,w:8}); }
+    if(real)propHit(o.x+dx*42,o.y+dy*42,46,SKB);
     if(real){const m=tgt&&hyp(tgt.x-o.x,tgt.y-o.y)<95+tgt.r?tgt:nearestMob(o.x,o.y,95);
-      if(m){ const list=[m].concat(mobsIn(m.x,m.y,95*RS(lv)).filter(q=>q!==m));
+      if(m){ const list=[m].concat(skIn(m.x,m.y,95*RS(lv)).filter(q=>q!==m));
         for(const q of list){ const f=q===m?1:.8;
           if(key==='bash'){ const r=physDmg(3+.5*lv); r.v*=f; hitMob(q,r); knock(q,o.x,o.y,16); }
           else { const r=physDmg(2.6+.4*lv); r.v=(r.v+8+7*lv)*zealMul().d*f; hitMob(q,r); }
@@ -6174,8 +6175,8 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
     break;
   case 'rend':
     if(warAtlas()){ wfx(1,0,7,o.x,o.y+6,Math.min(200,175*RS(lv)*1.15),.5); wfx(4,0,7,o.x,o.y-4,200,.5); } else { efx.push({k:'ring',x:o.x,y:o.y,r0:30,r1:175*RS(lv),t:0,life:.45,col:s.el,w:14}); efx.push({k:'whirl',o,t:0,life:.45,col:s.el}); } impact(o.x,o.y,'255,120,80',150); burst(o.x,o.y,'#ffb070',34,400); sfx('boom');
-    if(real){ for(const q of mobsIn(o.x,o.y,165*RS(lv))){ hitA(q,physDmg(4.5+.7*lv)); knock(q,o.x,o.y,14); }
-      const nt=Math.floor(4/.5);   /* 지속 피해 4초 고정 (0.5초마다 8번) */ for(let i=1;i<=nt;i++) later(i*.5,()=>{ if(me.dead)return; if(!wfx(2,0,7,me.x,me.y+4,Math.min(200,150*RS(lv)*1.3),.4)){ efx.push({k:'whirl',o:me,t:0,life:.4,col:s.el}); efx.push({k:'ring',x:me.x,y:me.y,r0:30,r1:150*RS(lv),t:0,life:.4,col:s.el,w:8}); } sfx('swing'); for(const q of mobsIn(me.x,me.y,150*RS(lv))) hitA(q,physDmg(.5+.05*lv)); }); }
+    if(real){ for(const q of skIn(o.x,o.y,165*RS(lv))){ hitA(q,physDmg(4.5+.7*lv)); knock(q,o.x,o.y,14); }
+      const nt=Math.floor(4/.5);   /* 지속 피해 4초 고정 (0.5초마다 8번) */ for(let i=1;i<=nt;i++) later(i*.5,()=>{ if(me.dead)return; if(!wfx(2,0,7,me.x,me.y+4,Math.min(200,150*RS(lv)*1.3),.4)){ efx.push({k:'whirl',o:me,t:0,life:.4,col:s.el}); efx.push({k:'ring',x:me.x,y:me.y,r0:30,r1:150*RS(lv),t:0,life:.4,col:s.el,w:8}); } sfx('swing'); for(const q of skIn(me.x,me.y,150*RS(lv))) hitA(q,physDmg(.5+.05*lv)); }); }
     break;
   case 'shout':
     efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:320,t:0,life:.6,col:'#ffb259',w:7}); wfx(1,0,7,o.x,o.y+6,200,.6); impact(o.x,o.y,'255,180,90',100); burst(o.x,o.y,'#ffcf7a',20,180);
@@ -6186,11 +6187,11 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
   case 'whirl':
     if(!wfx(2,0,7,o.x,o.y+4,Math.min(200,150*RS(lv)*1.35),.45))efx.push({k:'whirl',o,t:0,life:.45,col:'#e8e0d0'});
     impact(o.x,o.y,'235,225,210',110); for(let i=0;i<24;i++){const a=i/24*6.283; parts.push({x:o.x+Math.cos(a)*70,y:o.y+Math.sin(a)*70,vx:-Math.sin(a)*260,vy:Math.cos(a)*260,t:0,life:.35,col:'#f4efe6',r:3,glow:1,dm:.9});}
-    if(real) for(const m of mobsIn(o.x,o.y,100*RS(lv))){ const r=physDmg(1.8+.3*lv); hitA(m,r,0,0,{burn:4,bd:r.v*.6,bl:1}); }   /* 강력한 출혈: 4초, 초당 타격 피해의 60% */
+    if(real) for(const m of skIn(o.x,o.y,100*RS(lv))){ const r=physDmg(1.8+.3*lv); hitA(m,r,0,0,{burn:4,bd:r.v*.6,bl:1}); }   /* 강력한 출혈: 4초, 초당 타격 피해의 60% */
     break;
   case 'leap':
     if(real){me.leap={sx:me.x,sy:me.y,ex:tx,ey:ty,t:0,dur:.35};}
-    later(.35,()=>{ wfx(1,0,7,tx,ty+6,Math.min(200,130*RS(lv)),.45); slamFx(tx,ty,110*RS(lv),'#c98b4a'); impact(tx,ty,'255,190,120',130); burst(tx,ty,'#c9a27a',30,300); G.shake=Math.max(G.shake,.4); if(real) for(const m of mobsIn(tx,ty,110*RS(lv))){hitMob(m,physDmg(2.8+.45*lv),.8);} });
+    later(.35,()=>{ wfx(1,0,7,tx,ty+6,Math.min(200,130*RS(lv)),.45); slamFx(tx,ty,110*RS(lv),'#c98b4a'); impact(tx,ty,'255,190,120',130); burst(tx,ty,'#c9a27a',30,300); G.shake=Math.max(G.shake,.4); if(real) for(const m of skIn(tx,ty,110*RS(lv))){hitMob(m,physDmg(2.8+.45*lv),.8);} });
     break;
   case 'berserk':
     if(!wfx(1,0,7,o.x,o.y+6,150,.5))efx.push({k:'ring',x:o.x,y:o.y,r0:10,r1:90,t:0,life:.5,col:'#ff3b2f',w:8}); impact(o.x,o.y,'255,60,40',90); burst(o.x,o.y,'#ff5a3a',24,200);
@@ -6199,7 +6200,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
   case 'quake':
     for(let i=1;i<=5;i++){const px=o.x+dx*60*i, py=o.y+dy*60*i;
       later(i*.08,()=>{ if(!wfx(3,0,7,px,py+6,150,.65))efx.push({k:'crack',x:px,y:py,a:ang,t:0,life:.8}); spark(px,py,'#8a6a4a',10); impact(px,py,'255,150,70',70); burst(px,py,'#ffa860',8,160); G.shake=Math.max(G.shake,.25);
-        if(real) for(const m of mobsIn(px,py,75*RS(lv))) hitA(m,physDmg(4+.65*lv),.4); });}
+        if(real) for(const m of skIn(px,py,75*RS(lv))) hitA(m,physDmg(4+.65*lv),.4); });}
     break;
   case 'hammer':
     {const Z=real?zealMul():{d:1,t:1}, hn=HMN(lv), hf=HMF(hn);
@@ -6209,7 +6210,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
     break;
   case 'shock':
     efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:180,t:0,life:.45,col:'#fff2b0',w:10});
-    if(real) for(const m of mobsIn(o.x,o.y,180)) hitMob(m,spellDmg(25+8*lv));
+    if(real) for(const m of skIn(o.x,o.y,180)) hitMob(m,spellDmg(25+8*lv));
     break;
   case 'judgment':{
     let ts;
@@ -6226,7 +6227,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
     efx.push({k:'ring',x:o.x,y:o.y,r0:240,r1:20,t:0,life:.6,col:'#ff2a1a',w:10}); sfx('boss'); burst(o.x,o.y,'#ff5a3a',30,260);
     later(.6,()=>{ wfx(1,0,7,o.x,o.y+6,100,.7); wfx(3,0,7,o.x,o.y,100,.8); slamFx(o.x,o.y,150,'#ff2a1a'); efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:190,t:0,life:.7,col:'#ff6a3a',w:16}); efx.push({k:'ring',x:o.x,y:o.y,r0:10,r1:130,t:0,life:.5,col:'#ffd08a',w:10}); impact(o.x,o.y,'255,90,50',150); burst(o.x,o.y,'#ffb04a',70,520); G.shake=Math.max(G.shake,1);
       if(real){ me.buffs.rage={t:12,m:12,v:.6+.02*(Math.max(1,lv)-1),ias:.5,ms:.3,pen:.2}; toast('💢 광전사 폭주!','#ff3b2f'); }   /* 폭주 12초: 피해 +60%(레벨당 +2%) · 공속 +50% · 이속 +30% · 범위 +25% · 받는 피해 +20% */
-      if(real) for(const m of mobsIn(o.x,o.y,190)){ hitMob(m,physDmg((14+1*lv)*.6),0,false,{stun:m.boss?1:2});   /* 우두머리 기절은 최대 1초 */ const dd=hyp(m.x-o.x,m.y-o.y)||1; m.kx=(m.kx||0)+(m.x-o.x)/dd*(m.boss?120:520); m.ky=(m.ky||0)+(m.y-o.y)/dd*(m.boss?120:520); } });
+      if(real) for(const m of skIn(o.x,o.y,190)){ hitMob(m,physDmg((14+1*lv)*.6),0,false,{stun:m.boss?1:2});   /* 우두머리 기절은 최대 1초 */ const dd=hyp(m.x-o.x,m.y-o.y)||1; m.kx=(m.kx||0)+(m.x-o.x)/dd*(m.boss?120:520); m.ky=(m.ky||0)+(m.y-o.y)/dd*(m.boss?120:520); } });
     break;
   case 'divine':
     efx.push({k:'pillar',x:o.x,y:o.y,t:0,life:1.3,col:'#ff5a5a'}); efx.push({k:'cross',x:o.x,y:o.y,t:0,life:.9}); sfx('boss');
@@ -6244,26 +6245,26 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
       if(px===undefined){ const a=rand(0,6.283), d=rand(40,320); px=clamp(o.x+Math.cos(a)*d,20,WW-20); py=clamp(o.y+Math.sin(a)*d,20,WH-20); }
       const fxm=fxMeteor(px,py,90,lv,.7); if(!fxm){ efx.push({k:'tele',x:px,y:py,r:90,t:0,life:.7,col:'#ff5a1f'}); efx.push({k:'meteor',x:px,y:py,t:0,life:.7}); }
       later(.7,()=>{ if(fxm){ fxSpr(6,3,7,px,py,150,.5); sfx('slam'); } else { slamFx(px,py,95,'#ff5a1f'); impact(px,py,'255,120,30',180); efx.push({k:'ring',x:px,y:py,r0:20,r1:130,t:0,life:.5,col:'#ffd08a',w:9}); } burst(px,py,'#ffb04a',34,380); G.shake=Math.max(G.shake,.4);
-        if(real) for(const m of mobsIn(px,py,95)){ const rr=spellDmg(150+45*lv); hitA(m,rr,0,false,{stun:1.5,burn:PPR?5:.8,bd:rr.v*.3,el:'fire'}); } }); });
+        if(real) for(const m of skIn(px,py,95)){ const rr=spellDmg(150+45*lv); hitA(m,rr,0,false,{stun:1.5,burn:PPR?5:.8,bd:rr.v*.3,el:'fire'}); } }); });
     break;
   case 'fireball':{ const fn=HMN(lv), ff=HMFM(fn);
     for(let i=0;i<fn;i++) later(i*.16,()=>{ if(o===me&&me.dead)return; let a2=ang; if(real&&i>0){ const t2=nearestMob(o.x,o.y,NRG(320)); if(t2)a2=Math.atan2(t2.y-o.y,t2.x-o.x); } const ddx=Math.cos(a2), ddy=Math.sin(a2); if(i>0)sfx('fire');
       proj({x:o.x+ddx*14,y:o.y+ddy*14,vx:ddx*430,vy:ddy*430,r:9,life:.75,col:'#ff7a2e',kind:'fire',real,trail:'255,130,40',
         boom:(x,y)=>{ if(!fxSpr(1,3,7,x,y,Math.min(170,110*RS(lv)),.45)){ efx.push({k:'boom',x,y,r:60*RS(lv),t:0,life:.45,col:'#ff7a2e'}); impact(x,y,'255,140,40',110); } burst(x,y,'#ffb04a',26,260); G.shake=Math.max(G.shake,.15);
-          if(real) for(const m of mobsIn(x,y,60*RS(lv))){ const r=spellDmg(18+13*lv); r.v*=ff; hitMob(m,r,0,false,{el:'fire'}); } }}); }); }
+          if(real) for(const m of skIn(x,y,60*RS(lv))){ const r=spellDmg(18+13*lv); r.v*=ff; hitMob(m,r,0,false,{el:'fire'}); } }}); }); }
     break;
   case 'frostnova':
     if(fxSpr(2,0,7,o.x,o.y,200,.7)){ efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:160*RS(lv)*FNR,t:0,life:.45,col:'#8fdcff',w:3}); } else { efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:160*RS(lv)*FNR,t:0,life:.5,col:'#8fdcff',w:14}); efx.push({k:'shards',x:o.x,y:o.y,r:160*RS(lv)*FNR,t:0,life:.6}); impact(o.x,o.y,'150,220,255',170); } burst(o.x,o.y,'#dff6ff',36,420);
     { const fn=HMN(lv), ff=HMFM(fn), FR=160*RS(lv)*FNR; /* 서리 고리: 범위 +30%, 피해 +30%, 7레벨 2연타 · 14레벨 3연타 */
       const hitRing=first=>{ if(!first){ sfx('ice'); if(!fxSpr(2,0,7,o.x,o.y,200,.5)) efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:FR,t:0,life:.4,col:'#8fdcff',w:10}); burst(o.x,o.y,'#dff6ff',20,360); }
-        if(real) for(const m of mobsIn(o.x,o.y,FR)){ const r=spellDmg((14+10*lv)*FND); r.v*=ff; hitA(m,r,first?3:0,false,{el:'ice'}); } };
+        if(real) for(const m of skIn(o.x,o.y,FR)){ const r=spellDmg((14+10*lv)*FND); r.v*=ff; hitA(m,r,first?3:0,false,{el:'ice'}); } };
       hitRing(true); for(let i=1;i<fn;i++) later(i*.28,()=>{ if(o===me&&me.dead)return; hitRing(false); }); }
     break;
   case 'chain':{ const fn=HMN(lv), ff=HMFM(fn), n=3+Math.floor(lv/4), br=[];
     if(real){ const sk=new Set(); const first=tgt&&!tgt.dead?tgt:nearestMob(o.x,o.y,280);
       for(let b=0;b<fn;b++){ let cur=b===0?first:nearestMob(o.x,o.y,300,sk); if(!cur)break; const pts=[{x:o.x,y:o.y}]; let f=1;
         for(let i=0;i<n&&cur;i++){ sk.add(cur); pts.push({x:cur.x,y:cur.y}); hitMob(cur,spellDmg((22+16*lv)*f*ff),0,false,{shock:SHK(lv),shockB:(30+2*lv)/100}); f*=.9; cur=nearestMob(cur.x,cur.y,170,sk); }
-        br.push(pts); }
+        br.push(pts); for(let i=1;i<pts.length;i++)propLine(pts[i-1].x,pts[i-1].y,pts[i].x,pts[i].y,16); }
       if(!br.length) br.push([{x:o.x,y:o.y},{x:tx,y:ty}]); }
     else br.push([{x:o.x,y:o.y},{x:tx,y:ty}]);
     for(const pts of br){ const ok=fxChain(pts); if(!ok)efx.push({k:'bolt',pts,t:0,life:.35,col:'#dfe7ff'}); for(const q of pts.slice(1)){ if(ok&&q!==pts[0])fxSpr(4,4,7,q.x,q.y,64,.35); else impact(q.x,q.y,'190,210,255',60); burst(q.x,q.y,'#e8eeff',10,220);} }
@@ -6295,7 +6296,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
       const fxm=fxMeteor(mx,my,90,lv,.9); if(!fxm){ efx.push({k:'tele',x:mx,y:my,r:90,t:0,life:.9,col:'#ff5a1f'});
       efx.push({k:'meteor',x:mx,y:my,t:0,life:.9}); }
       later(.9,()=>{ if(fxm)fxSpr(6,3,7,mx,my,Math.min(180,100*RS(lv)*1.6),.5); else { slamFx(mx,my,100,'#ff5a1f'); impact(mx,my,'255,120,30',200); efx.push({k:'ring',x:mx,y:my,r0:30,r1:170,t:0,life:.6,col:'#ffd08a',w:10}); } sfx('slam'); burst(mx,my,'#ffb04a',50,420); burst(mx,my,'#ff5a1f',30,260); G.shake=Math.max(G.shake,.7);
-        if(real){ for(const m of mobsIn(mx,my,100*RS(lv))){ const rr=spellDmg((80+40*lv)*mf); hitA(m,rr,0,false,{stun:.5+.02*lv,burn:PPR?4:.9,bd:rr.v*.5,el:'fire'}); }
+        if(real){ for(const m of skIn(mx,my,100*RS(lv))){ const rr=spellDmg((80+40*lv)*mf); hitA(m,rr,0,false,{stun:.5+.02*lv,burn:PPR?4:.9,bd:rr.v*.5,el:'fire'}); }
           zones.push({x:mx,y:my,r:80*RS(lv),life:2.5,t:0,tick:0,iv:.5,real,col:'#ff5a1f',kind:'fire',fn:m=>hitA(m,spellDmg((12+8*lv)*mf),0,false,{el:'fire'})}); }
         else zones.push({x:mx,y:my,r:70,life:2,t:0,tick:9,iv:9,real:false,col:'#ff5a1f',kind:'fire'}); }); }); }
     break; }
@@ -10081,8 +10082,17 @@ const PROPS={
   '1-5':[['gate',230,275,142,0],['pil0V',128,290,40,0],['pil0V',334,290,40,0],['pil1V',110,350,40,1],['pil1V',362,345,40,0],['pil0V',680,250,40,0],['pil1V',770,235,40,0],['pil0V',860,250,40,0],['pil1V',690,740,40,0],['pil0V',780,725,40,0],['pil1V',870,745,40,1],['pil0V',160,745,40,0],['pil1V',250,730,40,0],['pil0V',340,745,40,0],['shad',165,335,40,0],['shad',300,330,36,1],['neb',770,320,54,0],['shad',840,330,36,1],['neb',250,830,54,1],['shad',330,860,38,0],['neb',790,840,54,0],['shad',710,870,40,1],['shad',930,660,42,0],['neb',620,150,44,0],['rubV',330,180,66,0],['rubV',900,380,66,1],['rubV',150,900,66,0],['rubV',880,910,66,1],['rockV',60,640,44,0],['rockV',640,930,44,1],['tree0V',75,150,100,0],['tree1V',945,150,105,1],['tree2V',55,880,100,1],['tree3V',940,930,98,0]]};
 const PIM={}, propIm=k=>{ let e=PIM[k]; if(!e){ e=PIM[k]=new Image(); e.decoding='async'; e.src='img/prop_'+k+'.webp'; } return e.complete&&e.naturalWidth?e:null; };
 function propReset(){ G.propCov=0; const L=G.stg&&!G.mine&&!G.train?PROPS[G.stg.id]:null; G.props=L?L.map(([k,x,y,w,f])=>({k,K:PROPK[k],x,y,w,f,hp:PROPK[k].hp||0,a:1,ta:1,ht:-9,ct:-9,br:0})):[]; for(const q of G.props){ propIm(q.K.im); if(q.K.br)propIm(q.K.br); if(q.K.mill)propIm('blade'); } }
+/* 스킬이 지나가거나 터진 자리: 적이 없어도 물건이 부서져요. 작은 것·중간 것은 한 번에, 큰 벽은 2씩 */
+const SKB=-1;
+function skIn(x,y,r){ propHit(x,y,Math.min(r,200)*.92,SKB); return mobsIn(x,y,r); }
+function propLine(x0,y0,x1,y1,w){ const d=hyp(x1-x0,y1-y0), n=Math.max(1,Math.ceil(d/34)); for(let i=0;i<=n;i++)propHit(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,w,SKB); }
+/* 작은 물건(통·상자·관·버섯)은 움직이다 몸에 닿으면 부서져요. 0.08초마다 한 번만 살펴요 */
+function propBump(){ const P=G.props; if(!P||!P.length||T-(G.pbT||0)<.08&&T>=(G.pbT||0))return; G.pbT=T; const L=P.filter(q=>q.hp>0&&q.K.hp===1&&q.x>camX-60&&q.x<camX+VW/ZOOM+60&&q.y>camY-60&&q.y<camY+VH/ZOOM+90); if(!L.length)return;
+  const hit=(x,y,r,ng)=>{ for(const q of L)if(q.hp>0&&Math.abs(x-q.x)<r+q.w*.42&&Math.abs(y-q.y)<r+q.w*.4){ if(ng)q.ng=1; propBreak(q); } };
+  const mv=o=>{ const d=o._bx==null?0:hyp(o.x-o._bx,o.y-o._by); o._bx=o.x; o._by=o.y; return d>1.2; };   /* 실제로 움직였을 때만 (순간이동 직후 제자리는 제외) */
+  if(mv(me)&&!me.dead)hit(me.x,me.y+16,13); if(ally&&!ally.lobby&&mv(ally)&&!ally.dead)hit(ally.x,ally.y+16,13,1); }
 /* (x,y) 둘레 r 안의 구조물이 n번만큼 맞음 */
-function propHit(x,y,r,n){ const P=G.props; if(!P||!P.length)return; for(const q of P){ if(!(q.hp>0)||T-q.ct<.13)continue; const dy=y-(q.y-q.w*.18); if(hyp(x-q.x,dy)>r+q.w*(q.K.big?.42:.3))continue; q.ct=q.ht=T; q.hp-=n||1; const c=q.K.col, my=q.y-q.w*.4, m=G.lowFx?3:q.K.big?7:5;
+function propHit(x,y,r,n){ const P=G.props; if(!P||!P.length)return; for(const q of P){ if(!(q.hp>0)||T-q.ct<.13)continue; const dy=y-(q.y-q.w*.18); if(hyp(x-q.x,dy)>r+q.w*(q.K.big?.42:.3))continue; q.ct=q.ht=T; q.hp-=n===SKB?(q.K.big?2:9):n||1; const c=q.K.col, my=q.y-q.w*.4, m=G.lowFx?3:q.K.big?7:5;
     for(let i=0;i<m;i++)parts.push({x:q.x+rand(-.3,.3)*q.w,y:my+rand(-.2,.2)*q.w,vx:rand(-120,120),vy:-rand(60,190),g:620,dm:.95,t:0,life:rand(.3,.55),col:c[i%3],r:rand(1.6,3.4)});
     if(q.hp<=0)propBreak(q); else sfx(q.K.big?'block':'hit'); } }
 /* 몬스터가 구조물 쪽에서도 조금 나와요: 플레이어 바로 옆과 성 근처는 피하고, 작은 것은 절반쯤 부수며 튀어나와요 */
@@ -11400,12 +11410,13 @@ function step(now){
         if(hyp(m.ux||0,m.uy||0)>14){m.fa=Math.atan2(m.uy,m.ux);} else if(hyp(m.tx-m.x,m.ty-m.y)>3){m.fa=Math.atan2(m.ty-m.y,m.tx-m.x);}
         m.x+=(ex-m.x)*k; m.y+=(ey-m.y)*k; m.flash=Math.max(0,m.flash-dt); m.sq=Math.max(0,(m.sq||0)-dt); m.anim+=dt; } }
     if(ally&&!ally.lobby&&ally.tx!==undefined){const el=Math.min(.08,(performance.now()-(ally._tu||performance.now()))/1000), k=1-Math.exp(-dt*14); ally.x+=(ally.tx+(ally.ux||0)*el-ally.x)*k; ally.y+=(ally.ty+(ally.uy||0)*el-ally.y)*k; ally.swing=Math.max(0,(ally.swing||0)-dt);}
-    castleTick(dt); blockTick(0); updateMe(dt); awkZoneSelf(dt); updateFires(dt); updateMinions(dt); updatePet(dt); smoothAllyMn(dt); blockTick(dt); if((G.rkT=(G.rkT||0)-dt)<=0){ G.rkT=.4; renderDmgRank(); }
+    castleTick(dt); blockTick(0); updateMe(dt); propBump(); awkZoneSelf(dt); updateFires(dt); updateMinions(dt); updatePet(dt); smoothAllyMn(dt); blockTick(dt); if((G.rkT=(G.rkT||0)-dt)<=0){ G.rkT=.4; renderDmgRank(); }
     // projectiles
     for(let i=projs.length-1;i>=0;i--){const p=projs[i]; p.life-=dt;
       if(p.kind==='hammer'){p.rad=Math.min(185,p.rad+78*dt); p.a+=3.4*dt; p.x=p.cx+Math.cos(p.a)*p.rad; p.y=p.cy+Math.sin(p.a)*p.rad;}
       else {p.x+=p.vx*dt; p.y+=p.vy*dt;}
       if(p.trail&&Math.random()<(p.kind==='hammer'?.3:.8)) parts.push({x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:rand(-20,20),vy:rand(-20,20),t:0,life:rand(.2,.4),col:`rgb(${p.trail})`,r:rand(2,4),glow:1,dm:.85});
+      if(p.real&&G.props&&G.props.length&&T-(p.pt||0)>.04){ p.pt=T; propHit(p.x,p.y,p.r+7,p.boom||p.kind==='hammer'?SKB:1); }   /* 날아가는 길의 물건 (기본 공격은 1만) */
       let dead=p.life<=0||p.x<0||p.y<0||p.x>WW||p.y>WH;
       if(!dead){ for(const m of G.mobs){ if(m.dead)continue; if(hyp(m.x-p.x,m.y-p.y)<m.r+p.r){
           if(p.kind==='hammer'){ const lt=p.re.get(m.id)||-9; if(T-lt>.5){p.re.set(m.id,T); if(p.real){ const s0=TR.sk; if(p.sk)TR.sk=p.sk; p.hit(m); TR.sk=s0; } else spark(p.x,p.y,'#ffe08a',3);} continue; }

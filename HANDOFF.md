@@ -683,3 +683,6 @@
 ## v0.8.0.1199 웅덩이 밟은 표시
 - poolIn(h,x,y): 발 위치(y+14) 기준 납작한 타원. me.pool = 지금 밟은 웅덩이(없으면 null). poolSink/poolStep, h.on = 밝아진 정도. img/pool2.webp(도구 /tmp/hm/pool/gen2.py). img/pool.webp는 이제 안 씀.
 - 자동 사냥의 용암 피하기(inLava, lavaSteer)는 일부러 예전처럼 조금 넓은 원을 그대로 씀.
+
+## v0.8.0.1200 물건 부수기
+사용자 선택: A(내 몸 + 스킬). 몬스터 몸으로는 안 부서짐. propHit(x,y,r,SKB): 큰 벽 -2, 나머지 한 번에. skIn = propHit + mobsIn (castSkill·necroCast·druidCast의 real 범위 판정에 사용), propLine = 번개 줄기, 투사체는 p.pt 0.04초마다. propBump: hp1짜리만, 0.08초마다 실제 이동량으로 판정. 협동 동료가 부순 것은 ng(보상 없음). 시험: /tmp/hm/t1201.py
