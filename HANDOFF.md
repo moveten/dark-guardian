@@ -656,3 +656,7 @@
 ## v0.8.0.1192 바닥 불 새 단장
 - drawFires → fireDraw(f,t). img/fire_ground.webp(120×170, 가로 12동작 × 세로 3종류, 만든 도구 /tmp/hm/fire/art.py, 원본 fx_gm_flame.png). 불 26개에서 시험 환경 1.4ms.
 - 만들다 둔 것: 보스 처치 뒤 마지막 대사(주저앉기 → 대사 → 부서지기) 시안 /tmp/hm/dy_wip.py, 영상 /tmp/hm/dyv.py.
+
+## v0.8.0.1193 웅덩이 새 단장
+- drawWorld의 웅덩이 → poolDraw. img/pool.webp(320×272, 가로 3모양 × 세로 5종류). 만든 도구 /tmp/hm/pool/gen.py(B안도 있음).
+- 다음: 보스 마지막 대사 시안 → 삼남매·각성 그림자·고르무스 등장 → 옛 창 정리. 이미지 필요: 2·3챕터 상징물, 1챕터 소품.
