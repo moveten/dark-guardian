@@ -1990,7 +1990,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1239</div>
+    <div class="ver" id="verT">v0.8.0.1240</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5890,7 +5890,7 @@ function summonMinion(k,lv,free,px,py,grp){
   if(big&&k!=='fusion'){ if(!grp){ for(let i=minions.length-1;i>=0;i--) if(!MNK[minions[i].k].perm&&minions[i].k!=='fusion'){ spark(minions[i].x,minions[i].y,K.col,14); minions.splice(i,1); } } mn=null; } else if(big)mn=null;   /* grp: 곰세마리처럼 여러 마리를 한꺼번에 부를 때는 서로 지우지 않아요 */
   if(mn){ if(mn.fe)rvDrop(mn); /* 아이템을 물고 있었다면 그 자리 바닥에 내려놓고 새로 불러요(함께 순간이동하지 않음) */ mn.hp=mn.mh=mh; mn.x=x; mn.y=y; mn.rez=0; mn.lv=lv; }
   else { mn={i:10+(++mnSeq),k,r:K.r,x,y,hp:mh,mh,lv,face:me.face||0,cd:rand(.3,.7),atk:0,flash:0,rez:0,an:Math.random()*6,tt:2,t:big?(k==='dragon'?15:k==='fusion'?10+.3*lv:18+.5*lv):Infinity,bt:0}; minions.push(mn); }
-  efx.push({k:'ring',x,y,r0:6,r1:big?90:56,t:0,life:.5,col:K.col,w:big?9:6}); burst(x,y,K.col,big?36:22,big?320:220); impact(x,y,'120,230,200',big?140:80); if(!free)sfx(big?'boom':'aura'); if(big)G.shake=Math.max(G.shake,.35);
+  if(k!=='dragon')efx.push({k:'ring',x,y,r0:6,r1:big?90:56,t:0,life:.5,col:K.col,w:big?9:6}); burst(x,y,K.col,big?36:22,big?320:220); impact(x,y,'120,230,200',big?140:80); if(!free)sfx(big?'boom':'aura'); if(big)G.shake=Math.max(G.shake,.35);
   return mn; }
 /* ===== 곰세마리 (드루이드 궁극기): 아빠곰·엄마곰·아기곰 ===== */
 function summonBears(lv){
@@ -6143,9 +6143,9 @@ function updateMinions(dt){
     else if(mn.k==='baby'){   /* 아기곰: 평타(아빠곰의 40%) · 재롱(회복, 위에서 처리) */
       if(mn.cd<=0&&d2<=t.r+mn.r+12){ mn.cd=1; mn.atk=.2; efx.push({k:'swing',o:{x:mn.x,y:mn.y},a:mn.face,t:0,life:.14,col:K.col}); sfx('hit'); mnStrike(mn,t,(100+40*lv)*.4); } }
     else if(isRv(mn.k)){ if(mn.cd<=0&&d2<=t.r+mn.r+16){ mn.cd=1.1; mn.atk=.25; efx.push({k:'swing',o:{x:mn.x,y:mn.y},a:mn.face,t:0,life:.18,col:K.col}); sfx('hit'); mnStrike(mn,t,(12+9*lv)*RVF(RVN(lv))); } }
-    else if(mn.k==='dragon'){ if(mn.cd<=0&&d2<=300){ mn.cd=.5; mn.atk=.3; const a=Math.atan2(t.y-mn.y,t.x-mn.x); let n=0;
+    else if(mn.k==='dragon'){ if(mn.cd<=0&&d2<=300){ mn.cd=.5; mn.atk=.3; const a=Math.atan2(t.y-mn.y,t.x-mn.x);
         for(const m of G.mobs){ if(m.dead)continue; const dx=m.x-mn.x,dy=m.y-mn.y,d=hyp(dx,dy); if(d>250+m.r)continue; let da=Math.atan2(dy,dx)-a; da=Math.atan2(Math.sin(da),Math.cos(da)); if(Math.abs(da)>.6)continue;
-          const r=spellDmg((640+20*lv)*mnMul(),true); hitMob(m,r,0,false,SMF.dragon); if(n++<4)efx.push({k:'bolt',pts:[{x:mn.x,y:mn.y},{x:m.x,y:m.y}],t:0,life:.2,col:'#7dffd8'}); }
+          const r=spellDmg((640+20*lv)*mnMul(),true); hitMob(m,r,0,false,SMF.dragon); }
         for(let k=0;k<6;k++){ const aa=a+rand(-.5,.5), dd=rand(60,240); parts.push({x:mn.x+Math.cos(aa)*dd,y:mn.y+Math.sin(aa)*dd,vx:Math.cos(aa)*60,vy:Math.sin(aa)*60,t:0,life:rand(.3,.5),col:'#7dffd8',r:rand(3,6),glow:1,dm:.9}); } } }
   }
 }
@@ -6162,7 +6162,7 @@ function necroCast(o,key,real,lv,tgt){
   else if(key==='guardian'){ summonMinion('guard',lv); }
   else if(key==='spiritcaster'){ summonMinion('caster',lv); }
   else if(key==='colossus'){ summonMinion('colossus',lv); announce('🗿 고대 거인 소환!','#b8c4d8'); }
-  else if(key==='lord'){ summonMinion('dragon',lv); me.buffs.lord={t:15,m:15}; announce('🐉 영혼 군주 강림!','#7dffd8'); banner('🐉 영혼 군주 강림','소환수 피해 +40% · 15초'); G.flash=.5; }
+  else if(key==='lord'){ summonMinion('dragon',lv); me.buffs.lord={t:15,m:15}; announce('🐉 영혼 군주 강림!','#7dffd8'); banner('🐉 영혼 군주 강림'); efx.push({k:'lordrise',x:me.x+10,y:me.y,t:0,life:1.7}); }
   else if(key==='execute'){ const t=execTarget(me.x,me.y,SKBY.execute.rg,true); if(!t)return; t.mark={t:8,v:(20+3*lv)/100}; me.buffs.exec={t:8,m:8}; efx.push({k:'ring',x:t.x,y:t.y,r0:60,r1:14,t:0,life:.4,col:'#ff5a5a',w:6}); burst(t.x,t.y,'#ff7a7a',18,240); addNum(t.x,t.y-t.r-22,'🎯 표식!','#ff7a7a',true); }
   else if(key==='soulburst'){ let best=null,bd=1e9; const ref=nearestMob(me.x,me.y,NRG(500))||me; for(const q of minions){ if(q.k!=='guard'||q.rez>0)continue; const d=hyp(q.x-ref.x,q.y-ref.y); if(d<bd){bd=d;best=q;} }
     if(!best)return; const R=110*RS0(lv)*(me.D.rng>0?1+me.D.rng/100:1), cx=best.x, cy=best.y; const dmg=100+40*lv+best.hp*SBHP(lv); { const bi=minions.indexOf(best); if(bi>=0)minions.splice(bi,1); toast('수호 영혼이 폭발했어요 — 필요하면 다시 소환하세요','#8fe6d0'); } /* 폭발한 수호 영혼은 사라지고 자동으로 돌아오지 않음 */
@@ -11172,6 +11172,38 @@ function drawBear(q,x,y,r,a,sw){ const ca=Math.cos(a), sa=Math.sin(a), isP=q.k==
   if(isP){ ctx.strokeStyle='#e8d0b0'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(x+hr*.2,hy-hr*.55); ctx.lineTo(x+hr*.45,hy-hr*.15); ctx.stroke(); ctx.strokeStyle='#1c110c'; ctx.lineWidth=2.4; for(const s2 of [-1,1]){ ctx.beginPath(); ctx.moveTo(x+s2*hr*.55,hy-hr*.32); ctx.lineTo(x+s2*hr*.2,hy-hr*.2); ctx.stroke(); } }   /* 흉터·굵은 눈썹 */
   if(isM){ const bx=x-hr*.62, by=hy-hr*.78; cpoly([[bx,by],[bx-hr*.42,by-hr*.3],[bx-hr*.42,by+hr*.3]],'#ff7aa8',1.8); cpoly([[bx,by],[bx+hr*.42,by-hr*.3],[bx+hr*.42,by+hr*.3]],'#ff7aa8',1.8); cball(bx,by,hr*.14,'#ffc0d6',1.4); }   /* 분홍 리본 */
   if(isB){ ctx.fillStyle='rgba(255,120,140,.55)'; for(const s2 of [-1,1]){ ctx.beginPath(); ctx.arc(x+s2*hr*.62,hy+hr*.18,hr*.15,0,6.283); ctx.fill(); } cball(x,hy-hr*1.02,hr*.14,base,1.6); } }   /* 볼터치·머리 한 가닥 */
+/* ===== 영혼 군주(용령): 1.6배 · 숨 뿜는 동안 한 자세 유지 · 영혼 불길 숨결 · 소환 때 거대 용령 강림 ===== */
+const LORD_S=1.6, lordR=i=>{ const v=Math.sin(i*91.7)*43758.5; return v-Math.floor(v); };
+let LORD_M=1;   /* 움직임 시안: 1 유영(꼬리가 물결) / 2 묵직(거의 고정) */
+function drawLord(q,x,y,r,a){
+  if(q.atk>0){ if(!(q._br>T))q._b0=T; q._br=T+.55; }
+  const br=q._br>T, im=(br&&sprGet('mn_dragon_atk'))||sprGet('mn_dragon'); if(!im)return;
+  const dt=Math.min(.05,Math.max(0,T-(q._lt===undefined?T:q._lt))); q._lt=T;
+  const c=Math.cos(a); if(q._fc===undefined){ q._fc=c<0?-1:1; q._fT=T; } else if(c*q._fc<-.35&&T-q._fT>.8){ q._fc=-q._fc; q._fT=T; }   /* 좌우 뒤집기는 천천히 */
+  q._ld=(q._ld||0)+((br?1:0)-(q._ld||0))*Math.min(1,dt*6);   /* 숨결 자세로 부드럽게 */
+  const h=104*LORD_S, w=h*im.width/im.height, m2=LORD_M===2;
+  const hov=14+Math.sin(T*(m2?1.5:2.1))*(m2?3:6), fy=y+r*.85-104*.12;
+  ctx.save(); ctx.translate(x+q._fc*q._ld*7,fy-hov); ctx.scale(q._fc,1);
+  if(m2){ const b=1+Math.sin(T*1.5)*.012; ctx.scale(b,b); ctx.drawImage(im,-w/2,-h*.88,w,h); }
+  else { const N=G.lowFx?10:22, sw=im.width/N, dw=w/N; for(let i=0;i<N;i++){ const u=1-(i+.5)/N, k=Math.max(0,u-.3)/.7, off=Math.sin(T*3.2-u*5.5)*9*k*k;   /* 머리(오른쪽)는 고정, 꼬리로 갈수록 물결 */ ctx.drawImage(im,i*sw,0,sw,im.height,-w/2+i*dw,-h*.88+off,dw+.6,h); } }
+  ctx.restore();
+  if(!br)return;
+  const fade=Math.min(1,(q._br-T)/.25), grow=Math.min(1,(T-q._b0)/.22), mx=x+Math.cos(a)*46, my=y-62+Math.sin(a)*24, tx=x+Math.cos(a)*250, ty=y+Math.sin(a)*250;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(let k=1;k<=4;k++){ const u=k/4.3; if(u>grow)break; const R=30+70*u; ctx.globalAlpha=.34*fade; ctx.drawImage(lootIm('g','#1fae84'),mx+(tx-mx)*u-R,my+(ty-my)*u-R*.75,R*2,R*1.5); }
+  ctx.globalCompositeOperation='source-over';
+  for(let i=0,n=G.lowFx?22:46;i<n;i++){ const u=(T*1.7+lordR(i))%1; if(u>grow)continue; const sd=lordR(i+7)-.5, ex=tx-Math.sin(a)*sd*250, ey=ty+Math.cos(a)*sd*170;
+    const at=v=>[mx+(ex-mx)*v, my+(ey-my)*Math.min(1,v*1.3)+Math.sin(v*9+i)*7*v], P=at(u), Q=at(u+.04);
+    soulLick(P[0],P[1],(44+118*u)*(.75+.5*lordR(i+3)),Math.atan2(Q[1]-P[1],Q[0]-P[0])-1.5708,i%3,i*5,fade*Math.min(1,(1-u)*2.4)*.95); }
+  let hit=0; for(const m of G.mobs){ if(m.dead)continue; const dx=m.x-x,dy=m.y-y; let d=Math.atan2(dy,dx)-a; d=Math.atan2(Math.sin(d),Math.cos(d)); const L=hyp(dx,dy); if(L>270||Math.abs(d)>.6||L/270>grow)continue; if(++hit>(G.lowFx?3:8))break;
+    for(let k=0;k<3;k++)soulLick(m.x+(k-1)*11,m.y+8,46+16*lordR(k+m.x%7),Math.cos(a)*.35+(k-1)*.2,k,k*4,fade*.85); }
+  ctx.restore(); }
+function lordRise(e){ const p=e.t/e.life, im=sprGet('mn_dragon_atk'); if(!im||p>=1)return; const rise=1-Math.pow(1-Math.min(1,p/.45),3), h=430, w=h*im.width/im.height, al=p<.65?1:1-(p-.65)/.35, lo=G.lowFx;
+  ctx.save();
+  if(!lo){ ctx.globalAlpha=.5*al; ctx.fillStyle='#021210'; ctx.fillRect(camX-20,camY-20,VW/ZOOM+40,VH/ZOOM+40); }
+  ctx.save(); ctx.beginPath(); ctx.rect(e.x-400,e.y-800,800,830); ctx.clip(); ctx.globalAlpha=.72*al; ctx.drawImage(im,e.x-20-w/2,e.y+30+(1-rise)*h*.8-h,w,h); ctx.restore();
+  for(let i=0,n=lo?10:22;i<n;i++){ const u=lordR(i), k=Math.min(1,p*3)*al; soulLick(e.x-170+u*340,e.y+34+(lordR(i+2)-.5)*24,(40+90*lordR(i+5))*k*(1-Math.abs(u-.5)),(u-.5)*.5,i%3,i*3,al*.9); }
+  ctx.restore(); }
 function drawMinion(q,t){
   const K=MNK[q.k]||MNK.guard, big=!K.perm, x=q.x, y=q.y, r=K.r, a=q.face||0, ca=Math.cos(a), sa=Math.sin(a), bob=Math.sin((q.an||0)*3)*(q.k==='caster'?4:q.k==='dragon'?3:1.5);
   const hpP=q.hpP!==undefined?q.hpP/100:clamp(q.hp/q.mh,0,1);
@@ -11186,13 +11218,14 @@ function drawMinion(q,t){
     if(FI){ sprDraw(FI,x,y+r*.85-120*.12,120,a,{rot:Math.sin(ph*.5)*.03+ak*.12,hop:Math.abs(Math.sin(ph))*2,sy:1+Math.sin(ph*2)*.015,fx:ak*r*.35}); }
     else if(GI&&CI){ sprDraw(CI,x-(Math.cos(a)>=0?1:-1)*22,y-34-2-Math.sin(ph*.8)*4,62,a,{rot:Math.sin(ph*.5)*.05,sy:1}); sprDraw(GI,x,y+r*.85-100*.12,100,a,{rot:Math.sin(ph*.5)*.03+ak*.12,hop:Math.abs(Math.sin(ph))*2,sy:1+Math.sin(ph*2)*.015,fx:ak*r*.35}); }
     else { const yy=y+Math.sin(ph)*2; cball(x,yy,r,'#a8f5e4',2.6); cpoly([[x-r*.7,yy-r*.6],[x-r*.2,yy-r*1.7],[x+r*.2,yy-r*.6]],'#8ff0ff',2); cpoly([[x+r*.7,yy-r*.6],[x+r*.2,yy-r*1.7],[x-r*.2,yy-r*.6]],'#8ff0ff',2); ctx.fillStyle='#0b3a33'; ctx.fillRect(x-r*.4,yy-r*.2,r*.25,r*.22); ctx.fillRect(x+r*.15,yy-r*.2,r*.25,r*.22); } }
+  else if(q.k==='dragon'&&MIS){ drawLord(q,x,y,r,a); }
   else if(MIS){ const ak=q.atk>0?Math.min(1,q.atk/(q.k==='colossus'?.3:.25)):0, ph=(q.an||0)*3, hh=MSH.h, hov=MSH.hv?MSH.hv+Math.sin(ph)*3:Math.abs(Math.sin(ph))*(big?1:2);
     let WS=null; if(q.k==='papa'||q.k==='mama'||q.k==='baby'){ /* 곰 걷기 시트(6칸): 이동 중·비공격일 때만 */
       const d=Math.hypot(x-(q._px===undefined?x:q._px),y-(q._py===undefined?y:q._py)); q._px=x; q._py=y; if(d>.15&&d<60){ q._wd=(q._wd||0)+d; q._mvN=8; } else if(q._mvN>0)q._mvN--;
       if(q._mvN>0&&!(q.atk>0)) WS=sprGet('mn_'+q.k+'_walk'); }
     if(WS){ const cw=WS.width/6, fi=Math.floor((q._wd||0)/(r*1.5)*6)%6; sprDraw(WS,x,y+r*.85-hh*.12,hh,a,{fr:[fi*cw,cw,WS.height],sy:1+Math.sin(ph*2)*.01}); }
     else sprDraw(MIS,x,y+r*.85-hh*.12,hh,a,{rot:Math.sin(ph*.5)*.03+ak*.12,hop:hov,sy:1+Math.sin(ph*2)*.015,fx:ak*r*.35});
-    if(q.k==='dragon'&&sw>0){ const hx=x, hy=y+bob; ctx.strokeStyle='rgba(125,255,216,'+(.35+sw*.4)+')'; ctx.lineWidth=14; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(hx+ca*r,hy+sa*r); ctx.lineTo(hx+ca*230,hy+sa*230); ctx.stroke(); ctx.lineCap='butt'; } }
+  }
   else if(K.bear){ drawBear(q,x,y,r,a,sw); }
   else if(q.k==='guard'){ const yy=y+bob;
     cpoly([[x-r*.9,yy+r*.9],[x-r*.55,yy-r*.2],[x+r*.55,yy-r*.2],[x+r*.9,yy+r*.9],[x+r*.3,yy+r*.55],[x,yy+r*1.05],[x-r*.3,yy+r*.55]],'#7fe8d0',2.2);
@@ -11222,8 +11255,8 @@ function drawMinion(q,t){
     if(sw>0){ ctx.strokeStyle='rgba(125,255,216,'+(.35+sw*.4)+')'; ctx.lineWidth=14; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(hx+ca*r,hy+sa*r); ctx.lineTo(hx+ca*230,hy+sa*230); ctx.stroke(); ctx.lineCap='butt'; } }
   ctx.globalAlpha=1;
   if(q.flash>0){ ctx.fillStyle='rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill(); }
-  const bw=Math.max(26,r*1.6); ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(x-bw/2,y-r*(big?2.1:1.9)-4,bw,4); ctx.fillStyle=hpP>.35?'#6fe0c0':'#ff8a6a'; ctx.fillRect(x-bw/2,y-r*(big?2.1:1.9)-4,bw*hpP,4);
-  if(isFinite(q.t)&&q.t!==undefined){ ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='700 9px "Noto Sans KR",sans-serif'; ctx.textAlign='center'; ctx.fillText(Math.ceil(q.t)+'s',x,y-r*(big?2.1:1.9)-8); }
+  const bw=Math.max(26,r*1.6), top=q.k==='dragon'?y-150:y-r*(big?2.1:1.9); ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(x-bw/2,top-4,bw,4); ctx.fillStyle=hpP>.35?'#6fe0c0':'#ff8a6a'; ctx.fillRect(x-bw/2,top-4,bw*hpP,4);
+  if(isFinite(q.t)&&q.t!==undefined){ ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='700 9px "Noto Sans KR",sans-serif'; ctx.textAlign='center'; ctx.fillText(Math.ceil(q.t)+'s',x,top-8); }
   ctx.restore(); }
 /* 영혼 정령: 공격하지 않는 빛 — 주인 곁에 떠서 반경 260에 버프를 줘요 (적의 공격 대상 아님) */
 function drawSpirit(o,t,left,max){ const a=t*1.6+(o===me?0:2), x=o.x+Math.cos(a)*34, y=o.y-34+Math.sin(a*1.3)*8, fade=max>0?Math.min(1,left/1.5):1;
@@ -11459,6 +11492,7 @@ function drawEfx(t,ly,one){ ly=ly|0;
     else if(e.k==='skcrk')skCrk(e);
     else if(e.k==='soulhit')soulHitDraw(e);
     else if(e.k==='soulback')soulBackDraw(e);
+    else if(e.k==='lordrise')lordRise(e);
     else if(e.k==='eshit')esDraw(e);
     else if(e.k==='mgrift')riftDraw(e);
     else if(e.k==='mgchain')mgChainDraw(e);
