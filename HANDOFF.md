@@ -759,3 +759,6 @@ img/ice_shard.webp(조각 6종 + 아래 줄은 깨진 흙, /tmp/hm/ice/shard.py)
 
 ## v0.8.0.1220 연쇄 번개 연출 교체
 A안 채택. fxChain→efx 'mgchain'(mgChainDraw/mbSeg/mbCrawl/mbSpark, img/mag_bolt.webp 130칸×5). 옛 chainspr 삭제. 종머리 번개(zapAt)와 감전 표시는 그대로. 다음 후보: 법사 보호막·순간이동, 강령술사 기본 공격.
+
+## v0.8.0.1221 순간이동 연출 교체
+B안 채택. tpGo → efx 'mgrift'(몸 뒤, EFLOOR 2)·'mgtp'(빨려 들어가는 몸), img/mag_rift.webp 96칸×2. TP_HIDE .17초 동안 drawPlayer를 건너뜀. 방벽은 돌판 대신 육각 비눗방울로 시안 중(/tmp/hm/apply1222.py).
