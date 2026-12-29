@@ -1988,7 +1988,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1217</div>
+    <div class="ver" id="verT">v0.8.0.1218</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3084,7 +3084,7 @@ function affText(a){
   if(a.key&&SKBY[a.key]) s=s.replace('{s}',SKBY[a.key].n);
   return s;
 }
-/* 옵션 굴림 범위: 옵션을 만들 때 쓰는 식(AFX.r · 특수 아이템의 능력치 범위)을 그대로 읽어서, 최고 수치면 '최고', 아니면 최고까지 모자란 만큼 '(−n)'을 붙여요. 고정 옵션(스킬 +n 등)·범위를 알 수 없는 값은 붙이지 않아요. 툴팁을 그릴 때만 한 번 계산 */
+/* 옵션 굴림 범위: 옵션을 만들 때 쓰는 식(AFX.r · 특수 아이템의 능력치 범위)을 그대로 읽어서, '(최소~최대)'를 붙이고, 최고 수치면 금색으로 '최고'도 붙여요. 고정 옵션(스킬 +n 등)·범위를 알 수 없는 값은 붙이지 않아요. 툴팁을 그릴 때만 한 번 계산 */
 function affRng(it,a){ try{ const d=AFXBY[a&&a.t]; if(!d||typeof a.v!=='number'||!(it&&it.ilvl>0))return '';
     const sk3=a.t==='cls'||a.t==='sk'||a.t==='all', HF=it.sp&&HEROI[it.sp]&&HEROI[it.sp].fx; if(!d.r&&!sk3&&!HF)return '';
     let lo,hi;
@@ -3096,7 +3096,8 @@ function affRng(it,a){ try{ const d=AFXBY[a&&a.t]; if(!d||typeof a.v!=='number'|
     else { const il=it.ilvl, sp=!!it.sp&&(a.t==='str'||a.t==='dex'||a.t==='vit'||a.t==='ene'), R=sp?[8,Math.max(10,5+Math.floor(il/5))]:d.r(il,it.slot,it.rar); lo=R[0]; hi=R[1]; }
     if(!(hi>=lo)||a.v<lo||a.v>hi)return '';   /* 이 범위에서 나온 값이 아니면(옛 아이템·고정값) 표시하지 않아요 */
     const u=/\{v\}%/.test(d.n)?'%':'';
-    return a.v>=hi?'<span class="rr hi">최고</span>':`<span class="rr">(−${+(hi-a.v).toFixed(1)}${u})</span>`; }catch(e){ return ''; } }
+    const n=x=>+(+x).toFixed(1), R=lo===hi?'':`(${n(lo)}~${n(hi)}${u})`;
+    return a.v>=hi?`<span class="rr hi">${R?R+' ':''}최고</span>`:`<span class="rr">${R}</span>`; }catch(e){ return ''; } }
 /* 옵션 한 줄: '이름 (범위)' 과 값으로 나눠요. 숫자가 없으면 글 그대로 */
 const opRow=(t,sub)=>{ const m=/^(.*?)\s*([+\-]?\d[\d.,]*(?:[–~]\d+)?%?)(.*)$/.exec(String(t)); return m&&!/\d/.test(m[3])?`<span>${esc(m[1])}${esc(m[3])}${sub?` <small>${/^</.test(sub)?sub:'('+esc(sub)+')'}</small>`:''}</span> <b>${esc(m[2])}</b>`:`<span>${esc(t)}${sub?` <small>${/^</.test(sub)?sub:'('+esc(sub)+')'}</small>`:''}</span>`; };
 const affLi=(it,a,extra)=>{ const r=affRng(it,a); return `<li${r?' class="hr"':''}>${opRow(affText(a),r)}${extra||''}</li>`; };
