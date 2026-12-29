@@ -771,3 +771,6 @@ A안. esHit/esDraw(efx 'eshit'), img/mag_arc.webp. 마력 방벽이 켜져 있�
 
 ## v0.8.0.1224 강령술사 기본 공격 해골로 교체
 필요 이상 크지 않게(높이 26), 눈과 뒤쪽 푸른 꼬리는 사용자 요청. proj nb:1 → necBolt/necHit/necHitDraw/necShat, img/nec_{skull,trail,frag,eye}.webp. 몬스터 움찔은 m.jk={a,t,v}(그림만, 보스 30%) — 다른 스킬에도 재사용 가능. sfx 'bone','bonecr'. 맞은 자리에 불꽃은 쓰지 말 것.
+
+## v0.8.0.1225 강령술사 기본 공격을 혼령 해골로 교체
+1224(물고 부서지는 해골)는 배포 전에 교체됨. necBolt/necTrail(지나온 길 계산, necC 288칸 캔버스에 합쳐 .66으로 겹침)/necOff(그림만 휨, 판정 직선, p.td=목표 거리)/necShade(drawEfx 바닥층 직전)/necHit(폭발+진행 방향 불길). 사용자 취향: 반투명하되 눈·이빨은 또렷, 직선 막대 느낌 금지, 뭉툭한 불꽃 꼬리 금지. img/nec_{soul,fire,boom,stream,shade}.webp.

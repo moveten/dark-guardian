@@ -1988,7 +1988,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1224</div>
+    <div class="ver" id="verT">v0.8.0.1225</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -6257,7 +6257,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
     if(o.cls==='druid'){ druidAtk(o,real,ang,dx,dy); break; } if(o.cls==='sorc')mgCast(o,1);
     if(C.melee){ efx.push({k:'swing',o,a:ang,t:0,life:.2,col:C.col});
       if(real){const m=nearestMob(o.x,o.y,105); if(m){ const hf=(o===me&&me.aura==='holyfire'), hl=hf?skLv(me,'holyfire'):0, am=hf?hfMul(hl):1; hitMob(m,physDmg(am*atkM(),1),0,false,BASICFX); if(hf){ const R=HFR(hl); efx.push({k:'ring',x:m.x,y:m.y,r0:10,r1:R,t:0,life:.25,col:'#ffb347',w:6}); for(const q of skIn(m.x,m.y,R).filter(q=>q!==m)) hitMob(q,physDmg(am*.6*atkM(),1),0,false,BASICFX); } }} }
-    else proj({x:o.x+dx*14,y:o.y+dy*14,vx:dx*560,vy:dy*560,r:6,life:o.cls==='necro'?.5*NRM:.5,col:'#c9b8ff',kind:'bolt',mg:o.cls==='sorc'?1:0,nb:o.cls==='necro'?1:0,trail:o.cls==='sorc'||o.cls==='necro'?'':'170,150,255',real,
+    else proj({x:o.x+dx*14,y:o.y+dy*14,vx:dx*560,vy:dy*560,r:6,life:o.cls==='necro'?.5*NRM:.5,col:'#c9b8ff',kind:'bolt',mg:o.cls==='sorc'?1:0,nb:o.cls==='necro'?1:0,td:tgt?hyp(tgt.x-o.x,tgt.y-o.y)-14-(tgt.r||12):0,trail:o.cls==='sorc'||o.cls==='necro'?'':'170,150,255',real,
       hit:m=>hitMob(m,physDmg(rngM()*atkM(),1),0,false,BASICFX)});
     break;
   case 'bash': case 'smite':
@@ -6522,8 +6522,7 @@ const AUD=(()=>{
     case 'skill': osc('sawtooth',300,900,.25,.12); noise(.22,.25,2500,0,'highpass'); break;
     case 'boom': noise(.45,.8,260,0,'lowpass'); osc('sine',140,35,.5,.5); break;
     case 'slam': noise(.4,.7,200,0,'lowpass'); osc('sine',100,30,.45,.55); break;
-    case 'bone': { const q=.92+Math.random()*.16; noise(.03,.34,2300*q); osc('triangle',1050*q,560,.05,.17); osc('triangle',720*q,380,.05,.12,.035); break; }   /* 뼈가 딱 부딪히는 소리 */
-    case 'bonecr': [0,.03,.07].forEach((d,i)=>noise(.03,.16,1700+i*700,d)); osc('triangle',640,300,.05,.07,.02); break;   /* 뼈가 부서지는 소리 */
+    case 'soul': noise(.2,.46,340*(.92+Math.random()*.16),0,'lowpass'); osc('sine',150,42,.17,.32); osc('triangle',620,190,.16,.07); noise(.12,.12,2600,.015); break;   /* 혼불이 퍽 터지는 짧은 폭발 */
     case 'pick': osc('sine',880,1320,.09,.16); osc('sine',1320,1760,.09,.12,.07); break;
     case 'bell': osc('sine',196,194,2.6,.17); osc('sine',392,390,2.1,.1); osc('sine',466,464,1.7,.075); osc('sine',588,586,1.3,.06); osc('sine',1046,1040,.7,.035); noise(.05,.1,2600); break;
     case 'coin': osc('square',1400,1400,.05,.1); osc('square',1900,1900,.09,.1,.05); break;
@@ -10258,7 +10257,7 @@ const PIM2=new Set('throne forge oldtree pharaoh rift siege blood bonealt voidey
 const PIMT={}; function propTint(k){ const t=PIMT[k]; if(t)return t; const [b,c]=k.split('~'), im=propIm(b); if(!im)return null; const e=document.createElement('canvas'), g=(e.width=im.naturalWidth,e.height=im.naturalHeight,e.getContext('2d')); g.drawImage(im,0,0); g.globalCompositeOperation='color'; g.globalAlpha=PTINT[c][1]; g.fillStyle=PTINT[c][0]; g.fillRect(0,0,e.width,e.height); g.globalAlpha=1; g.globalCompositeOperation='destination-in'; g.drawImage(im,0,0); return PIMT[k]=e; }
 const PIM={}, propIm=k=>{ if(k.includes('~'))return propTint(k); let e=PIM[k]; if(!e){ e=PIM[k]=new Image(); e.decoding='async'; e.src='img/prop_'+k+(PIM2.has(k)?'_2':'')+'.webp'; } return e.complete&&e.naturalWidth?e:null; };
 const PWK={pil0:1.12,pil1:1.15,crate:1.35,coffin:1.08,barrel:1.5,shroom:1.48,tomb0:1.35,tomb1:1.35,tomb2:1.35,pil0R:1.12,pil0G:1.12,pil0V:1.12,pil1R:1.15,pil1G:1.15,pil1V:1.15};   /* 그림 비율이 바뀐 물건의 너비 보정 */
-function propReset(){ G.propCov=0; const L=G.stg&&!G.mine&&!G.train?PROPS[G.stg.id]:null; G.props=L?L.map(([k,x,y,w0,f])=>{ const w=w0*(PWK[k]||PWK[k.split('~')[0]]||1); return {k,K:PROPK[k],x,y,w,f,hp:PROPK[k].hp||0,a:1,ta:1,ht:-9,ct:-9,br:0}; }):[]; uiIm('fire_lick.webp'); uiIm('fire_boom.webp'); uiIm('frag_lava.webp'); if(!me||me.cls==='necro')['skull','trail','frag','eye'].forEach(f=>uiIm('nec_'+f+'.webp')); if(!me||me.cls==='sorc'){ uiIm('ice_shard.webp'); uiIm('ice_ground.webp'); uiIm('ice_mist.webp'); ['lick','dust','scorch','ember','bolt','rift','shield','arc'].forEach(f=>uiIm('mag_'+f+'.webp')); } for(const q of G.props){ propIm(q.K.im); if(q.K.br)propIm(q.K.br); if(q.K.mill)propIm('blade'); } }
+function propReset(){ G.propCov=0; const L=G.stg&&!G.mine&&!G.train?PROPS[G.stg.id]:null; G.props=L?L.map(([k,x,y,w0,f])=>{ const w=w0*(PWK[k]||PWK[k.split('~')[0]]||1); return {k,K:PROPK[k],x,y,w,f,hp:PROPK[k].hp||0,a:1,ta:1,ht:-9,ct:-9,br:0}; }):[]; uiIm('fire_lick.webp'); uiIm('fire_boom.webp'); uiIm('frag_lava.webp'); if(!me||me.cls==='necro')['soul','fire','boom','stream','shade'].forEach(f=>uiIm('nec_'+f+'.webp')); if(!me||me.cls==='sorc'){ uiIm('ice_shard.webp'); uiIm('ice_ground.webp'); uiIm('ice_mist.webp'); ['lick','dust','scorch','ember','bolt','rift','shield','arc'].forEach(f=>uiIm('mag_'+f+'.webp')); } for(const q of G.props){ propIm(q.K.im); if(q.K.br)propIm(q.K.br); if(q.K.mill)propIm('blade'); } }
 /* 스킬이 지나가거나 터진 자리: 적이 없어도 물건이 부서져요. 작은 것·중간 것은 한 번에, 큰 벽은 2씩 */
 const SKB=-1;
 function skIn(x,y,r){ propHit(x,y,Math.min(r,200)*.92,SKB); return mobsIn(x,y,r); }
@@ -10359,22 +10358,31 @@ function mgChainDraw(e){ const hop=.07; ctx.save(); for(let i=1;i<e.pts.length;i
     ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.5*Math.max(0,1-q)*(st<0?.4:1); ctx.drawImage(lootIm('g','#5a7cff'),b.x-46,b.y+12-28,92,56); ctx.globalCompositeOperation='source-over';
     { const y0=i===1?a.y-26:a.y; mbSeg(a.x,y0,b.x,b.y,v,.34,al,(i+st)&1); if(st===0||st===1)mbSeg(a.x,y0,b.x,b.y,(v+3)%5,.22,al*.55,(i+st+1)&1); }
     mbCrawl(b.x,b.y+13,e.s+i*7,q,G.lowFx?3:5,36); } ctx.restore(); ctx.globalAlpha=1; }
-/* ===== 강령술사 기본 공격: 해골 ===== */
+/* ===== 강령술사 기본 공격: 혼불에 싸인 해골 → 부딪히면 폭발 ===== */
 /* 해골(80×72칸: 머리뼈 | 턱). ag=향하는 쪽, jw=턱 벌림, H=높이 */
-function necSkull(x,y,ag,jw,H,a,sx,sy,et){ const im=uiIm('nec_skull.webp'); if(!im||a<=0)return; const k=H/72, f=Math.cos(ag)<0?-1:1; ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(ag); ctx.scale((sx||1)*k,(sy||1)*k*f); ctx.translate(-46,-36); ctx.save(); ctx.translate(36,46); ctx.rotate(jw); ctx.drawImage(im,80,0,80,72,-36,-46,80,72); ctx.restore(); ctx.translate(36,46); ctx.rotate(-jw*.35); ctx.drawImage(im,0,0,80,72,-36,-46,80,72); if(et>0){ const ey=uiIm('nec_eye.webp'); if(ey){ const L=112*et*(.92+.08*Math.sin(T*31)); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*.95; ctx.drawImage(ey,20.8-L*.955,-25,L,16); } } ctx.restore(); }   /* et: 눈빛 꼬리 길이 배율 */
-function necTail(x,y,ag,L,W,o,a){ const im=uiIm('nec_trail.webp'); if(!im||a<=0)return; const f=(T*14+o|0)&3; ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(ag); ctx.drawImage(im,0,f*56,160,56,-L,-W/2,L,W); ctx.restore(); }
-function necBolt(p,ag){ const o=p.fo||(p.fo=1+Math.random()*11|0), wb=Math.sin(T*15+o)*.07; ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; if(Math.random()<.4)parts.push({x:p.x-Math.cos(ag)*22+rand(-6,6),y:p.y-Math.sin(ag)*22+rand(-6,6),vx:rand(-10,10),vy:rand(-14,10),t:0,life:rand(.25,.45),col:o&1?'#2a62b8':'#7cc0f4',r:rand(1,2),dm:.9});
-  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.34; ctx.drawImage(lootIm('g','#2f7fe0'),p.x-Math.cos(ag)*10-21,p.y-Math.sin(ag)*10-21,42,42); ctx.globalCompositeOperation='source-over'; necTail(p.x+Math.cos(ag)*3,p.y+Math.sin(ag)*3,ag,74,24,o,1); necSkull(p.x,p.y,ag+wb,.16+.14*Math.sin(T*21+o),26,1,1,1,1.05); ctx.globalAlpha=1; }
-function necChips(x,y,ag,n,sp,v0){ for(let i=0;i<(G.lowFx?n>>1:n);i++){ const a=ag+rand(-sp,sp), v=rand(v0*.35,v0); parts.push({x:x+rand(-4,4),y:y+rand(-4,4),vx:Math.cos(a)*v,vy:Math.sin(a)*v-rand(10,80),g:540,dm:.97,t:0,life:rand(.28,.55),col:i%4===0?'#e6e4c8':i%2?'#8fa594':'#48665c',r:rand(1.1,2.7)}); } }
-function necHit(x,y,ag,m){ const B=m&&!m.dead?m:null; const e={k:'nechit',x,y,ag,m:B,t:0,life:.62,s:Math.random()*50|0,n:0}; e.ex=x; e.ey=y; efx.push(e); }
-/* 부서지는 머리뼈: 조각마다 튀어 떨어지며 돌아요 */
-function necShat(x,y,ag,q,s,H){ const im=uiIm('nec_frag.webp'); if(!im||q>=1)return; const k=H/72; for(let i=0;i<5;i++){ const r=icR(i+s,1), a=ag+3.1416+(i-2)*.62+(r-.5)*.4, v=30+34*icR(i+s,2), t=q*.42; ctx.save(); ctx.globalAlpha=Math.min(1,(1-q)*2.6); ctx.translate(x+Math.cos(a)*v*t*2.4,y+Math.sin(a)*v*t*1.7-52*t+330*t*t); ctx.rotate(ag*0+(r-.5)*13*t+(i*.9)); ctx.scale(k,k); ctx.drawImage(im,i*48,0,48,48,-24,-24,48,48); ctx.restore(); } }
-function necHitDraw(e){ const t=e.t, B=e.m; let mx=e.x, my=e.y; if(B){ if(!e.o)e.o=[e.x-B.x,e.y-B.y]; if(!B.dead){ e.lx=B.x; e.ly=B.y; } mx=(e.lx===undefined?B.x:e.lx)+e.o[0]*.75; my=(e.ly===undefined?B.y:e.ly)+e.o[1]*.75-6; }
-  {   /* 달려들어 콱 물고(0.05초) 흔들다가 부서짐 */
-    const c=Math.cos(e.ag), s=Math.sin(e.ag); if(t<.05){ const u=t/.05; necSkull(mx-c*8*(1-u),my-s*8*(1-u),e.ag,.62*(1-u*.2),31,1,1.08,1,.8*(1-u*.5)); return; }
-    if(e.n<1){ e.n=1; necChips(mx+c*10,my+s*10,e.ag+3.1416,7,1.0,190); if(B&&!B.dead){ B.sq=.16; B.sqa=e.ag; B.jk={a:e.ag,t:T,v:9}; } sfx('bone'); }
-    if(t<.2){ const u=(t-.05)/.15, k=Math.exp(-u*3); necSkull(mx+c*3+Math.sin(u*34)*2.2*k,my+s*3,e.ag+Math.sin(u*30)*.2*k,.03,31,1,1+.16*k,1-.14*k); return; }
-    if(e.n<2){ e.n=2; sfx('bonecr'); e.fx=mx; e.fy=my; necChips(mx,my,e.ag+3.1416,8,1.5,150); } necShat(e.fx,e.fy,e.ag,(t-.2)/(e.life-.2),e.s,31); } }
+function necSkull(x,y,ag,jw,H,a){ const im=uiIm('nec_soul.webp'); if(!im||a<=0)return; const k=H/72, f=Math.cos(ag)<0?-1:1; ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(ag); ctx.scale(k,k*f); ctx.translate(-10,10); ctx.save(); ctx.rotate(jw); ctx.drawImage(im,80,0,80,72,-36,-46,80,72); ctx.restore(); ctx.rotate(-jw*.35); ctx.drawImage(im,0,0,80,72,-36,-46,80,72); ctx.restore(); }
+/* 혼불 한 가닥: (x,y)가 밑동, rot=0이면 위로 타오름. k=불길 종류(0~2) */
+function necLick(x,y,h,rot,k,o,a){ const im=uiIm('nec_fire.webp'); if(!im||h<3||a<=0)return; const i=(T*18+o|0)%12, w=h*.72; ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(rot); if(o&1)ctx.scale(-1,1); ctx.drawImage(im,i*80,k*113.33,80,113.33,-w/2,-h*.88,w,h); ctx.restore(); }
+/* 휘어 나는 길: 판정은 직선 그대로 두고 그림만 옆으로 비켜 갔다가 목표에서 다시 만나요. p.td=목표까지 거리 */
+function necOff(p,d){ const D=Math.max(60,p.td||220), q=clamp(d/D,0,1), sd=p.sd; return sd*Math.min(36,D*.17)*Math.sin(Math.PI*Math.pow(q,.8))+2.2*Math.sin(d*.085+p.fo)*Math.min(1,q*4,(1-q)*4); }
+let necC=null;   /* 꼬리 세 갈래를 따로 한 장에 그린 뒤 한꺼번에 비치게 겹쳐요(마디·겹친 자리가 진해지지 않게) */
+function necTrail(K,p,ux,uy,d,v,len,W,sd,k,o){ /* 지나온 길을 4씩 거슬러 계산해 혼불 그림을 잘라 붙임(기기 속도와 무관). sd=해골에서 갈라져 나오는 자리, k=꼬이는 세기 */
+  const im=uiIm('nec_stream.webp'); if(!im)return; const N=Math.min(len,d-8), st=G.lowFx?7:4, f=((T*20+o|0)&7)*40; if(N<10)return; let px=0,py=0,pl=0;
+  for(let L=0;;L+=st){ const e=L>=N, l=e?N:L, q=l/len, dd=d-8-l, ag=l/v, w=necOff(p,Math.max(0,dd))+sd*Math.max(0,1-q*1.5)*Math.min(1,.35+l/14)+k*Math.min(1,l/34)*(Math.sin(l*.088-T*15+o)+.45*Math.sin(l*.19-T*23+o*2)), x=p.x0+ux*dd-uy*w, y=p.y0+uy*dd+ux*w-ag*ag*230;
+    if(L>0){ const dx=px-x, dy=py-y, g=hyp(dx,dy); if(g>.2){ const u0=176*(1-l/N), u1=176*(1-pl/N); K.save(); K.translate(x,y); K.rotate(Math.atan2(dy,dx)); K.drawImage(im,u0,f,Math.max(.5,u1-u0),40,-.5,-W/2,g+1,W); K.restore(); } } px=x; py=y; pl=l; if(e)break; } }
+function necBolt(p,ag0){ if(!p.fo){ p.fo=1+Math.random()*11|0; p.x0=p.x; p.y0=p.y; p.sd=(G.necSd=-(G.necSd||1)); } const o=p.fo, v=hyp(p.vx,p.vy)||1, ux=p.vx/v, uy=p.vy/v, d=hyp(p.x-p.x0,p.y-p.y0), f0=necOff(p,d), f1=necOff(p,d+5), X=p.x-uy*f0, Y=p.y+ux*f0, ag=ag0+Math.atan2(f1-f0,5)*.85, fl=ux<0?-1:1;
+  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.5; ctx.drawImage(lootIm('g','#2a7cff'),X-ux*3-18,Y-uy*3-18,36,36);
+  { if(!necC){ necC=document.createElement('canvas'); necC.width=necC.height=288; necC.g=necC.getContext('2d'); } const K=necC.g, cx=X-ux*42, cy=Y-uy*42; K.setTransform(1,0,0,1,0,0); K.clearRect(0,0,288,288); K.setTransform(2,0,0,2,144-cx*2,144-cy*2); necTrail(K,p,ux,uy,d,v,96,22,-2*fl,2.4,o); necTrail(K,p,ux,uy,d,v,66,12,-8*fl,3.4,o+3); if(!G.lowFx)necTrail(K,p,ux,uy,d,v,52,10,6*fl,-4,o+5); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=.66; ctx.drawImage(necC,cx-72,cy-72,144,144); }
+  if(d>50&&Math.random()<.22)parts.push({x:X-ux*rand(35,70)+rand(-4,4),y:Y-uy*rand(35,70)+rand(-6,2),vx:rand(-14,14),vy:-rand(14,40),t:0,life:rand(.25,.45),col:'#4a96f0',r:rand(.7,1.5),dm:.92});
+  ctx.globalCompositeOperation='source-over'; necSkull(X,Y,ag,.15+.15*Math.sin(T*21+o),26,1); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; }
+/* 바닥에 지는 해골 그림자: 몸보다 아래, 몬스터보다 먼저 그려요 */
+function necShade(){ for(const p of projs){ if(!p.nb||!p.fo)continue; const im=uiIm('nec_shade.webp'); if(!im)return; const v=hyp(p.vx,p.vy)||1, ux=p.vx/v, uy=p.vy/v, d=hyp(p.x-p.x0,p.y-p.y0), f=necOff(p,d), g=Math.atan2(necOff(p,d+5)-f,5), X=p.x-uy*f, Y=p.y+ux*f+28, H=27/72; ctx.save(); ctx.translate(X,Y); ctx.scale(1,.66); for(let i=1;i<=5;i++){ const dd=d-10-i*9; if(dd<4)break; const w=necOff(p,dd), sx=p.x0+ux*dd-uy*w-X, sy=p.y0+uy*dd+ux*w+28-Y; ctx.globalAlpha=.24*(1-i/6); ctx.fillStyle='#08060a'; ctx.beginPath(); ctx.ellipse(sx,sy/.66,7.5-i*.8,(5.5-i*.8),Math.atan2(uy,ux),0,6.283); ctx.fill(); } ctx.rotate(Math.atan2(uy,ux)+g); ctx.scale(H,H*(ux<0?-1:1)); ctx.globalAlpha=.5; ctx.drawImage(im,-46,-36); ctx.restore(); } ctx.globalAlpha=1; }
+function necHit(x,y,ag,m){ const B=m&&!m.dead?m:null; efx.push({k:'nechit',x:x+Math.cos(ag)*8,y:y+Math.sin(ag)*8+6,ag,t:0,life:.42,v:Math.random()*4|0}); if(B){ B.sq=Math.max(B.sq||0,.16); B.sqa=ag; B.jk={a:ag,t:T,v:11}; } sfx('soul');
+  for(let i=0;i<(G.lowFx?4:8);i++){ const a=ag+rand(-2.4,2.4), v=rand(60,230); parts.push({x:x+rand(-12,12),y:y+rand(-14,6),vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-rand(10,90),g:300,dm:.95,t:0,life:rand(.22,.48),col:['#3f8cf4','#1d50b8','#a8dcff'][i%3],r:rand(1.1,2.5)}); } }
+function necHitDraw(e){ const p=Math.min(1,e.t/e.life), im=uiIm('nec_boom.webp'), S=40, g=Math.max(0,1-p*1.7); ctx.save(); if(g>0){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.8*g; ctx.drawImage(lootIm('g','#2f78f0'),e.x-S*.95,e.y-14-S*.95,S*1.9,S*1.9); ctx.globalCompositeOperation='source-over'; }
+  if(im){ const q=Math.min(11,1+Math.pow(p,.8)*11|0), w=S*1.55; ctx.globalAlpha=1-.5*p; ctx.translate(e.x,e.y); if(e.v&2)ctx.scale(-1,1); ctx.drawImage(im,q*176,(e.v&1)*176,176,176,-w/2,-w*.80,w,w); if(e.v&2)ctx.scale(-1,1); ctx.translate(-e.x,-e.y); }
+  if(e.t<.26){ const u=e.t/.26, z=Math.sin(Math.min(1,.28+u*.72)*3.1416); for(let i=0;i<3;i++){ const r=icR(i+e.v*3,1), a=e.ag+(i-1)*.42+(r-.5)*.22, d=4+30*(1-Math.pow(1-u,2)), h=(i===1?70:46)*(.85+.3*r)*z; necLick(e.x+Math.cos(a)*d*.35,e.y-8+Math.sin(a)*d*.35,h,a+1.5708,i,i*4+e.v,Math.min(1,(1-u)*2.2)); } }
+  ctx.restore(); }
 /* ===== 에너지 실드 ===== 마나가 피해를 대신 받은 순간 */
 function esHit(){ if(me.buffs.barrier||me.esT&&T-me.esT<.16&&T>=me.esT)return; me.esT=T; const d=brDir(); efx.push({k:'eshit',d,t:0,life:.4}); for(let i=0;i<(G.lowFx?3:6);i++){ const a=d+rand(-.8,.8), v=rand(50,150); parts.push({x:me.x+Math.cos(d)*24,y:me.y-12+Math.sin(d)*24,vx:Math.cos(a)*v,vy:Math.sin(a)*v-rand(10,50),g:300,dm:.96,t:0,life:rand(.22,.45),col:i%3?'#4f8fe0':'#c8e4ff',r:rand(1.1,2.2)}); } }
 function esDraw(e){ if(!me||me.dead)return; const p=e.t/e.life, cx=me.x, cy=me.y-12; ctx.save();
@@ -11655,7 +11663,7 @@ function render0(t){
   { const Z2=ZOOM*(1+(G.zp||0)), cx=camX+vw/2, cy=camY+vh/2;   /* 줌 펀치: 화면 가운데 기준으로 잠깐 커졌다 돌아옴 */
     ctx.setTransform(DPR*Z2,0,0,DPR*Z2,(VW/2-cx*Z2+shx)*DPR,(VH/2-cy*Z2+shy)*DPR); }
   { const em=$('#emg'); em.hidden=!(G.inGame&&G.allMode&&(G.phase==='prep'||G.phase==='wave')); }
-  drawWorld(t); ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,238,215,.13)'; ctx.fillRect(camX-10,camY-10,VW/ZOOM+20,VH/ZOOM+20); ctx.restore(); if(!G.bin)drawLanesWorld(t); drawDark(t,1); drawZones(t); drawFires(t); drawPetFx(t); drawAuras(t); drawPropRest(); drawEfx(t,1); drawBossTel(); if(G.gmDeath)drawGmDeath(); if(G.bin||G.biCr)binFloor(); if(G.stg&&G.stg.raid===3)drawLegTel(); cpsFloor(); if(G.legW&&G.legW.length)legWheelDraw(); drawItemsWorld(t);   /* 거인왕 죽음 연출은 아이템보다 아래(몸에 아이템이 가려지지 않게) */
+  drawWorld(t); ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,238,215,.13)'; ctx.fillRect(camX-10,camY-10,VW/ZOOM+20,VH/ZOOM+20); ctx.restore(); if(!G.bin)drawLanesWorld(t); drawDark(t,1); drawZones(t); drawFires(t); drawPetFx(t); drawAuras(t); drawPropRest(); necShade(); drawEfx(t,1); drawBossTel(); if(G.gmDeath)drawGmDeath(); if(G.bin||G.biCr)binFloor(); if(G.stg&&G.stg.raid===3)drawLegTel(); cpsFloor(); if(G.legW&&G.legW.length)legWheelDraw(); drawItemsWorld(t);   /* 거인왕 죽음 연출은 아이템보다 아래(몸에 아이템이 가려지지 않게) */
   drawWrecks();   /* 부서진 공성장치 잔해는 몹·캐릭터 아래(바닥)에 */
   if(G.mine)mineDraw(t);   /* 광산 포탈 */
   const actors=[...G.mobs.filter(m=>!m.dead).map(m=>({y:m.y,o:m,f:()=>G.bin&&binHas(m)?binMob(m,t):G.lgp&&G.lgp.m===m?legLeapDraw(m,t):drawMob(m,t)})),{y:me.y,o:me,f:()=>me.pool?poolSink(()=>drawPlayer(me,true,t)):drawPlayer(me,true,t)}];
