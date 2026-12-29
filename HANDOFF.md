@@ -762,3 +762,6 @@ A안 채택. fxChain→efx 'mgchain'(mgChainDraw/mbSeg/mbCrawl/mbSpark, img/mag_
 
 ## v0.8.0.1221 순간이동 연출 교체
 B안 채택. tpGo → efx 'mgrift'(몸 뒤, EFLOOR 2)·'mgtp'(빨려 들어가는 몸), img/mag_rift.webp 96칸×2. TP_HIDE .17초 동안 drawPlayer를 건너뜀. 방벽은 돌판 대신 육각 비눗방울로 시안 중(/tmp/hm/apply1222.py).
+
+## v0.8.0.1222 마력 방벽을 육각무늬 방패로
+A안 채택(지금 방벽 색·재질 + 큰 육각무늬, 촘촘한 벌집은 싫다고 함). brDraw/brHit/brDrop, me.brS={t0,hit,hi}, img/mag_shield.webp 120×144 가산 혼합. takeDmg에서 brHit(.3초 간격). 협동 상대는 예전 방벽 그림. 법사 스킬 연출은 모두 교체 완료. 다음 후보: 강령술사 기본 공격.

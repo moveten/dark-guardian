@@ -1988,7 +1988,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1221</div>
+    <div class="ver" id="verT">v0.8.0.1222</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5279,6 +5279,7 @@ function msCost(l){ return Math.max(.25,def2On()?.95-.015*l:.9-.02*l); }   /* �
 function takeDmg(raw,fire,rh){
   if(me.dead||G.phase==='win'||G.phase==='clear'||me.god>0)return;
   if(!fire&&me.D.blk>0&&Math.random()*100<me.D.blk){ if(me.cls==='pal'&&skLv(me,'bulwark'))me.mp=Math.min(me.D.maxMp,me.mp+3);  addNum(me.x,me.y-30,'🛡️ 막기!','#9fd0ff',true); spark(me.x,me.y,'#9fd0ff',12); efx.push({k:'ring',x:me.x,y:me.y,r0:8,r1:34,t:0,life:.3,col:'#9fd0ff',w:5}); sfx('block'); if(me.D.sp&&(me.D.sp.hoff_pal||me.D.sp.awoff_pal||me.D.sp.csoff_pal||me.D.sp.gmoff_pal)){ const q=nearestMob(me.x,me.y,160), gm=!!me.D.sp.gmoff_pal, cs=!!me.D.sp.csoff_pal, aw=!!me.D.sp.awoff_pal; if(q&&raw>0)hitMob(q,{v:raw*(gm?.75:cs?.7:aw?.6:.5),crit:false},0,false,gm?{raw:1,stun:1}:cs?{raw:1,stun:.8}:aw?{raw:1,stun:.5}:{raw:1}); } return; }
+  if(me.brS)brHit();
   const def=me.D.def; let d;
   if(def2On()){ d=raw*lvPen().tk*gearPen().tk*def2Mul(rh,fire); }   /* 🛡️ 새 방어 공식 (연구실에서 켰을 때만) */
   else { const red=Math.min(rh&&!fire?RAID_RED:.8,def/(def+50+G.wave*8));
@@ -5322,7 +5323,7 @@ function updateMe(dt){
   if(!me.dead){ const ml=mightLevel(); if(ml!==(me.mightL|0)){ me.mightL=ml; me.mb=ml?mightBonus(ml):null; const hr=me.hp/me.D.maxHp, mr=me.mp/me.D.maxMp; me.D=derive(me); me.hp=me.D.maxHp*hr; me.mp=me.D.maxMp*mr; uiDirty=true; } }
   const D=me.D;
   for(const k in me.cds) me.cds[k]=Math.max(0,me.cds[k]-dt); if(gcdT>0)gcdT=Math.max(0,gcdT-dt);
-  for(const k in me.buffs){me.buffs[k].t-=dt; if(me.buffs[k].t<=0){ if(k==='barrier'&&!me.dead)fxSpr(5,4,7,me.x,me.y,96,.45); delete me.buffs[k]; if(k==='bless')reBless(); }}
+  for(const k in me.buffs){me.buffs[k].t-=dt; if(me.buffs[k].t<=0){ delete me.buffs[k]; if(k==='bless')reBless(); }}
   me.atkCd=Math.max(0,me.atkCd-dt); me.swing=Math.max(0,me.swing-dt); if(G.combo&&G.combo.n>0){ G.combo.t-=dt; if(G.combo.t<=0){ G.combo.n=0; $('#combo').hidden=true; } }
   me.formLock=Math.max(0,(me.formLock||0)-dt); if(me.spirit){ me.spirit.t-=dt; if(me.spirit.t<=0)me.spirit=null; }
   if(G.phase==='clear'&&!(me.god>1))me.god=Math.max(me.god||0,1);   /* 우두머리 처치 뒤 전리품 줍는 동안은 계속 무적 (협동 참가자·'게임화면으로 돌아가기'도 포함) */
@@ -6380,8 +6381,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
   case 'raven': case 'bearform': case 'bite': case 'roar': case 'fury': case 'spirit': case 'hunt': case 'bears':
     druidCast(o,key,real,lv,tgt,tx,ty,ang); break;
   case 'barrier':
-    efx.push({k:'ring',x:o.x,y:o.y,r0:10,r1:70,t:0,life:.5,col:'#8fb6ff',w:8}); burst(o.x,o.y,'#bcd2ff',20,200); impact(o.x,o.y,'140,180,255',90);
-    if(o!==me)fxSpr(5,0,3,o.x,o.y,84,.8);
+    mgCast(o); if(o===me)me.brS={t0:T}; else fxSpr(5,0,3,o.x,o.y,84,.8);
     if(real) me.buffs.barrier={v:Math.min(70,30+2*lv)/100,t:6+Math.floor(lv/3)};
     break;
   case 'teleport':
@@ -10256,7 +10256,7 @@ const PIM2=new Set('throne forge oldtree pharaoh rift siege blood bonealt voidey
 const PIMT={}; function propTint(k){ const t=PIMT[k]; if(t)return t; const [b,c]=k.split('~'), im=propIm(b); if(!im)return null; const e=document.createElement('canvas'), g=(e.width=im.naturalWidth,e.height=im.naturalHeight,e.getContext('2d')); g.drawImage(im,0,0); g.globalCompositeOperation='color'; g.globalAlpha=PTINT[c][1]; g.fillStyle=PTINT[c][0]; g.fillRect(0,0,e.width,e.height); g.globalAlpha=1; g.globalCompositeOperation='destination-in'; g.drawImage(im,0,0); return PIMT[k]=e; }
 const PIM={}, propIm=k=>{ if(k.includes('~'))return propTint(k); let e=PIM[k]; if(!e){ e=PIM[k]=new Image(); e.decoding='async'; e.src='img/prop_'+k+(PIM2.has(k)?'_2':'')+'.webp'; } return e.complete&&e.naturalWidth?e:null; };
 const PWK={pil0:1.12,pil1:1.15,crate:1.35,coffin:1.08,barrel:1.5,shroom:1.48,tomb0:1.35,tomb1:1.35,tomb2:1.35,pil0R:1.12,pil0G:1.12,pil0V:1.12,pil1R:1.15,pil1G:1.15,pil1V:1.15};   /* 그림 비율이 바뀐 물건의 너비 보정 */
-function propReset(){ G.propCov=0; const L=G.stg&&!G.mine&&!G.train?PROPS[G.stg.id]:null; G.props=L?L.map(([k,x,y,w0,f])=>{ const w=w0*(PWK[k]||PWK[k.split('~')[0]]||1); return {k,K:PROPK[k],x,y,w,f,hp:PROPK[k].hp||0,a:1,ta:1,ht:-9,ct:-9,br:0}; }):[]; uiIm('fire_lick.webp'); uiIm('fire_boom.webp'); uiIm('frag_lava.webp'); if(!me||me.cls==='sorc'){ uiIm('ice_shard.webp'); uiIm('ice_ground.webp'); uiIm('ice_mist.webp'); ['lick','dust','scorch','ember','bolt','rift'].forEach(f=>uiIm('mag_'+f+'.webp')); } for(const q of G.props){ propIm(q.K.im); if(q.K.br)propIm(q.K.br); if(q.K.mill)propIm('blade'); } }
+function propReset(){ G.propCov=0; const L=G.stg&&!G.mine&&!G.train?PROPS[G.stg.id]:null; G.props=L?L.map(([k,x,y,w0,f])=>{ const w=w0*(PWK[k]||PWK[k.split('~')[0]]||1); return {k,K:PROPK[k],x,y,w,f,hp:PROPK[k].hp||0,a:1,ta:1,ht:-9,ct:-9,br:0}; }):[]; uiIm('fire_lick.webp'); uiIm('fire_boom.webp'); uiIm('frag_lava.webp'); if(!me||me.cls==='sorc'){ uiIm('ice_shard.webp'); uiIm('ice_ground.webp'); uiIm('ice_mist.webp'); ['lick','dust','scorch','ember','bolt','rift','shield'].forEach(f=>uiIm('mag_'+f+'.webp')); } for(const q of G.props){ propIm(q.K.im); if(q.K.br)propIm(q.K.br); if(q.K.mill)propIm('blade'); } }
 /* 스킬이 지나가거나 터진 자리: 적이 없어도 물건이 부서져요. 작은 것·중간 것은 한 번에, 큰 벽은 2씩 */
 const SKB=-1;
 function skIn(x,y,r){ propHit(x,y,Math.min(r,200)*.92,SKB); return mobsIn(x,y,r); }
@@ -10357,6 +10357,21 @@ function mgChainDraw(e){ const hop=.07; ctx.save(); for(let i=1;i<e.pts.length;i
     ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.5*Math.max(0,1-q)*(st<0?.4:1); ctx.drawImage(lootIm('g','#5a7cff'),b.x-46,b.y+12-28,92,56); ctx.globalCompositeOperation='source-over';
     { const y0=i===1?a.y-26:a.y; mbSeg(a.x,y0,b.x,b.y,v,.34,al,(i+st)&1); if(st===0||st===1)mbSeg(a.x,y0,b.x,b.y,(v+3)%5,.22,al*.55,(i+st+1)&1); }
     mbCrawl(b.x,b.y+13,e.s+i*7,q,G.lowFx?3:5,36); } ctx.restore(); ctx.globalAlpha=1; }
+/* ===== 마력 방벽 ===== 육각무늬 마력 방패 4개가 몸 둘레를 돌아요. [시작 각도, 높이, 위아래, 나타나는 시차] */
+const SHLD=[[0,46,-1,.0],[1.5,38,5,.08],[3.08,44,1,.15],[4.66,36,7,.22]];
+function brDir(){ const m=nearestMob(me.x,me.y,320); return m?Math.atan2(m.y-me.y,m.x-me.x):(me.face||0); }
+function brAt(S,i){ return SHLD[i][0]+(T-S.t0)*.85+.1*Math.sin((T-S.t0)*1.3+i); }
+function brDraw(L){ const S=me.brS; if(!S||me.dead)return; const B=me.buffs.barrier, on=B&&B.t>0; if(!on){ if(L>0){ brDrop(S); me.brS=null; } return; }
+  const im=uiIm('mag_shield.webp'); if(!im)return; if(S.t0>T)S.t0=T; const t=T-S.t0, hq=T-(S.hit||-9), x=me.x, y=me.y+14, out=B.t<1?.5+.5*Math.abs(Math.sin(B.t*9)):1; ctx.save();
+  for(let i=0;i<4;i++){ const [p,H0,dy,dl]=SHLD[i], u=clamp((t-dl)/.32,0,1), an=brAt(S,i), sn=Math.sin(an), cs=Math.cos(an); if((sn>0?1:-1)!==L||u<=0)continue; const e=1-Math.pow(1-u,3), k=i===S.hi?Math.max(0,1-hq/.34):0, R=44-9*k, px=x+cs*R, py=y+sn*18, h=H0*(.88+.12*sn), w=h*.8*(.42+.58*Math.abs(sn)), lift=(24+dy*.5+1.8*Math.sin(t*1.8+i*2))*e;
+    ctx.globalAlpha=.24*e; ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(px,py+3,w*.45,2.8,0,0,6.283); ctx.fill();
+    ctx.save(); ctx.translate(px,py-lift); ctx.rotate(cs*.09+k*Math.sin(hq*32)*.16+(1-e)*(i&1?.6:-.6)); ctx.transform(1,cs*sn*.16,0,1,0,0); const put=a=>{ ctx.globalAlpha=a; ctx.drawImage(im,-w*.625,-h*.6,w*1.25,h*1.2); };
+    ctx.globalCompositeOperation='lighter'; put(Math.min(1,u*2)*out*(.80+.07*Math.sin(t*2.4+i*1.7))); if(u<1)put((1-u)*.6); if(k>.05)put(k*.9);
+    ctx.restore(); }
+  ctx.restore(); }
+function brBits(x,y,n){ for(let i=0;i<(G.lowFx?n>>1:n);i++){ const a=rand(0,6.283), v=rand(25,115); parts.push({x:x+rand(-8,8),y:y+rand(-14,14),vx:Math.cos(a)*v,vy:Math.sin(a)*v*.5-rand(15,90),g:460,dm:.98,t:0,life:rand(.3,.6),col:i%3?'#4f9be0':'#c8efff',r:rand(1.1,2.5)}); } }
+function brDrop(S){ for(let i=0;i<4;i++){ const an=brAt(S,i); brBits(me.x+Math.cos(an)*44,me.y-9+Math.sin(an)*18,7); } }
+function brHit(){ const S=me.brS; if(!S||T-(S.hit||-9)<.3)return; const d=brDir(); let bi=0,bd=9; for(let i=0;i<4;i++){ const an=brAt(S,i), q=Math.abs(Math.atan2(Math.sin(an-d),Math.cos(an-d))); if(q<bd){ bd=q; bi=i; } } S.hit=T; S.hi=bi; const an=brAt(S,bi); brBits(me.x+Math.cos(an)*48,me.y-9+Math.sin(an)*18,7); }
 /* ===== 순간이동 ===== 찢어진 틈으로 빨려 들어가 도착한 곳의 틈에서 나와요. 실제 위치는 바로 바뀌고, TP_HIDE 동안 몸만 안 보여요 */
 const TP_HIDE=.17; let TPS=null;
 function tpShot(){ if(TPS)return TPS; const PU=HPUP.sorc, I=PU&&sprGet('hero_sorc_idle3'); if(!I)return null; const cw=I.width/PUPN, h=140, w=Math.round(h*cw/I.height); TPS=[0,1].map(q=>{ const c=document.createElement('canvas'), g=c.getContext('2d'); c.width=w; c.height=h; g.drawImage(I,0,0,cw,I.height,0,0,w,h); if(q){ g.globalCompositeOperation='source-atop'; g.fillStyle='rgba(16,18,40,.82)'; g.fillRect(0,0,w,h); } return c; }); TPS.k=78*I.height/(PU.k*420)/h; return TPS; }
@@ -11100,7 +11115,6 @@ function drawPlayer(o,isMe,t){
   const lv=(isMe?me.lvl:o.lvl)||1, tier=lvTier(lv);
   if(tier>=3){ const g=ctx.createRadialGradient(x,y,6,x,y,40); g.addColorStop(0,'rgba(255,225,130,.45)'); g.addColorStop(1,'rgba(255,225,130,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,40+Math.sin(t*3)*2,0,6.283); ctx.fill(); }
   if(isMe&&me.buffs.rage&&me.buffs.rage.t>0){ const pu=.5+.5*Math.sin(t*9), g=ctx.createRadialGradient(x,y+2,8,x,y+2,46+pu*5); g.addColorStop(0,'rgba(255,40,20,0)'); g.addColorStop(.6,`rgba(255,40,20,${.16+.1*pu})`); g.addColorStop(1,'rgba(255,40,20,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y+2,50,0,6.283); ctx.fill(); }   /* 폭주 붉은 기운 */
-  if(isMe&&me.buffs.barrier&&me.buffs.barrier.t>0&&fxAtlas())fxFrame(5,Math.floor(t*8)%4,x,y+2,84,84,0,Math.min(1,me.buffs.barrier.t*2)*.55);
   const fm=o.cls==='druid'?formOf(o):'', hk=fm?'druid_'+fm:o.cls, hh=fm==='bear'?104:78;
   const HS=sprGet('hero_'+hk), PU=HS&&HPUP[hk], PW=PU&&sprGet('hero_'+hk+'_walk3'), PI=PU&&sprGet('hero_'+hk+'_idle3'), PO=!!(PW&&PI), WC=PO?null:WALKS[hk], WK=(WC&&HS)?sprGet('hero_'+hk+'_walk'):null, ID=PO?null:HIDLE[hk], IK=(ID&&HS)?sprGet(ID.f||'hero_'+hk+'_idle'):null;
   if(!HS||(isMe&&G.mine))shAt(o.x,o.y+20,19,7,1);
@@ -11632,6 +11646,7 @@ function render0(t){
   if(G.dy)actors.push({y:G.dy.m.y,f:dyDraw});
   if(G.casDeath&&G.stg&&G.stg.raid===3)actors.push({y:G.casDeath.y,f:()=>drawCasDeath()});   /* 수문장 쓰러짐 */
   if(G.gmTomb&&G.gmTomb.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm)for(const z of G.gmTomb)actors.push({y:z.y,f:()=>drawGmTomb(z)});
+  if(me&&me.buffs&&me.buffs.barrier&&!me.brS)me.brS={t0:T}; if(me&&me.brS){ actors.push({y:me.y-3,f:()=>brDraw(-1)}); actors.push({y:me.y+3,f:()=>brDraw(1)}); }
   if(me&&!me.dead&&(me.bnBar!=null||T-(me.bnBrk||-9)<.5))actors.push({y:me.y+3,f:()=>drawBoneBar()});   /* 늑골 흉갑 뼈의 장막 */
   if(G.gmRock&&G.gmRock.length&&G.gmB&&!G.gmB.dead&&G.stg&&G.stg.gm){ actors.push({y:-1,f:()=>drawGmRockShadows()}); for(const z of G.gmRock)actors.push({y:z.y,f:()=>drawGmRock(z)}); }   /* 절벽 낙석: 그림자 원은 바닥에, 바위·돌무더기는 캐릭터와 앞뒤 정렬 */
   const gm7=!!(G.stg&&G.stg.gm&&!G.mine&&!G.train);   /* 7스테이지에서만 그림 (다른 맵으로 흔적이 넘어가도 안 보이게 이중 안전장치) */
