@@ -780,3 +780,6 @@ A안. esHit/esDraw(efx 'eshit'), img/mag_arc.webp. 마력 방벽이 켜져 있�
 
 ## v0.8.0.1227 포격 영혼 공격을 구슬 포격으로
 proj ob:1 → orbBolt/orbZ(그림만 포물선, 판정 직선), 맞으면 soulBoom 38 청록. img/soul_orb.webp. **소환 장면(네온 고리)은 사용자가 "지금 그대로 바꾸지 마"라고 함 → 다시 제안하지 말 것.**
+
+## v0.8.0.1228 전사·팔라딘 기본 공격 모션과 타격감
+사용자 선택: 발 고정 + 매번 내려치기(연속기 X) + 타격감 B. MEL(칸표)·melP(역경직, 늦은 만큼 빨리 복귀)·melDraw·melHit·melImp, MEL_HIT=.10. m.fz=몬스터 떨림, G.mlH=기본공격 중 critSlash 끔. 화면 전체 정지는 안 씀(끊김처럼 보임). img: hero_{war,pal}_atk3, arc_{war,pal}(5칸), hit_{war,pal}(4칸). 참고 유튜브(faANP76RDOk)는 못 봄 → 사용자가 캡처를 주면 맞출 것. 다음 후보: 드루이드 곰 공격(hero_druid_bear_atk.png 4칸).
