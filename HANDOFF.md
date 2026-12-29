@@ -765,3 +765,6 @@ B안 채택. tpGo → efx 'mgrift'(몸 뒤, EFLOOR 2)·'mgtp'(빨려 들어가�
 
 ## v0.8.0.1222 마력 방벽을 육각무늬 방패로
 A안 채택(지금 방벽 색·재질 + 큰 육각무늬, 촘촘한 벌집은 싫다고 함). brDraw/brHit/brDrop, me.brS={t0,hit,hi}, img/mag_shield.webp 120×144 가산 혼합. takeDmg에서 brHit(.3초 간격). 협동 상대는 예전 방벽 그림. 법사 스킬 연출은 모두 교체 완료. 다음 후보: 강령술사 기본 공격.
+
+## v0.8.0.1223 에너지 실드 연출 교체
+A안. esHit/esDraw(efx 'eshit'), img/mag_arc.webp. 마력 방벽이 켜져 있으면 생략(방패가 대신 반응). 강령술사 기본 공격은 해골 혼불을 다듬는 중(맞은 자리 불꽃은 슬롭이라고 함 → 불꽃 금지).
