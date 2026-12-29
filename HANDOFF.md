@@ -768,3 +768,6 @@ A안 채택(지금 방벽 색·재질 + 큰 육각무늬, 촘촘한 벌집은 �
 
 ## v0.8.0.1223 에너지 실드 연출 교체
 A안. esHit/esDraw(efx 'eshit'), img/mag_arc.webp. 마력 방벽이 켜져 있으면 생략(방패가 대신 반응). 강령술사 기본 공격은 해골 혼불을 다듬는 중(맞은 자리 불꽃은 슬롭이라고 함 → 불꽃 금지).
+
+## v0.8.0.1224 강령술사 기본 공격 해골로 교체
+필요 이상 크지 않게(높이 26), 눈과 뒤쪽 푸른 꼬리는 사용자 요청. proj nb:1 → necBolt/necHit/necHitDraw/necShat, img/nec_{skull,trail,frag,eye}.webp. 몬스터 움찔은 m.jk={a,t,v}(그림만, 보스 30%) — 다른 스킬에도 재사용 가능. sfx 'bone','bonecr'. 맞은 자리에 불꽃은 쓰지 말 것.
