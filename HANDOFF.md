@@ -747,3 +747,6 @@ img/ice_shard.webp(조각 6종 + 아래 줄은 깨진 흙, /tmp/hm/ice/shard.py)
 ## v0.8.0.1216 마법사 기본 공격과 스킬이 지나간 길
 사용자 선택: A(푸른 도깨비불+흙먼지) → 기본 공격에도 작은 흙먼지 → 경로는 2번(그을린 자국) → "작은 불꽃 대신 불씨 자국". mgBolt/mgHit/mgCast(o,sm)/mgDustDraw, mgPath·mgPathAdd·mgPathLine·mgPathDraw(el=fire|bolt|wind). 그림: mag_lick, mag_dust, mag_scorch, mag_ember(윗줄 불, 아랫줄 번개) — /tmp/hm/mag/*.py. 시험: /tmp/hm/t1216.py.
 강령술사 기본 공격·영혼 화살 등은 아직 예전 보라 그림(fx_sorc 0행). 남은 네온풍: 연쇄 번개 줄기와 맞은 자리, 보호막, 순간이동.
+
+## v0.8.0.1217 1.3배속 삭제
+사용자: "1.3배속으로 하니 효과가 잘 안보이네 그냥 1.3배속을 없애자". G.spd, setSpd, #bSpd, me.sp 모두 삭제(저장된 sp는 불러올 때 지움). 다시 제안하지 말 것. 훈련장 기본공격 단추(#bBas)는 AUTO 바로 왼쪽으로 옮김.
