@@ -743,3 +743,7 @@ img/fire_lick.webp = 불길 12동작×3종(80칸, fire_ground에서 밑동만 �
 ## v0.8.0.1215 새 서리 고리와 눈보라
 사용자 선택: 파도(B) + 마무리 2(눈바람이 스침). 퇴짜 맞은 것: 꼿꼿한 보석 가시를 고르게 흩어 놓은 시안, 둥근 안개를 제자리에서 돌리는 연출 — "슬롭". 앞으로 안개·연기 덩어리를 회전시키지 말 것.
 img/ice_shard.webp(조각 6종 + 아래 줄은 깨진 흙, /tmp/hm/ice/shard.py), ice_ground.webp(서리), ice_mist.webp(눈바람, art.py). icNova/icPlan/icSpike/icBreak/icDrift/icGround, icFloor(땅)·icActors(서 있는 것, y 순서). 시험: /tmp/hm/t1215.py. 시안 A(갈라져 뻗는 얼음)는 /tmp/hm/apply1215.py.
+
+## v0.8.0.1216 마법사 기본 공격과 스킬이 지나간 길
+사용자 선택: A(푸른 도깨비불+흙먼지) → 기본 공격에도 작은 흙먼지 → 경로는 2번(그을린 자국) → "작은 불꽃 대신 불씨 자국". mgBolt/mgHit/mgCast(o,sm)/mgDustDraw, mgPath·mgPathAdd·mgPathLine·mgPathDraw(el=fire|bolt|wind). 그림: mag_lick, mag_dust, mag_scorch, mag_ember(윗줄 불, 아랫줄 번개) — /tmp/hm/mag/*.py. 시험: /tmp/hm/t1216.py.
+강령술사 기본 공격·영혼 화살 등은 아직 예전 보라 그림(fx_sorc 0행). 남은 네온풍: 연쇄 번개 줄기와 맞은 자리, 보호막, 순간이동.
