@@ -1695,6 +1695,12 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   #sTitle .hmX.new::after{content:"";position:absolute;top:4px;left:calc(50% + 12px);width:8px;height:8px;border-radius:50%;background:#d5493c;box-shadow:0 0 0 1.5px #0c0908}
 }
 @media (orientation:portrait) and (max-height:700px){#sTitle .cc .cpet{right:31%;bottom:8px;zoom:.8}#hmSd{top:calc(env(safe-area-inset-top) + 250px);gap:0}#hmSd .uic{--s:32px}#hmSd .hmX{min-height:52px}}
+/* 상세 창: 낀 반지 두 개 중 비교할 쪽 고르기 */
+.r2{display:grid;grid-template-columns:1fr 104px 1fr;align-items:start;margin:12px -6px 6px;padding:13px 0 11px;background:url(img/ui_div.webp) center top/100% 12px no-repeat,url(img/ui_div.webp) center bottom/100% 12px no-repeat}.r2 button{display:grid;justify-items:center;gap:3px;min-width:0;min-height:0;padding:4px 0;border:0;background:none;color:inherit}
+.r2 .o{display:grid;place-items:center;width:62px;height:62px;background:url(img/ui_orb_ring.webp) center/100% 100%,radial-gradient(circle,#17110e 55%,transparent 58%)}.r2 img{width:62%;height:62%;object-fit:contain}.r2 b{order:2;font:700 15.5px/1.2 var(--f-disp);text-shadow:0 1px 2px #000}.r2 em{order:1;font:700 19px/1.2 var(--f-disp);font-style:normal;color:#a89a83}.r2 em i{display:inline-block;margin-right:4px;border:solid transparent;border-width:0 5px 8px;border-bottom-color:currentColor;vertical-align:2px}.r2 .u{color:#b4ec90}.r2 .d{color:#ff9a84}.r2 .d i{transform:rotate(180deg)}
+.r2 [aria-pressed=false] .o{filter:grayscale(.75) brightness(.55)}.r2 [aria-pressed=false] b{filter:brightness(.62)}.r2 [aria-pressed=false] em{opacity:.6}.r2 [aria-pressed=true] .o{background:url(img/ui_orb_ring.webp) center/100% 100%,radial-gradient(circle,#6b3510 0,#24150d 50%,transparent 58%);filter:drop-shadow(0 0 9px #c8742a88)}
+.r2>div{display:grid;justify-items:center;padding-top:9px}.r2>div i{width:24px;height:24px;margin-bottom:9px;background:url(img/ui_lane.webp) center/contain no-repeat}.r2>.l i{transform:rotate(180deg)}.r2 small{font:500 13px/1.3 var(--f-body);color:#b0a48f}.r2 strong{font:700 25px/1.2 var(--f-disp);color:#efe4cf}.r2 strong.n{font-size:18px;color:#ff9a84}
+@media (orientation:landscape) and (max-height:500px){.r2{margin:5px -6px 2px;padding:9px 0 7px}.r2 .o{width:44px;height:44px}.r2>div i{margin-bottom:2px}}
 /* 메인 화면 대기 동작(WebGL 캔버스) */
 .hicv{position:absolute;left:-6%;top:-6%;width:112%;height:106%;pointer-events:none}
 #sTitle .cc .cpic .idl.hion{overflow:visible;filter:none}#sTitle .cc .cpic .idl.hion>img{visibility:hidden;animation:none!important}
@@ -1994,7 +2000,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1213</div>
+    <div class="ver" id="verT">v0.8.0.1214</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -7724,7 +7730,7 @@ function renderBag(){
   b.querySelectorAll('[data-inv]').forEach(el=>el.onclick=()=>{const i=+el.dataset.inv; if(me.inv[i]){ if(me.inv[i].isNew){ delete me.inv[i].isNew; saveChar(); } selItem={it:me.inv[i],inv:i};renderBag();}});
   bindHover(b,me);
   b.querySelectorAll('[data-ps]').forEach(e=>e.onclick=()=>psSwitch(+e.dataset.ps));
-  const ab=pq('#aEquip'); if(ab)ab.onclick=()=>{equip(selItem.inv);};
+  const ab=pq('#aEquip'); if(ab)ab.onclick=()=>{ const q=me.inv[selItem.inv]; equip(selItem.inv,twoR(q)?ringKey(q):undefined); };
   const asl=pq('#aSell'); if(asl)asl.onclick=()=>sellBtn(asl);
   $('#itemPop').querySelectorAll('[data-lk]').forEach(alk=>alk.onclick=()=>{ const it=selItem&&selItem.it; if(!it)return; it.lock=!it.lock; saveChar(); sheetToast(it.lock?'🔒 잠갔어요. 일괄 판매에서 제외돼요':'🔓 잠금을 풀었어요'); renderBag(); });
   b.querySelectorAll('[data-sort]').forEach(e=>e.onclick=()=>{ if(sortFresh){ sortFresh=false; sortInv(SORTM[sortCur()]); } else sortInv(e.dataset.sort); });
@@ -7893,7 +7899,12 @@ function bindHover(b,own){ hoverHide();
     el.addEventListener('pointerleave',hoverHide); el.addEventListener('pointerdown',hoverHide); }); }
 const pq=sel=>$('#itemPop').querySelector(sel);
 /* 상세 창: 위에는 누른 아이템만, '착용 중' 줄 아래로 내리면 착용 중인 장비의 옵션. 내리는 동안 누른 아이템의 이름과 전투력 차이는 위에 작게 남아요 */
-function cmpMark(p,it){ const pc=p.querySelector('.pc'), ib=p.querySelector('.ib'), cx=pc.querySelector('.cpx'); if(!me||!me.eq||!it||!it.slot||it.slot==='mat'||it.pk||!cx||Object.values(me.eq).includes(it))return; const cur=cmpCur(it); if(!cur)return;
+/* 낀 반지 두 개를 양옆에 두고 가운데에 바꾼 뒤의 전투력: 누른 쪽과 비교 */
+function ringPick(p,it,cur,cx,ib){ const ok=!cx.classList.contains('cpn'), c0=ok?calcCP(me):0; let tot=0;
+  const h=['ring1','ring2'].map(k=>{ const c=me.eq[k], v=ok?calcCP({...me,eq:{...me.eq,[k]:it}}):0, d=v-c0; if(c===cur)tot=v; return `<button type="button" data-r2="${k}" aria-pressed="${c===cur}"><span class="o"><img src="${itemIcon(c).url}" alt=""></span><b style="color:${rcol(c)}">${c.enh>0?'+'+c.enh+' ':''}${esc(c.name)}</b>${ok?`<em class="${d>0?'u':d<0?'d':''}">${d?'<i></i>'+Math.abs(d).toLocaleString():'그대로'}</em>`:''}</button>`; });
+  const e=document.createElement('div'); e.className='r2'; e.innerHTML=h[0]+`<div class="${cur===me.eq.ring1?'l':'r'}"><i></i><small>${ok?'바꾸면 전투력':'지금은'}</small><strong${ok?'':' class="n"'}>${ok?tot.toLocaleString():'착용 불가'}</strong></div>`+h[1]; cx.replaceWith(e);
+  e.querySelectorAll('[data-r2]').forEach(b=>b.onclick=()=>{ if(b.getAttribute('aria-pressed')==='true')return; RSEL={it,k:b.dataset.r2}; sfx('ui'); const y=ib.scrollTop; rerender(); const q=$('#itemPop .ib'); if(q)q.scrollTop=y; }); }
+function cmpMark(p,it){ const pc=p.querySelector('.pc'), ib=p.querySelector('.ib'), cx=pc.querySelector('.cpx'); if(!me||!me.eq||!it||!it.slot||it.slot==='mat'||it.pk||!cx||Object.values(me.eq).includes(it))return; const cur=cmpCur(it); if(!cur)return; if(twoR(it))ringPick(p,it,cur,cx,ib);
   const t=document.createElement('div'); t.innerHTML=itemLines(cur,{noCmp:1}); t.querySelectorAll('.ihd').forEach(e=>e.remove());
   pc.insertAdjacentHTML('beforeend',`<button type="button" class="w9h" aria-label="착용 중인 장비 옵션 보기"><img src="${itemIcon(cur).url}" alt=""><span class="a">착용 중<b style="color:${rcol(cur)}">${cur.enh>0?'+'+cur.enh+' ':''}${esc(cur.name)}</b></span><span class="a">아이템 레벨<b style="color:#efe4cf">${ilvOf(cur)}</b></span><i></i></button><div class="w9b">${t.innerHTML}</div>`);
   const em=cx.querySelector('em'), up=cx.classList.contains('cpu'), dn=cx.classList.contains('cpd'), h=pc.querySelector('.w9h'), nm=pc.querySelector('.in');
@@ -7912,17 +7923,22 @@ const ownOk=(it,cls)=>{ const c=ownCls(it); return !c||c===(cls||me.cls); };
 function ownTag(it){ const c=ownCls(it); if(!c||!CLASSES[c])return ''; const ok=me&&c===me.cls; return `<div class="meta" style="color:${ok?'#ffd84a':'#e07060'};font-weight:700">${CLASSES[c].n} 전용</div>`; }
 function ownTxt(it){ const c=ownCls(it); return c&&CLASSES[c]?`, <span style="color:${me&&c===me.cls?'inherit':'#e07060'}">${CLASSES[c].n} 전용</span>`:''; }   /* 상세 창: 아이템 레벨 옆에 이어서 */
 /* 인벤 아이템 선택 시: 장착 중인 아이템보다 레벨이 높은지 낮은지 크게 표시 */
-function cmpCur(it){ if(it.slot==='ring'){ const a=me.eq.ring1,b=me.eq.ring2; return (!a||!b)?null:(ilvOf(a)<=ilvOf(b)?a:b); } return me.eq[it.slot]||null; }
+/* 반지를 두 개 끼고 있으면: 바꿨을 때 전투력이 더 좋아지는 쪽을 먼저 보여 주고, 상세 창에서 누른 쪽(RSEL)이 있으면 그쪽 */
+let RSEL=null; const RBK=new WeakMap();
+const twoR=it=>!!(it&&it.slot==='ring'&&me&&me.eq&&me.eq.ring1&&me.eq.ring2);
+const ringKey=it=>{ if(RSEL&&RSEL.it===it)return RSEL.k; cpDelta(it); return RBK.get(it)||'ring1'; };
+function cmpCur(it){ if(it.slot==='ring')return twoR(it)?me.eq[ringKey(it)]:null; return me.eq[it.slot]||null; }
 /* 가방 칸 모서리 ▲▼ = 지금 장비와 바꿨을 때 전투력이 오르는지(▲)/내리는지(▼). 렌더마다 한 번씩만 계산(cpCache)해서 가볍게 */
 const cpCache=new Map();
 function cpDelta(it){ if(!me||!me.eq||!it||!it.slot||it.slot==='mat'||Object.values(me.eq).includes(it))return 0; if(cpCache.has(it))return cpCache.get(it);
-  const c=cmpCur(it); let d=0; if(c){ try{ if(!cpCache.has('base'))cpCache.set('base',calcCP(me)); const k=it.slot==='ring'?(c===me.eq.ring1?'ring1':'ring2'):it.slot; d=calcCP({...me,eq:{...me.eq,[k]:it}})-cpCache.get('base'); }catch(e){ d=0; } }
+  let d=0; const L=it.slot==='ring'?(twoR(it)?['ring1','ring2']:[]):me.eq[it.slot]?[it.slot]:[];
+  try{ if(L.length&&!cpCache.has('base'))cpCache.set('base',calcCP(me)); L.forEach((k,i)=>{ const v=calcCP({...me,eq:{...me.eq,[k]:it}})-cpCache.get('base'); if(!i||v>d){ d=v; RBK.set(it,k); } }); }catch(e){ d=0; }
   cpCache.set(it,d); return d; }
 const isDowngrade=it=>cpDelta(it)<0, isUpgrade=it=>cpDelta(it)>0;
 const lvArrow=it=>{ if(!me||!me.eq||Object.values(me.eq).includes(it))return ''; const c=cmpCur(it); if(!c)return ''; const a=ilvOf(it),b=ilvOf(c); return a>b?' ▲':a<b?' ▼':''; };   /* 정보창 '아이템 레벨 nn ▲' (흰색) */
 function lvCmp(it,own){ if(own&&me&&me.eq&&Object.values(me.eq).includes(it)){ let c=0; try{ c=calcCP(me); }catch(e){} return `<div class="cpx cpe"><span>착용 중</span>${it.pk||!c?'':`<b><small style="margin-right:9px;font:500 14px/1 var(--f-body);color:#a89a83">전투력</small>${c.toLocaleString()}</b>`}</div>`; }
   if(!me||!me.eq||Object.values(me.eq).includes(it)||!it.slot||it.slot==='mat')return '';   /* 아이템 정보창: 레벨 비교 대신 '교체했을 때 전투력' 한 줄만 (가방 칸의 ▲▼는 레벨 차이 그대로) */
-  const k=it.slot==='ring'?(me.eq.ring1&&me.eq.ring2?(cmpCur(it)===me.eq.ring1?'ring1':'ring2'):eqKeyFor(it)):it.slot;
+  const k=it.slot==='ring'?(me.eq.ring1&&me.eq.ring2?ringKey(it):eqKeyFor(it)):it.slot;
   let ok=false; try{ ok=canWear(it); }catch(e){}
   if(!ok)return '<div class="cpx cpn"><span>전투력</span><b>착용할 수 없어요</b></div>';
   let c0=0,c1=0; try{ c0=calcCP(me); c1=calcCP({...me,eq:{...me.eq,[k]:it}}); }catch(e){ return ''; }
