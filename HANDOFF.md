@@ -756,3 +756,6 @@ img/ice_shard.webp(조각 6종 + 아래 줄은 깨진 흙, /tmp/hm/ice/shard.py)
 
 ## v0.8.0.1219 가방 순서 정리, 옵션 범위 표시 정리
 `bagEnd()`(맨 뒤 칸) · `bagPack()`(빈칸 당기기, bagSel·selItem 번호도 옮김)을 pickUp·renderBag·doSynth에서 사용. #modal이 떠 있으면 당기지 않음(강화 재료 번호 보호). 기타 탭·공유보관함은 그대로.
+
+## v0.8.0.1220 연쇄 번개 연출 교체
+A안 채택. fxChain→efx 'mgchain'(mgChainDraw/mbSeg/mbCrawl/mbSpark, img/mag_bolt.webp 130칸×5). 옛 chainspr 삭제. 종머리 번개(zapAt)와 감전 표시는 그대로. 다음 후보: 법사 보호막·순간이동, 강령술사 기본 공격.
