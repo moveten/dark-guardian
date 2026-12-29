@@ -801,3 +801,6 @@ fiFly s 27→17, fBoom 92→70. 불빛: fLit(x,y,r,life,a)·flits·fireLight(바
 
 ## v0.8.0.1234 2-2 대장간 불이 타오르게
 사용자 선택 A(화덕 속만, 굴뚝 불 없음). prop_forge3.webp(불 지운 그림)+forge_hot.webp(쇳물 층), PROPK.forge.fg=1 → fgDraw/fgLit, drawDark에 빛 구멍.
+
+## v0.8.0.1235 도박장 주인장이 살아 움직여요
+사용자 선택 B(동전 튕기기). casIdle(own,img)=WebGL 한 장 휘기(CSO_FS), 실패하면 원래 그림. 닫으면 loseContext. **턱 선은 윗니·아랫니가 맞닿은 곡선 L(x)에 맞춰야 함(처음 시안에서 윗니가 잘려 지적받음).**

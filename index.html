@@ -1824,6 +1824,8 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
 .cs-odds{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:#050403c8;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px)}.cs-odds[hidden]{display:none}.ipop.cas .cs-odds .card{width:min(366px,100%);height:auto;max-height:100%;padding:9px;background:#171412 url(img/ui_stone.webp) center/cover}.cs-odds .ib{overscroll-behavior:contain;touch-action:pan-y}
 @media (max-height:700px) and (orientation:portrait){.cs-reel{height:132px}.cs-reel .cs-rs{margin-top:-12px}.cs-res{min-height:54px;padding-top:5px}}
 @media (orientation:landscape) and (max-height:500px){.ipop.cas .card.cs-c{flex-direction:row}.cs-own{margin-top:30px}.cs-ct{align-self:center;width:400px;margin:0 62px 0 0;padding-top:calc(env(safe-area-inset-top)*0 + 6px)}.cs-ct::before{display:none}.cs-reel{height:104px}.cs-reel .cs-rs{margin-top:-26px}.cs-mach{padding:13px 16px}.cs-hist{display:none}.cs-res{min-height:50px;padding-top:4px}.stx .cs-ct .bwg{height:44px;margin-top:4px}.cs-ft{min-height:40px}}
+.cs-own.cs-halo::before{content:"";position:absolute;left:50%;top:0;bottom:-34px;width:min(100%,360px);transform:translateX(-50%);background:radial-gradient(closest-side,rgba(150,70,215,.42),rgba(120,50,190,.20) 58%,rgba(90,30,150,0))}
+.cs-own .cs-gl{position:absolute;left:0;bottom:-34px;width:100%;height:calc(100% + 34px);max-height:470px;object-fit:contain;object-position:50% 100%;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.cs-own img,.cs-own svg{animation:none}}
 /* 장인의 집: 화로 앞에 올려 둔 장비 */
 .fg{position:relative;height:clamp(190px,34vh,262px);margin:0 -4px;overflow:hidden;background:#0d0908}.fg .bg{position:absolute;left:50%;bottom:-54px;width:820px;max-width:none;margin-left:-610px;filter:brightness(.42) saturate(.9)}.fg::after{content:"";position:absolute;inset:0;background:radial-gradient(170px 120px at 50% 52%,#ff9a3c38,#ff9a3c00),linear-gradient(#17141200 62%,#171412 98%);box-shadow:inset 0 0 26px 12px #171412;pointer-events:none}
@@ -1988,7 +1990,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1234</div>
+    <div class="ver" id="verT">v0.8.0.1235</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -9791,6 +9793,42 @@ function casFx(kind){ const m=$('#modal'); if(!m||m.hidden)return; let cv=m.quer
     g.globalAlpha=1; g.globalCompositeOperation='source-over'; casP=casP.filter(p=>p.l<p.m);
     if(casP.length){ requestAnimationFrame(step); } else { g.clearRect(0,0,W,H); casRun=false; cv.remove(); } };
   requestAnimationFrame(step); }
+/* ===== 도박장 주인장 대기 모션 =====
+   그림 한 장(280×420)을 WebGL로 부드럽게 휘어서 움직여요: 숨쉬기·고개·모자·손목·외알 안경 줄·턱. 부위를 자르지 않아 이음매가 없어요. WebGL이 안 되면 원래 그림 그대로 */
+const CSO_FS=`precision highp float; varying vec2 v; uniform sampler2D t; uniform vec4 A,B,C; const vec2 S=vec2(280.,420.);
+vec2 rot(vec2 p,vec2 c,float a){ float k=cos(a),n=sin(a); p-=c; return c+vec2(k*p.x-n*p.y,n*p.x+k*p.y); }
+void main(){ vec2 p=v*S, q=p;
+ float hw=(1.-smoothstep(186.,216.,p.y))*(1.-smoothstep(196.,211.,p.x)*smoothstep(128.,156.,p.y));
+ float aw=smoothstep(206.,226.,p.x)*smoothstep(140.,160.,p.y)*(1.-smoothstep(268.,352.,p.y)); aw=max(aw,smoothstep(203.,212.,p.x)*smoothstep(150.,162.,p.y)*(1.-smoothstep(214.,226.,p.y)));
+ float tw=smoothstep(178.,232.,p.y)*(1.-smoothstep(300.,414.,p.y));
+ q.y+=A.x*(tw*3.4+hw*2.9+aw*1.1*(1.-tw)); q.x-=(p.x-150.)*A.x*.0085*tw*(1.-aw*.6);
+ float lh=(1.-smoothstep(86.,118.,p.y))*hw; q=mix(q,rot(q,vec2(141.,206.),-A.y),hw); q=mix(q,rot(q,vec2(146.,112.),-A.z),lh);
+ q=mix(q,rot(q,vec2(258.,350.),-A.w),aw); float fw=aw*(1.-smoothstep(212.,250.,p.y)); q=mix(q,rot(q,vec2(243.,226.),-B.x),fw);
+ float cw=smoothstep(158.,206.,p.y)*(1.-smoothstep(208.,214.,p.y))*smoothstep(170.,178.,p.x)*(1.-smoothstep(204.,209.,p.x)); q.x+=B.y*cw;
+ float lw=smoothstep(96.,112.,p.x)*(1.-smoothstep(150.,166.,p.x))*smoothstep(284.,300.,p.y)*(1.-smoothstep(346.,366.,p.y)); q.y+=B.z*lw;
+ float o=B.w, xx=q.x-150., L=176.68+0.3850*xx-0.00536*xx*xx, bt=min(182.5+(q.x-120.)*.65,200.5);
+ float od=o*clamp((q.x-121.)/44.,0.,1.15)*(1.-smoothstep(171.,174.5,q.x)); float gp=smoothstep(L-.35,L+.35,q.y)*(1.-smoothstep(L+od-.35,L+od+.35,q.y))*clamp(od*1.4,0.,1.)*smoothstep(131.,134.,q.x);
+ if(q.y>L)q.y-=min(od,q.y-L)*(1.-smoothstep(bt+2.+od,bt+11.+od,q.y)); vec4 c=texture2D(t,q/S); c.rgb=mix(c.rgb,vec3(.05,.02,.05)*c.a,gp);
+ if(q.x<0.||q.y<0.||q.x>280.||q.y>420.)c=vec4(0.);
+ float e1=length((q-vec2(146.,140.))*vec2(1.,1.1)), e2=length((q-vec2(183.,149.))*vec2(1.2,1.)); float cy=smoothstep(.10,.45,c.b-c.r); vec3 cb=c.rgb; float em=(1.-smoothstep(13.,20.,e1))+(1.-smoothstep(9.,14.,e2)); cb=mix(cb,cb*C.x,clamp(em,0.,1.)*cy);
+ float gl=exp(-e1*e1/190.)*.34+exp(-e2*e2/110.)*.20; cb+=vec3(.16,.80,.92)*gl*max(0.,C.x-.72)*c.a;
+ float mg=(1.-smoothstep(11.,13.,length((q-vec2(191.,151.))*vec2(1.15,.82)))); float sw=(q.x-191.)+(q.y-151.)*.55-C.y; cb+=vec3(.95,.98,1.)*mg*exp(-sw*sw/5.)*.75*c.a;
+ float gold=smoothstep(.22,.42,c.r-c.b)*aw*(1.-smoothstep(206.,222.,p.y)); float s2=(q.x-240.)+(q.y-188.)*.5-C.z; cb+=vec3(1.,.9,.6)*gold*exp(-s2*s2/28.)*.7;
+ gl_FragColor=vec4(cb,c.a); }`;
+function casIdle(own,im){ if(!im||!im.naturalWidth||matchMedia('(prefers-reduced-motion:reduce)').matches)return; const cv=document.createElement('canvas'), Z=2; cv.width=280*Z; cv.height=420*Z; let g; try{ g=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'low-power'}); }catch(e){} if(!g)return;
+  const sh=(k,src)=>{ const o=g.createShader(k); g.shaderSource(o,src); g.compileShader(o); return o; }, P=g.createProgram(); g.attachShader(P,sh(g.VERTEX_SHADER,'attribute vec2 a; varying vec2 v; void main(){ v=vec2(a.x*.5+.5,.5-a.y*.5); gl_Position=vec4(a,0.,1.); }')); g.attachShader(P,sh(g.FRAGMENT_SHADER,CSO_FS)); g.linkProgram(P); if(!g.getProgramParameter(P,g.LINK_STATUS)){ console.warn('casIdle',g.getShaderInfoLog(g.getAttachedShaders(P)[1])); return; } g.useProgram(P);
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer()); g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW); const a=g.getAttribLocation(P,'a'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
+  g.bindTexture(g.TEXTURE_2D,g.createTexture()); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true); try{ g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im); }catch(e){ return; } for(const [k,w] of [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,w);
+  const uA=g.getUniformLocation(P,'A'), uB=g.getUniformLocation(P,'B'), uC=g.getUniformLocation(P,'C'); own.classList.add('cs-halo'); cv.className='cs-gl'; im.style.visibility='hidden'; own.appendChild(cv);
+  let coin=null, cc=null; { coin=document.createElement('canvas'); coin.width=280*Z; coin.height=420*Z; coin.className='cs-gl'; own.appendChild(coin); cc=coin.getContext('2d'); }
+  const t0=performance.now(), sn=Math.sin, sm=x=>{ x=x<0?0:x>1?1:x; return x*x*(3-2*x); }; let last=0, jaw=0;
+  const frame=now=>{ if(!cv.isConnected){ const x=g.getExtension('WEBGL_lose_context'); if(x)x.loseContext(); return; } requestAnimationFrame(frame); if(now-last<30)return; last=now; const t=(now-t0)/1000;
+    const br=.5-.5*Math.cos(t*1.75+.45*sn(t*.31)), k=t%9.2, look=sm((k-3.2)/.9)*(1-sm((k-6.1)/1.1)), T0=6.4, ct=t%T0-2.2, up=sm((ct+.22)/.2)*(1-sm((ct-.02)/.25))+.75*sm((ct-.88)/.08)*(1-sm((ct-.98)/.25)), fol=sm((ct-.02)/.3)*(1-sm((ct-.75)/.4));
+    const head=.017*sn(t*.9)+.013*sn(t*.53+1)+.044*look-.042*fol, hat=.016*sn(t*.9-.7)+.018*look, arm=.020*sn(t*1.1+.6)+.014*sn(t*.47)-.050*up, fan=.050*sn(t*1.3+.2)+.024*sn(t*2.9)-.05*up, chain=2.0*sn(t*1.35-.5)+1.2*sn(t*2.2)-60*head*.5, lh=.9*sn(t*1.75-.9);
+    const talk=own.classList.contains('talk'), jt=talk?2.2+2.0*sn(now*.021)*sn(now*.0083+1):0; jaw+=(Math.max(0,jt)-jaw)*.45; const fk=.93+.10*sn(t*2.1)+.05*sn(t*7.3)+(sn(t*.77)>.985?-.35:0)+.28*look+.25*fol, gt=t%5.3, st=(t+1.6)%4.1;
+    g.uniform4f(uA,br,head,hat,arm); g.uniform4f(uB,fan,chain,lh,jaw); g.uniform4f(uC,fk,gt<.7?-18+gt/.7*36:99,st<.8?-44+st/.8*88:199,0); g.drawArrays(g.TRIANGLE_STRIP,0,4);
+    if(cc){ cc.setTransform(Z,0,0,Z,0,0); cc.clearRect(0,0,280,420); if(ct>0&&ct<.92){ const u=ct/.92, y=172-112*4*u*(1-u)*.86, x=238+5*sn(u*3.14), c=Math.cos(u*Math.PI*7), w=Math.max(.10,Math.abs(c)); cc.save(); cc.translate(x,y); cc.rotate(.16); const e=2.6*(1-w); cc.fillStyle='#7a4e12'; cc.beginPath(); cc.ellipse(e,0,16.4*w+1.2,16.6,0,0,6.283); cc.fill(); cc.scale(w,1); cc.beginPath(); cc.arc(0,0,16.5,0,6.283); cc.clip(); cc.drawImage(im,241.5,176.5,33,33,-16.5,-16.5,33,33); if(c<0){ cc.fillStyle='rgba(60,30,0,.28)'; cc.fillRect(-17,-17,34,34); } cc.fillStyle='rgba(255,246,206,'+(.34*Math.pow(w,14))+')'; cc.fillRect(-17,-17,34,34); cc.restore(); } } };
+  requestAnimationFrame(frame); }
 function casinoModal(){
   let busy=false, hold=0;
   const f=n=>n.toLocaleString('ko-KR'), gtx=()=>tGold+f(aGold()), cell=s=>`<i class="cs-rc ${s}">${CAS_SYM[s]}</i>`;
@@ -9804,7 +9842,7 @@ function casinoModal(){
       <button class="zb bwg" id="casGo" type="button">당기기 ${tGold}${f(casCost())}</button>
       <div class="cs-ft"><span class="cs-gold" id="casG">${gtx()}</span><button id="casI" type="button">확률과 보상</button></div></div>
     <div class="cs-odds" id="casP" hidden><div class="card irn"><div class="ih"><h3>확률과 보상</h3><button type="button" id="casPx" aria-label="닫기"></button></div><div class="ib">${odd('조각','49.2%','그림자 조각이나 각성 조각 1~20개')}${odd('세트 장비','24.4%','행운의 도박꾼 무기, 갑옷, 목걸이 중 하나. 여기서만 나와요 (착용 Lv 30)')}${odd('보석','23.4%','여섯 가지 상급 보석 중 하나')}${odd('유니크 펫','2%',`아자젤. 이미 있으면 ${f(PET_DUP_GOLD)} 골드로 받아요`)}${odd('대박 조각','0.5%',`그림자 조각이나 각성 조각 ${CAS_JP_SHARD}개`)}${odd('대박 골드','0.5%',f(CAS_JP_GOLD)+' 골드')}<p class="nt">한 판에 ${f(casCost())} 골드가 들고, 내 캐릭터 골드부터 써요. 펫은 지금 고른 캐릭터에게, 나머지 보상은 공유보관함으로 들어가요. 공유보관함에 장비 1칸과 기타 1칸이 비어 있어야 해요. 결과는 당기는 순간 정해져서 바로 저장돼요.</p></div></div></div>`,
-  m=>{ const $q=s=>m.querySelector(s), card=m.querySelector('.card'), bub=$q('#casB'), own=$q('#casO'), reels=$q('#casR'), res=$q('#casS'), hist=$q('#casH'), btn=$q('#casGo'); card.classList.add('stx','cs-c'); m.onclick=null;
+  m=>{ const $q=s=>m.querySelector(s), card=m.querySelector('.card'), bub=$q('#casB'), own=$q('#casO'), reels=$q('#casR'), res=$q('#casS'), hist=$q('#casH'), btn=$q('#casGo'); card.classList.add('stx','cs-c'); m.onclick=null; { const im=own.querySelector('img'); if(im){ if(im.complete&&im.naturalWidth)casIdle(own,im); else im.addEventListener('load',()=>casIdle(own,im),{once:true}); } }
     { const op=$q('#casP'); $q('#casI').onclick=()=>{ sfx('ui'); op.hidden=false; }; op.onclick=e=>{ if(e.target===op||e.target.id==='casPx')op.hidden=true; }; }
     const say=k=>{ bub.textContent=casPick(CAS_SAY[k]); bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop'); own.classList.add('talk'); clearTimeout(hold); hold=setTimeout(()=>own.classList.remove('talk'),900); };
     const leave=()=>{ closeModal(); if(sheetMode==='town')renderTown(); };
