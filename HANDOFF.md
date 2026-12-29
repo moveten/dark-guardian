@@ -798,3 +798,6 @@ fiFly s 27→17, fBoom 92→70. 불빛: fLit(x,y,r,life,a)·flits·fireLight(바
 
 ## v0.8.0.1233 프로스티아가 녹아 사라지는 연출
 사용자 선택: 깨짐은 기존 bossShat 그대로 + 쌓인 뒤 녹음, 물은 A(웅덩이). cpsTick에서 c.ml이면 cpsBake 대신 icmStart/icmDraw(cpsFloor 층). 조각 그림은 떨어지는 동안 한 프레임에 하나씩(icmPrep). img/ice_melt.webp(12칸). 다음: 2-2 대장간 화로 불이 고정 → 타오르게(사용자 요청).
+
+## v0.8.0.1234 2-2 대장간 불이 타오르게
+사용자 선택 A(화덕 속만, 굴뚝 불 없음). prop_forge3.webp(불 지운 그림)+forge_hot.webp(쇳물 층), PROPK.forge.fg=1 → fgDraw/fgLit, drawDark에 빛 구멍.
