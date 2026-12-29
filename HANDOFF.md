@@ -810,3 +810,6 @@ fiFly s 27→17, fBoom 92→70. 불빛: fLit(x,y,r,life,a)·flits·fireLight(바
 
 ## v0.8.0.1237 첫 화면에서 무기가 휘던 문제
 hiInit 셰이더: 무기 자리(img/hi_rigid.png, 직업마다 128px 칸, R=첫째 G=둘째)는 fd()에서 rg() 강체 이동으로 섞음. 기준점은 HIRG. 전투 중 _idle3 시트는 그대로.
+
+## v0.8.0.1238 전사 질풍 이동 속도 하향
+d.ms += 2+a4 (예전 10+2*a4). 스킬 설명 글도 같이 바꿈.
