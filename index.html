@@ -1988,7 +1988,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1218</div>
+    <div class="ver" id="verT">v0.8.0.1219</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3084,7 +3084,7 @@ function affText(a){
   if(a.key&&SKBY[a.key]) s=s.replace('{s}',SKBY[a.key].n);
   return s;
 }
-/* 옵션 굴림 범위: 옵션을 만들 때 쓰는 식(AFX.r · 특수 아이템의 능력치 범위)을 그대로 읽어서, '(최소~최대)'를 붙이고, 최고 수치면 금색으로 '최고'도 붙여요. 고정 옵션(스킬 +n 등)·범위를 알 수 없는 값은 붙이지 않아요. 툴팁을 그릴 때만 한 번 계산 */
+/* 옵션 굴림 범위: 옵션을 만들 때 쓰는 식(AFX.r · 특수 아이템의 능력치 범위)을 그대로 읽어서, '(최소~최대)'를 붙이고, 최고 수치면 금색으로 보여요. 고정 옵션(스킬 +n 등)·범위를 알 수 없는 값은 붙이지 않아요. 툴팁을 그릴 때만 한 번 계산 */
 function affRng(it,a){ try{ const d=AFXBY[a&&a.t]; if(!d||typeof a.v!=='number'||!(it&&it.ilvl>0))return '';
     const sk3=a.t==='cls'||a.t==='sk'||a.t==='all', HF=it.sp&&HEROI[it.sp]&&HEROI[it.sp].fx; if(!d.r&&!sk3&&!HF)return '';
     let lo,hi;
@@ -3097,7 +3097,7 @@ function affRng(it,a){ try{ const d=AFXBY[a&&a.t]; if(!d||typeof a.v!=='number'|
     if(!(hi>=lo)||a.v<lo||a.v>hi)return '';   /* 이 범위에서 나온 값이 아니면(옛 아이템·고정값) 표시하지 않아요 */
     const u=/\{v\}%/.test(d.n)?'%':'';
     const n=x=>+(+x).toFixed(1), R=lo===hi?'':`(${n(lo)}~${n(hi)}${u})`;
-    return a.v>=hi?`<span class="rr hi">${R?R+' ':''}최고</span>`:`<span class="rr">${R}</span>`; }catch(e){ return ''; } }
+    return R?`<span class="rr${a.v>=hi?' hi':''}">${R}</span>`:''; }catch(e){ return ''; } }
 /* 옵션 한 줄: '이름 (범위)' 과 값으로 나눠요. 숫자가 없으면 글 그대로 */
 const opRow=(t,sub)=>{ const m=/^(.*?)\s*([+\-]?\d[\d.,]*(?:[–~]\d+)?%?)(.*)$/.exec(String(t)); return m&&!/\d/.test(m[3])?`<span>${esc(m[1])}${esc(m[3])}${sub?` <small>${/^</.test(sub)?sub:'('+esc(sub)+')'}</small>`:''}</span> <b>${esc(m[2])}</b>`:`<span>${esc(t)}${sub?` <small>${/^</.test(sub)?sub:'('+esc(sub)+')'}</small>`:''}</span>`; };
 const affLi=(it,a,extra)=>{ const r=affRng(it,a); return `<li${r?' class="hr"':''}>${opRow(affText(a),r)}${extra||''}</li>`; };
@@ -5392,7 +5392,7 @@ function doSynth(r,quiet){
   const pool=synPool(r); if(r<0||r>2||pool.length<SYN_N)return null;
   pool.sort((a,b)=>(a.x.ilvl|0)-(b.x.ilvl|0)||a.i-b.i); const use=pool.slice(0,SYN_N), cap=synCap();
   const avg=Math.round(use.reduce((t,o)=>t+(o.x.ilvl|0),0)/SYN_N), il=Math.max(1,Math.min(cap,avg+ri(0,3)));
-  const it=genItem(r+1,il); it.isNew=1; const dst=use[0].i; for(const o of use)me.inv[o.i]=null; me.inv[dst]=it;
+  const it=genItem(r+1,il); it.isNew=1; for(const o of use)me.inv[o.i]=null; if($('#modal').hidden)bagPack(); me.inv[bagEnd()]=it;
   if(!quiet){ sfx(r+1>=3?'crit':'pick'); toast(`🔮 합성! ${RARN[r]} ${SYN_N}개 → ${dn(it)} (Lv ${il})`,RARC[r+1]); saveChar(); uiDirty=true; if(sheetMode==='bag')renderBag(); } return it; }
 function autoSynth(){ if(syLv<0)return; for(let r=0;r<=syLv;r++){ let g=0; while(g++<20&&doSynth(r,true)); } }
 /* 그림자 조각: 가방 한 칸에 최대 SHARD_MAX(999)개까지 쌓이는 재료 아이템 (넘치면 다음 칸). 가방이 꽉 차서 못 넣은 조각은 p.shard 에 보관했다가 자리가 나면 자동으로 들어감 */
@@ -5428,7 +5428,7 @@ function shardTake(p,n,mat){ mat=mat||'shard'; if(shardCount(p,mat)<n)return fal
   const st=p.misc.map((x,i)=>x&&x.mat===mat?i:-1).filter(i=>i>=0).sort((a,b)=>p.misc[a].n-p.misc[b].n);
   for(const i of st){ if(need<=0)break; const a=Math.min(p.misc[i].n,need); p.misc[i].n-=a; need-=a; if(p.misc[i].n<=0)p.misc[i]=null; } return need<=0; }
 function shardRoom(p,n,mat){ /* p 기타 칸에 조각 n개가 더 들어갈 자리가 있나 */ mat=mat||'shard'; if(!Array.isArray(p.misc))miscFix(p); let r=0; for(const x of p.misc){ if(!x)r+=SHARD_MAX; else if(x.mat===mat)r+=SHARD_MAX-(x.n|0); } return r>=n; }
-function shardCanSwap(mat){ mat=mat||'shard'; const cp={st:me.st,misc:JSON.parse(JSON.stringify(me.misc||[])),[mat]:me[mat]|0}; return shardTake(cp,SHDK[mat].N(),mat)&&me.inv.indexOf(null)>=0; }   /* 교환하려면 조각은 기타 칸에서 빼고, 받을 아이템 자리는 장비 칸에 필요 */
+function shardCanSwap(mat){ mat=mat||'shard'; const cp={st:me.st,misc:JSON.parse(JSON.stringify(me.misc||[])),[mat]:me[mat]|0}; return shardTake(cp,SHDK[mat].N(),mat)&&bagEnd()>=0; }   /* 교환하려면 조각은 기타 칸에서 빼고, 받을 아이템 자리는 장비 칸에 필요 */
 /* 조각 교환 획득 연출: 조각 구슬이 가운데로 모여 번쩍 터지며 받은 아이템이 크게 나타나요 (CSS 애니메이션만, 닫으면 없어짐) */
 const SHD_COL={shard:'#ff4f7a',ashard:'#d8b0ff',cshard:'#ffc870',gshard:'#6fe8ff'};
 function shardReveal(it,mat){ const old=document.getElementById('rvO'); if(old)old.remove();
@@ -5448,7 +5448,7 @@ function shardModal(){ shardAdd(me,0); const n=shardCount(me), ok=n>=SHARD_N, fr
     <div class="meta" style="margin:0 0 8px;font-size:14px">보유 <b style="color:${ok?'#ff4f7a':'#e9d9b4'}">${n}</b> / ${SHARD_N}${!ok?` · <span style="color:#e07060">${SHARD_N-n}개 더 필요해요</span>`:free?'':' · <span style="color:#e07060">가방에 빈 칸이 없어요</span>'}</div>
     <div class="col">${parts.map(pt=>{ const k=heroKey(pt), S=SPFX[k]; return `<button class="btn${ok&&free?' primary':''}" data-hp="${pt}" ${ok&&free?'':'disabled style="opacity:.45"'} style="text-align:left"><b style="color:#ff4f7a">${S.n}</b> <span style="font-weight:400;font-size:12px;opacity:.85">${HPARTN[pt]} · ${S.d}</span></button>`; }).join('')}<button class="btn" id="shX">닫기</button></div>`,m=>{
     m.querySelector('#shX').onclick=closeModal;
-    m.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{ if(shardCount(me)<SHARD_N)return; const snap=JSON.stringify([me.misc,me.shard|0]); shardTake(me,SHARD_N); const i=me.inv.indexOf(null); if(i<0){ [me.misc,me.shard]=JSON.parse(snap); toast('가방이 가득 찼어요','#e07060'); return; }
+    m.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{ if(shardCount(me)<SHARD_N)return; const snap=JSON.stringify([me.misc,me.shard|0]); shardTake(me,SHARD_N); const i=bagEnd(); if(i<0){ [me.misc,me.shard]=JSON.parse(snap); toast('가방이 가득 찼어요','#e07060'); return; }
       const it=genHero(heroKey(b.dataset.hp)); if(!it){ [me.misc,me.shard]=JSON.parse(snap); return; } it.isNew=1; me.inv[i]=it; selItem=null; saveChar(); uiDirty=true; closeModal(); shardReveal(it,'shard'); if(sheetMode==='bag')renderBag(); }); }); }
 function ashardModal(){ shardAdd(me,0,'ashard'); const n=shardCount(me,'ashard'), ok=n>=ASHARD_N, free=shardCanSwap('ashard');
   const parts=['weapon','helm','armor','amulet','ring','shield'];
@@ -5456,7 +5456,7 @@ function ashardModal(){ shardAdd(me,0,'ashard'); const n=shardCount(me,'ashard')
     <div class="meta" style="margin:0 0 8px;font-size:14px">보유 <b style="color:${ok?'#d8b0ff':'#e9d9b4'}">${n}</b> / ${ASHARD_N}${!ok?` · <span style="color:#e07060">${ASHARD_N-n}개 더 필요해요</span>`:free?'':' · <span style="color:#e07060">가방에 빈 칸이 없어요</span>'}</div>
     <div class="col">${parts.map(pt=>{ const k=awKey(pt), S=SPFX[k]; return `<button class="btn${ok&&free?' primary':''}" data-aw="${pt}" ${ok&&free?'':'disabled style="opacity:.45"'} style="text-align:left"><b style="color:#d8b0ff">✦ ${S.n}</b> <span style="font-weight:400;font-size:12px;opacity:.85">${pt==='weapon'?'장검':HPARTN[pt]} · ${S.d}</span></button>`; }).join('')}<button class="btn" id="ashX">닫기</button></div>`,m=>{
     m.querySelector('#ashX').onclick=closeModal;
-    m.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{ if(shardCount(me,'ashard')<ASHARD_N)return; const snap=JSON.stringify([me.misc,me.ashard|0]); shardTake(me,ASHARD_N,'ashard'); const i=me.inv.indexOf(null); if(i<0){ [me.misc,me.ashard]=JSON.parse(snap); toast('가방이 가득 찼어요','#e07060'); return; }
+    m.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{ if(shardCount(me,'ashard')<ASHARD_N)return; const snap=JSON.stringify([me.misc,me.ashard|0]); shardTake(me,ASHARD_N,'ashard'); const i=bagEnd(); if(i<0){ [me.misc,me.ashard]=JSON.parse(snap); toast('가방이 가득 찼어요','#e07060'); return; }
       const it=genHero(awKey(b.dataset.aw)); if(!it){ [me.misc,me.ashard]=JSON.parse(snap); return; } it.isNew=1; me.inv[i]=it; selItem=null; saveChar(); uiDirty=true; closeModal(); shardReveal(it,'ashard'); if(sheetMode==='bag')renderBag(); }); }); }
 
 function gshardModal(){ shardAdd(me,0,'gshard'); const N=GM_CFG.exch, n=shardCount(me,'gshard'), ok=n>=N, free=shardCanSwap('gshard');
@@ -5465,7 +5465,7 @@ function gshardModal(){ shardAdd(me,0,'gshard'); const N=GM_CFG.exch, n=shardCou
     <div class="meta" style="margin:0 0 8px;font-size:14px">보유 <b style="color:${ok?'#6fe8ff':'#e9d9b4'}">${n}</b> / ${N}${!ok?` · <span style="color:#e07060">${N-n}개 더 필요해요</span>`:free?'':' · <span style="color:#e07060">가방에 빈 칸이 없어요</span>'}</div>
     <div class="col">${keys.map(k=>{ const S=SPFX[k]; if(!S)return ''; return `<button class="btn${ok&&free?' primary':''}" data-gm="${k}" ${ok&&free?'':'disabled style="opacity:.45"'} style="text-align:left"><b style="color:#6fe8ff">👑 ${S.n}</b> <span style="font-weight:400;font-size:12px;opacity:.85">${PN[k]||''} ${S.d}</span></button>`; }).join('')}<button class="btn" id="gshX">닫기</button></div>`,m=>{
     m.querySelector('#gshX').onclick=closeModal;
-    m.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{ if(shardCount(me,'gshard')<N)return; const snap=JSON.stringify([me.misc,me.gshard|0]); shardTake(me,N,'gshard'); const i=me.inv.indexOf(null); if(i<0){ [me.misc,me.gshard]=JSON.parse(snap); toast('가방이 가득 찼어요','#e07060'); return; }
+    m.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{ if(shardCount(me,'gshard')<N)return; const snap=JSON.stringify([me.misc,me.gshard|0]); shardTake(me,N,'gshard'); const i=bagEnd(); if(i<0){ [me.misc,me.gshard]=JSON.parse(snap); toast('가방이 가득 찼어요','#e07060'); return; }
       const it=genHero(b.dataset.gm); if(!it){ [me.misc,me.gshard]=JSON.parse(snap); return; } it.isNew=1; me.inv[i]=it; selItem=null; saveChar(); uiDirty=true; closeModal(); shardReveal(it,'gshard'); if(sheetMode==='bag')renderBag(); }); }); }
 function cshardModal(){ shardAdd(me,0,'cshard'); const N=CAS_CFG.exch, n=shardCount(me,'cshard'), ok=n>=N, free=shardCanSwap('cshard');
   const keys=['cs_mace','cs_sword',CS_PART.helm,CS_PART.armor,CS_PART.amulet,CS_PART.ring,csKey('shield')], PN={cs_mace:'철퇴',cs_sword:'대검'};
@@ -5473,7 +5473,7 @@ function cshardModal(){ shardAdd(me,0,'cshard'); const N=CAS_CFG.exch, n=shardCo
     <div class="meta" style="margin:0 0 8px;font-size:14px">보유 <b style="color:${ok?'#ffc870':'#e9d9b4'}">${n}</b> / ${N}${!ok?` · <span style="color:#e07060">${N-n}개 더 필요해요</span>`:free?'':' · <span style="color:#e07060">가방에 빈 칸이 없어요</span>'}</div>
     <div class="col">${keys.map(k=>{ const S=SPFX[k]; if(!S)return ''; return `<button class="btn${ok&&free?' primary':''}" data-cs="${k}" ${ok&&free?'':'disabled style="opacity:.45"'} style="text-align:left"><b style="color:#ffc870">🏰 ${S.n}</b> <span style="font-weight:400;font-size:12px;opacity:.85">${PN[k]||''} ${S.d}</span></button>`; }).join('')}<button class="btn" id="cshX">닫기</button></div>`,m=>{
     m.querySelector('#cshX').onclick=closeModal;
-    m.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{ if(shardCount(me,'cshard')<N)return; const snap=JSON.stringify([me.misc,me.cshard|0]); shardTake(me,N,'cshard'); const i=me.inv.indexOf(null); if(i<0){ [me.misc,me.cshard]=JSON.parse(snap); toast('가방이 가득 찼어요','#e07060'); return; }
+    m.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{ if(shardCount(me,'cshard')<N)return; const snap=JSON.stringify([me.misc,me.cshard|0]); shardTake(me,N,'cshard'); const i=bagEnd(); if(i<0){ [me.misc,me.cshard]=JSON.parse(snap); toast('가방이 가득 찼어요','#e07060'); return; }
       const it=genHero(b.dataset.cs); if(!it){ [me.misc,me.cshard]=JSON.parse(snap); return; } it.isNew=1; me.inv[i]=it; selItem=null; saveChar(); uiDirty=true; closeModal(); shardReveal(it,'cshard'); if(sheetMode==='bag')renderBag(); }); }); }
 
 /* 보석 자동 합성: 하급 5개 → 중급, 중급 5개 → 상급 (종류 무관, 결과 종류는 랜덤). 상급은 재료가 아님 */
@@ -5504,7 +5504,7 @@ function autoGemMerge(quiet){ if(!gsOn||!me||!Array.isArray(me.misc))return 0; l
     made+=m; last=lr; }
   if(made){ saveChar(); uiDirty=true; if(!quiet){ sfx('pick'); toast(`💎 보석 합성! → ${last.name}${made>1?' 외 '+(made-1)+'개':''}`,GEM_C[last.gk]); } if(sheetMode==='bag')renderBag(); }
   return made; }
-const lootFull=it=>isGem(it)?(!gemFit(me,it)&&!gemAutoSellOk(it)):(me.inv.indexOf(null)<0&&!autoSellOk(it));   /* 줍기 불가(자리 없음): 보석은 기타 칸, 나머지는 장비 칸(자동 판매 대상은 예외) */
+const lootFull=it=>isGem(it)?(!gemFit(me,it)&&!gemAutoSellOk(it)):(bagEnd()<0&&!autoSellOk(it));   /* 줍기 불가(자리 없음): 보석은 기타 칸, 나머지는 장비 칸(자동 판매 대상은 예외) */
 function pickGem(g){ const it=g.it; if(gemAutoSellOk(it)){ const v=GEM_TIER[gemTier(it)-1].g; ground.splice(ground.indexOf(g),1); me.gold+=v; sfx('coin'); addNum(me.x,me.y-34,'+'+v+'G','#ffd84a',false); G.asold=(G.asold|0)+v; saveChar(); uiDirty=true; if(sheetMode==='bag')renderBag(); return; } if(!gemFit(me,it)){ toast('기타 칸이 가득 찼어요','#e07060'); return; } it.isNew=1; gemPut(me,it,1,true); G.stGem=it; ground.splice(ground.indexOf(g),1); sfx('pick'); toast(`💎 획득: ${it.name}`,GEM_C[it.gk]); saveChar(); uiDirty=true; autoGemMerge(); if(sheetMode==='bag')renderBag(); }
 function autoSellOk(it0){ if(isGem(it0))return false; if(!(asLv>=0&&it0.rar<=asLv&&!it0.lock))return false; const k0=it0.slot==='ring'?(!me.eq.ring1?'ring1':!me.eq.ring2?'ring2':null):(me.eq[it0.slot]?null:it0.slot); return !(k0&&canWear(it0)); }
 /* 뼈의 장막 그리기: 거인왕의 방패와 같은 육각 무늬 돔이 캐릭터를 감싸요. 생성 때 0.25초 커지며 하늘색 고리, 막으면 돔이 번쩍이며 깨져요 */
@@ -5521,12 +5521,17 @@ function drawBoneBar(){ const x=me.x, rx=52, ry=52, cy=me.y+24-ry,   /* 구 모�
   const e=T-me.bnBar, pop=e<.25?.85+.15*(e/.25):1;
   hexDome(x,cy,rx*pop,ry*pop,1,pu,Math.max(0,1-e/.3),11);
   if(e<.5){ ctx.save(); ctx.globalCompositeOperation='lighter'; const k=e/.5; ctx.strokeStyle=`rgba(200,230,255,${1-k})`; ctx.lineWidth=5; ctx.beginPath(); ctx.ellipse(x,me.y+12,rx+60*k,(rx+60*k)*.36,0,0,6.283); ctx.stroke(); ctx.restore(); } }   /* 생성 때 발밑에서 퍼지는 고리 */
+/* 가방 장비 칸: 빈칸 없이 앞에서부터 차례대로. bagEnd=새 아이템이 들어갈 맨 뒤 칸(가득 차면 -1), bagPack=가운데 빈칸 당기기(고른 칸 번호도 함께 옮김) */
+function bagEnd(){ const v=me.inv; let i=v.length; while(i>0&&!v[i-1])i--; return i<v.length?i:v.indexOf(null); }
+function bagPack(){ const v=me.inv; let j=0, mv=0; const sel=bagSel&&[...bagSel].map(i=>v[i]).filter(Boolean); for(let i=0;i<v.length;i++){ const it=v[i]; if(!it)continue; if(i!==j){ v[j]=it; v[i]=null; mv=1; } j++; } if(!mv)return;
+  if(sel){ bagSel.clear(); for(const it of sel)bagSel.add(v.indexOf(it)); } if(selItem&&selItem.inv!==undefined&&!selItem.store){ const i=v.indexOf(selItem.it); if(i>=0)selItem.inv=i; } }
 function pickUp(g){
   if(isGem(g.it)){ pickGem(g); return; }
   dexAdd(me,g.it);
   { const it0=g.it; if(asLv>=0&&it0.rar<=asLv&&!it0.lock){ const k0=it0.slot==='ring'?(!me.eq.ring1?'ring1':!me.eq.ring2?'ring2':null):(me.eq[it0.slot]?null:it0.slot);
       if(!(k0&&canWear(it0))){ { const gx=(G.stGot||(G.stGot=[0,0,0,0,0,0])), gi=it0.ep?5:(it0.rar|0); gx[gi]=(gx[gi]|0)+1; } ground.splice(ground.indexOf(g),1); const v=sellInfo(it0).total; me.gold+=v; sfx('coin'); addNum(me.x,me.y-34,'+'+v+'G','#ffd84a',false); G.asold=(G.asold|0)+v; saveChar(); uiDirty=true; if(sheetMode==='bag')renderBag(); return; } } }
-  const i=me.inv.indexOf(null);
+  if($('#modal').hidden)bagPack();
+  const i=bagEnd();
   if(i<0){toast('가방이 가득 찼어요','#e07060');return;}
   const it=g.it; it.isNew=1; me.inv[i]=it; ground.splice(ground.indexOf(g),1); if(it.pk)later(.4,pickStory);   /* 곡괭이: 그라크 대화 */ { const gx=(G.stGot||(G.stGot=[0,0,0,0,0,0])), gi=it.ep?5:(it.rar|0); gx[gi]=(gx[gi]|0)+1; }
   sfx('pick'); if(it.rar>=((G.coop||G.mode==='guest')?3:2))toast(`획득: ${it.name}`,rcol(it),'get',it.rar>=4); if(it.rar>=4){ try{ headTag(itemIcon(it).url,'영웅 아이템 획득! '+it.name,rcol(it)); }catch(e){} }   /* 영웅 등급 이상: 머리 위 토스트 */   /* 협동 중엔 유니크 이상만 알림 */
@@ -5928,7 +5933,7 @@ function rvFetch(mn,dt,t){
       return {x:me.x,y:me.y-10}; } }
   if(me.dead||!ground.length)return null;
   if(t&&hyp(t.x-mn.x,t.y-mn.y)<t.r+mn.r+36)return null;   /* 몹과 맞붙은 중이면 계속 싸워요 */
-  const full=me.inv.indexOf(null)<0; let best=null,bd=1e9;
+  const full=bagEnd()<0; let best=null,bd=1e9;
   for(const g of ground){
     if(g.carry||g.warned||g.hold||me.pickT===g||(g.t||0)<LOOT_DELAY)continue;
     const dm=hyp(g.x-me.x,g.y-me.y); if(dm<70||dm>420)continue;   /* 드루이드가 바로 줍는 거리 안이거나 너무 먼 아이템은 제외 */
@@ -6731,7 +6736,7 @@ function autoDir0(){
     if(gm){ if(autoTgt!==gm){ autoTgt=gm; autoTgtT=performance.now()/1000; autoHoldT=0; } const gd=hyp(gm.x-me.x,gm.y-me.y)-gm.r, gw=melee?Math.max(18,rg*.55):rg*.82;
       return gd>gw?toward(gm.x,gm.y):null; } }
   const near=autoPickTgt(rg), nd=near?hyp(near.x-me.x,near.y-me.y)-near.r:1e9;
-  const full=me.inv.indexOf(null)<0; let loot=null,ld=clr?1e9:650,ls=1e9;
+  const full=bagEnd()<0; let loot=null,ld=clr?1e9:650,ls=1e9;
   for(const g of ground){ if(g.carry||lootFull(g.it)||(!clr&&inLava(g.x,g.y,10)))continue; const d=hyp(g.x-me.x,g.y-me.y), sc=clr?d-(g.it.rar>=3?240:g.it.rar===2?120:0):d; if(clr?sc<ls:d<ld){ld=d;ls=sc;loot=g;} }   /* 줍기 단계엔 거리 제한 없이 전부 · 레어 이상을 조금 먼저 */
   const engaged=near&&nd<=rg+140;
   if(loot&&!(G.stg&&G.stg.gm&&!clr)&&(!engaged||ld<80)&&ld>24)return clr?toward(loot.x,loot.y):lavaSteer(toward(loot.x,loot.y));
@@ -7553,12 +7558,13 @@ function enableDrag(b){
       const up=ev=>{ if(ev.pointerId!==id)return; const wasG=ghost; clean();
         if(!ghost)return; ghost.remove(); el.style.opacity=''; dragSup=Date.now()+350;
         const t=document.elementFromPoint(ev.clientX,ev.clientY), dst=t&&t.closest('[data-inv],[data-eq],[data-mi]'); if(!dst){ renderBag(); return; }
-        dragDrop(src,dst.dataset.inv!==undefined?{t:'inv',i:+dst.dataset.inv}:dst.dataset.mi!==undefined?{t:'mi',i:+dst.dataset.mi}:{t:'eq',k:dst.dataset.eq}); };
+        dragDrop(src,dst.dataset.inv!==undefined?{t:'inv',i:+dst.dataset.inv}:dst.dataset.mi!==undefined?{t:'mi',i:+dst.dataset.mi}:{t:'eq',k:dst.dataset.eq},it); };
       document.addEventListener('pointermove',mv,{passive:false}); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up); document.addEventListener('touchmove',tmv,{passive:false});
     });
   });
 }
-function dragDrop(a,b){
+function dragDrop(a,b,it){
+  if(it&&a.t==='inv'){ a.i=me.inv.indexOf(it); if(a.i<0){ renderBag(); return; } }   /* 끄는 동안 칸이 당겨졌어도 잡은 아이템 그대로 */
   selItem=null;
   if(a.t==='mi'||b.t==='mi'){ if(a.t==='mi'&&b.t==='mi'&&a.i!==b.i){ const A=me.misc[a.i],B=me.misc[b.i]; if(A&&B&&((isShard(A)&&isShard(B))||(isOreFr(A)&&isOreFr(B)&&A.ok===B.ok))&&A.mat===B.mat){ const mv=Math.min(SHARD_MAX-B.n,A.n); if(mv>0){ B.n+=mv; A.n-=mv; if(A.n<=0)me.misc[a.i]=null; saveChar(); } } else { me.misc[a.i]=B||null; me.misc[b.i]=A||null; saveChar(); } } renderBag(); return; }
   if(a.t==='inv'&&b.t==='inv'){ if(a.i!==b.i&&isShard(me.inv[a.i])&&isShard(me.inv[b.i])&&me.inv[a.i].mat===me.inv[b.i].mat){ const A=me.inv[a.i],B=me.inv[b.i],mv=Math.min(SHARD_MAX-B.n,A.n); if(mv>0){ B.n+=mv; A.n-=mv; if(A.n<=0)me.inv[a.i]=null; saveChar(); } renderBag(); return; } if(a.i!==b.i){ const t=me.inv[a.i]; me.inv[a.i]=me.inv[b.i]; me.inv[b.i]=t; saveChar(); } renderBag(); return; }
@@ -7694,6 +7700,7 @@ function bulkSellMisc(P){ const gl=()=>P.misc.filter(it=>isGem(it)&&!it.jw&&!it.
     m.querySelector('#bmGo').onclick=()=>{ let g=0,n=0; P.misc.forEach((it,i)=>{ if(isGem(it)&&!it.jw&&!it.lock){ const k=GEM_TIER.findIndex(t=>t.il===(it.ilvl|0)); if(k>=0&&sel.has(k)){ const c=gnOf(it); g+=GEM_TIER[k].g*c; n+=c; P.misc[i]=null; } } }); if(!n)return; P.gold=(P.gold|0)+g; selItem=null; shopMsg=`${n}개 판매 +${g}G`; sfx('coin'); saveSrc(P); uiDirty=true; closeModal(); rerender(); sheetToast&&sheetToast(`${n}개 판매 +${g.toLocaleString()}G`); }; }); }
 function psTabs(){ const cur=me.es===1?1:0; return `<div class="hg" role="tablist" aria-label="아이템세팅">${PSN.map((n,i)=>`<b role="tab" data-ps="${i}"${cur===i?' class="on" aria-selected="true"':''}>${n}</b>`).join('')}</div>`; }
 function renderBag(){
+  if($('#modal').hidden)bagPack();   /* 강화 재료 등을 고르는 창이 떠 있을 땐 칸 번호가 바뀌지 않게 미뤄요 */
   cpCache.clear();
   shardAdd(me,0); shardAdd(me,0,'ashard'); shardAdd(me,0,'cshard'); shardAdd(me,0,'gshard'); markTabs(); sheetHead();
   const eqOrder=['weapon','armor','helm','amulet','ring1','ring2'].concat(['shield']);
@@ -8019,7 +8026,7 @@ function equip(i,fk){
 }
 function unequip(k){
   const cp0=calcCP(me);
-  const i=me.inv.indexOf(null); if(i<0){toast('가방이 가득 찼어요','#e07060');return;}
+  const i=bagEnd(); if(i<0){toast('가방이 가득 찼어요','#e07060');return;}
   if(me.eq[k])delete me.eq[k].isNew; me.inv[i]=me.eq[k]; me.eq[k]=null; me.D=derive(me); me.hp=Math.min(me.hp,me.D.maxHp); me.mp=Math.min(me.mp,me.D.maxMp);
   selItem=null; saveChar(); renderBag(); buildSkills(); cpMsg(cp0,calcCP(me));
 }
@@ -9340,11 +9347,11 @@ function mineRecipes(o){
       const v=document.createElement('div'); v.className='pipop'; v.innerHTML=`<div class="pic"><h3>${r.n} · ${r.ds.split(' · ')[0]}</h3>${r.fx.map(t=>`<div class="fx">• ${t}</div>`).join('')}<button type="button" class="btn primary">확인</button></div>`;
       v.onclick=e=>{ if(e.target===v||e.target.tagName==='BUTTON'){ e.stopPropagation(); v.remove(); } }; m.appendChild(v); });
     m.querySelectorAll('[data-mk]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const r=MINE_RECIPES[+b.dataset.mk]; if(r&&r.evo){ petEvoAsk(m,r,have,gemOk,()=>draw(m)); return; } if(!r||!(r.pet||r.pk)||(r.pet&&petHas(me,r.pet))||(r.pet==='kamakun'&&petHas(me,'kamakun2'))||(r.pk&&pickHas(me,r.pk))||!r.mat.every(x=>have(x)>=x[2]))return; miscFix(me);
-      if(r.pk&&me.inv.indexOf(null)<0)return toast('가방이 가득 찼어요','#e07060');
+      if(r.pk&&bagEnd()<0)return toast('가방이 가득 찼어요','#e07060');
       for(const x of r.mat)if(x[0]==='gem')gemTake(me,y=>gemOk(x,y),x[2]);
       for(const x of r.mat)if(x[0]==='ore')oreTake(me,x[1],x[2]);
       for(const x of r.mat)if(x[0]==='gold')aPayGold(x[2]);
-      if(r.pk){ const it=mkPick(r.pk), k=me.inv.indexOf(null); it.isNew=1; me.inv[k]=it; recalc(); saveChar(); uiDirty=true; mineHud(); sfx('rare'); toast(`⛏️ 「${it.name}」을(를) 만들었어요 (가방)`,rcol(it)); draw(m); return; }
+      if(r.pk){ const it=mkPick(r.pk), k=bagEnd(); it.isNew=1; me.inv[k]=it; recalc(); saveChar(); uiDirty=true; mineHud(); sfx('rare'); toast(`⛏️ 「${it.name}」을(를) 만들었어요 (가방)`,rcol(it)); draw(m); return; }
       const g=petGive(me,r.pet); if(G.inGame)petStart(); recalc(); saveChar(); mineHud(); sfx('rare'); toast(`🐾 ${PETS[r.pet].rn} 펫 「${PETS[r.pet].n}」${g===1?'과(와) 함께 다녀요':'을(를) 만들었어요 (펫 보관함)'}`,PETS[r.pet].col); draw(m); });
   };
   modal(`${o.back?'<button type="button" class="btn" id="mkB" style="margin-bottom:8px">‹ 뒤로</button>':''}<h3 style="margin:0 0 10px;text-align:center">${o.title||'📜 조합법'}</h3><div class="mkr"></div><div style="font-size:11px;color:#8a7a68;margin-top:8px;text-align:center">${o.only?'재료가 모이면 「만들기」를 눌러요':'곡괭이·펫·주얼 모두 이 창에서 만들 수 있어요'}</div>`,m=>{ draw(m); { const cd=m.querySelector('.card'), h=Math.min(cd.offsetHeight,Math.round(innerHeight*.72)); cd.style.cssText+=`;height:${h}px;max-height:${h}px;display:flex;flex-direction:column;overflow:hidden`; const k=cd.querySelector('.mkr'); k.style.cssText+=';flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain'; mkMore(k); }   /* 펼쳐도 창 크기는 그대로 → 바깥을 눌러 닫을 수 있어요 */
