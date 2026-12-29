@@ -2000,7 +2000,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1214</div>
+    <div class="ver" id="verT">v0.8.0.1215</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -6360,9 +6360,9 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
           if(real) for(const m of skFi(x,y,60*RS(lv))){ const r=spellDmg(18+13*lv); r.v*=ff; hitMob(m,r,0,false,{el:'fire'}); } }}); }); }
     break;
   case 'frostnova':
-    if(fxSpr(2,0,7,o.x,o.y,200,.7)){ efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:160*RS(lv)*FNR,t:0,life:.45,col:'#8fdcff',w:3}); } else { efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:160*RS(lv)*FNR,t:0,life:.5,col:'#8fdcff',w:14}); efx.push({k:'shards',x:o.x,y:o.y,r:160*RS(lv)*FNR,t:0,life:.6}); impact(o.x,o.y,'150,220,255',170); } burst(o.x,o.y,'#dff6ff',36,420);
+    icNova(o.x,o.y,160*RS(lv)*FNR,true);
     { const fn=HMN(lv), ff=HMFM(fn), FR=160*RS(lv)*FNR; /* 서리 고리: 범위 +30%, 피해 +30%, 7레벨 2연타 · 14레벨 3연타 */
-      const hitRing=first=>{ if(!first){ sfx('ice'); if(!fxSpr(2,0,7,o.x,o.y,200,.5)) efx.push({k:'ring',x:o.x,y:o.y,r0:20,r1:FR,t:0,life:.4,col:'#8fdcff',w:10}); burst(o.x,o.y,'#dff6ff',20,360); }
+      const hitRing=first=>{ if(!first){ sfx('ice'); icNova(o.x,o.y,FR,false); }
         if(real) for(const m of skIn(o.x,o.y,FR)){ const r=spellDmg((14+10*lv)*FND); r.v*=ff; hitA(m,r,first?3:0,false,{el:'ice'}); } };
       hitRing(true); for(let i=1;i<fn;i++) later(i*.28,()=>{ if(o===me&&me.dead)return; hitRing(false); }); }
     break;
@@ -6407,7 +6407,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
         else zones.push({x:mx,y:my,r:70,life:2,t:0,tick:9,iv:9,real:false,col:'#ff5a1f',kind:'fire'}); }); }); }
     break; }
   case 'blizzard':
-    zones.push({x:tx,y:ty,r:130*RS(lv),life:4,t:0,tick:0,iv:.5,real,col:'#bfe9ff',kind:'ice',fn:m=>{hitA(m,spellDmg(22+13*lv),1,false,{el:'ice'}); burst(m.x,m.y,'#e6f8ff',4,120);}});
+    zones.push({x:tx,y:ty,r:130*RS(lv),life:4,t:0,tick:0,iv:.5,real,col:'#bfe9ff',kind:'ice',fn:m=>{hitA(m,spellDmg(22+13*lv),1,false,{el:'ice'}); icShard(m.x,m.y,3,110);}});
     break;
   }
 }
@@ -10272,7 +10272,7 @@ const PIM2=new Set('throne forge oldtree pharaoh rift siege blood bonealt voidey
 const PIMT={}; function propTint(k){ const t=PIMT[k]; if(t)return t; const [b,c]=k.split('~'), im=propIm(b); if(!im)return null; const e=document.createElement('canvas'), g=(e.width=im.naturalWidth,e.height=im.naturalHeight,e.getContext('2d')); g.drawImage(im,0,0); g.globalCompositeOperation='color'; g.globalAlpha=PTINT[c][1]; g.fillStyle=PTINT[c][0]; g.fillRect(0,0,e.width,e.height); g.globalAlpha=1; g.globalCompositeOperation='destination-in'; g.drawImage(im,0,0); return PIMT[k]=e; }
 const PIM={}, propIm=k=>{ if(k.includes('~'))return propTint(k); let e=PIM[k]; if(!e){ e=PIM[k]=new Image(); e.decoding='async'; e.src='img/prop_'+k+(PIM2.has(k)?'_2':'')+'.webp'; } return e.complete&&e.naturalWidth?e:null; };
 const PWK={pil0:1.12,pil1:1.15,crate:1.35,coffin:1.08,barrel:1.5,shroom:1.48,tomb0:1.35,tomb1:1.35,tomb2:1.35,pil0R:1.12,pil0G:1.12,pil0V:1.12,pil1R:1.15,pil1G:1.15,pil1V:1.15};   /* 그림 비율이 바뀐 물건의 너비 보정 */
-function propReset(){ G.propCov=0; const L=G.stg&&!G.mine&&!G.train?PROPS[G.stg.id]:null; G.props=L?L.map(([k,x,y,w0,f])=>{ const w=w0*(PWK[k]||PWK[k.split('~')[0]]||1); return {k,K:PROPK[k],x,y,w,f,hp:PROPK[k].hp||0,a:1,ta:1,ht:-9,ct:-9,br:0}; }):[]; uiIm('fire_lick.webp'); uiIm('fire_boom.webp'); uiIm('frag_lava.webp'); for(const q of G.props){ propIm(q.K.im); if(q.K.br)propIm(q.K.br); if(q.K.mill)propIm('blade'); } }
+function propReset(){ G.propCov=0; const L=G.stg&&!G.mine&&!G.train?PROPS[G.stg.id]:null; G.props=L?L.map(([k,x,y,w0,f])=>{ const w=w0*(PWK[k]||PWK[k.split('~')[0]]||1); return {k,K:PROPK[k],x,y,w,f,hp:PROPK[k].hp||0,a:1,ta:1,ht:-9,ct:-9,br:0}; }):[]; uiIm('fire_lick.webp'); uiIm('fire_boom.webp'); uiIm('frag_lava.webp'); if(!me||me.cls==='sorc'){ uiIm('ice_shard.webp'); uiIm('ice_ground.webp'); uiIm('ice_mist.webp'); } for(const q of G.props){ propIm(q.K.im); if(q.K.br)propIm(q.K.br); if(q.K.mill)propIm('blade'); } }
 /* 스킬이 지나가거나 터진 자리: 적이 없어도 물건이 부서져요. 작은 것·중간 것은 한 번에, 큰 벽은 2씩 */
 const SKB=-1;
 function skIn(x,y,r){ propHit(x,y,Math.min(r,200)*.92,SKB); return mobsIn(x,y,r); }
@@ -10299,7 +10299,7 @@ function propBreak(q){ const K=q.K, big=!!K.big, im=propIm(K.im), c=K.col; q.hp=
   else if(!big&&!G.propPot&&me&&!me.dead&&(me.pot|0)<3&&Math.random()<.12){ G.propPot=1; me.pot=(me.pot|0)+1; uiDirty=true; addNum(q.x,q.y-h*.6,'물약 +1','#ff9a8a',false); sfx('pick'); } }
 const PROPF=2.1;   /* 부서진 조각이 날아가 바닥에 흩어졌다 사라질 때까지 */
 /* 바닥에 남은 잔해 (아이템·몬스터보다 아래) */
-function drawPropRest(){ const P=G.props; if(!P||!P.length)return; bfLit(); for(const q of P){ if(q.fi&&!q.br)fiGlowG(q); if(!q.br)continue; if(q.fi)fiRest(q); const im=propIm(q.K.br); if(!im)continue; const w=q.w*(q.K.bw||1), h=w*im.height/im.width; if(q.x+w<camX||q.x-w>camX+VW/ZOOM||q.y<camY-20||q.y-h>camY+VH/ZOOM)continue; ctx.save(); ctx.globalAlpha=.9*Math.min(1,(T-q.br)/.25); ctx.translate(q.x,q.y+3); if(q.f)ctx.scale(-1,1); ctx.drawImage(q.fi?fiChar(im,q.K.br):im,-w/2,-h,w,h); ctx.restore(); } }
+function drawPropRest(){ icFloor(); const P=G.props; if(!P||!P.length)return; bfLit(); for(const q of P){ if(q.fi&&!q.br)fiGlowG(q); if(!q.br)continue; if(q.fi)fiRest(q); const im=propIm(q.K.br); if(!im)continue; const w=q.w*(q.K.bw||1), h=w*im.height/im.width; if(q.x+w<camX||q.x-w>camX+VW/ZOOM||q.y<camY-20||q.y-h>camY+VH/ZOOM)continue; ctx.save(); ctx.globalAlpha=.9*Math.min(1,(T-q.br)/.25); ctx.translate(q.x,q.y+3); if(q.f)ctx.scale(-1,1); ctx.drawImage(q.fi?fiChar(im,q.K.br):im,-w/2,-h,w,h); ctx.restore(); } }
 /* 뒤에 캐릭터·몬스터·떨어진 아이템·공격 예고가 있으면 비쳐 보이게: 0.15초마다 한 번만 살펴요 */
 function propCover(){ if(T-(G.propCov||0)<.15&&T>=(G.propCov||0))return; G.propCov=T; for(const q of G.props){ if(q.br||q.K.flat){ q.ta=1; continue; } const im=propIm(q.K.im); if(!im)continue; const h=q.w*im.height/im.width, hw=q.w*.46, top=q.y-h, IN=(x,y,m)=>y<q.y-1&&y>top+m&&Math.abs(x-q.x)<hw; if(q.x+q.w<camX||q.x-q.w>camX+VW/ZOOM||q.y<camY||top>camY+VH/ZOOM)continue;
     q.ta=1; if(IN(me.x,me.y,10)||(ally&&!ally.lobby&&IN(ally.x,ally.y,10))){ q.ta=.4; continue; } for(const m of G.mobs)if(!m.dead&&IN(m.x,m.y,10)){ q.ta=.55; break; } if(q.ta===1)for(const g of ground)if(IN(g.x,g.y,0)){ q.ta=.5; break; } if(q.ta===1&&TELA.size){ const sp=[[q.x,q.y-h*.4,q.w*.4]]; for(const o of TELA.values())if(telHit(sp,o.sp)){ q.ta=.45; break; } } } }
@@ -10343,12 +10343,37 @@ function fiFly(x,y,ag,s,rock,o,a){ const rk=rock?uiIm('frag_lava.webp'):null, L=
   if(rk){ ctx.save(); ctx.globalAlpha=a; ctx.rotate(o+T*2.2); const h=s*1.12, w=h*rk.width/rk.height; ctx.drawImage(rk,-w/2,-h/2,w,h); ctx.restore(); for(let i=0;i<2;i++)lick((i?.26:-.26)*s,s*.56,s,i?2:1,(i*7+o+3)%12,16,i&1,a*.92); }
   else { lick(-.16*s,s*.60,s*1.35,1,(o+4)%12,16,0,a); lick(.16*s,s*.60,s*1.25,2,(o+8)%12,16,1,a); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.75*a; const r=s*.62; ctx.drawImage(lootIm('g','#ffb040'),-r,-r,r*2,r*2); }
   ctx.restore(); }
+/* ===== 냉기 ===== */
+const icR=(i,k)=>{ const v=Math.sin(i*127.1+k*311.7)*43758.5453; return v-Math.floor(v); };
+/* 얼음 조각: 밑동을 땅에 묻고 lean만큼 기울여 세워요 (0..1 g=솟은 정도) */
+function icSpike(x,y,h,v,lean,a,g){ const im=uiIm('ice_shard.webp'); if(!im||h<4||g<=0||a<=0)return; const w=h*.6, gg=Math.min(1,g), fl=lean<0; ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); if(fl)ctx.scale(-1,1); ctx.save(); ctx.rotate(Math.abs(lean)*.8); if(g>1)ctx.scale(1,g); ctx.drawImage(im,v*96,0,96,146*gg,-w/2,-h*.9*gg,w,h*.912*gg); ctx.restore(); ctx.drawImage(im,v*96,162,96,36,-w/2,-w*.21,w,w*.375); ctx.restore(); ctx.globalAlpha=1; }
+/* 부러짐: 윗동은 기운 쪽으로 쓰러지고 밑동은 가라앉아요 (q 0..1) */
+function icBreak(x,y,h,v,lean,q){ const im=uiIm('ice_shard.webp'); if(!im)return; const w=h*.6, c=70, fl=lean<0, k=h*.912/146; ctx.save(); ctx.translate(x,y); if(fl)ctx.scale(-1,1); ctx.globalAlpha=Math.min(1,(1-q)*2.2); ctx.save(); ctx.rotate(Math.abs(lean)*.8); const s=1-q*.75; ctx.drawImage(im,v*96,c,96,(146-c)*s,-w/2,-h*.9+(c+(146-c)*(1-s))*k,w,(146-c)*k*s); ctx.restore();
+  ctx.save(); ctx.rotate(Math.abs(lean)*.8); ctx.translate(w*.1+q*h*.16,-h*.9+c*k+q*q*h*.46); ctx.rotate(q*q*1.5+.05); ctx.drawImage(im,v*96,0,96,c,-w/2-w*.1,-c*k,w,c*k); ctx.restore(); ctx.drawImage(im,v*96,162,96,36,-w/2,-w*.21,w,w*.375); ctx.restore(); ctx.globalAlpha=1; }
+/* 바닥을 스치는 눈바람: 한 방향으로 길게 흘러요 (돌지 않아요) */
+function icDrift(A,cx,cy,R,t,a,n,s){ if(a<=0)return; const im=uiIm('ice_mist.webp'); if(!im)return; for(let i=0;i<n;i++){ const f=(t*(.42+.3*icR(i+s,1))+icR(i+s,2))%1, yy=(icR(i+s,3)*2-1)*.86, hw=Math.sqrt(1-yy*yy)*R, x=cx+hw*(1.05-2.1*f), y=cy+yy*R+f*16, L=R*(.8+.5*icR(i+s,4)); A.push({y:y+2,f:()=>{ ctx.save(); ctx.globalAlpha=a*.5*Math.sin(f*3.1416); ctx.translate(x,y); ctx.rotate(-.10); ctx.drawImage(im,(i&1)*128,20,128,88,-L/2,-R*.055,L,R*.11); ctx.restore(); }}); } }
+function icGround(x,y,r,a,rot){ const im=uiIm('ice_ground.webp'); if(!im||a<=0)return; ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(rot); ctx.drawImage(im,-r*1.2,-r*1.2,r*2.4,r*2.4); ctx.restore(); }
+function icShard(x,y,n,v){ for(let i=0;i<n;i++){ const a=rand(0,6.283),s=rand(.35,1)*v; parts.push({x,y:y-rand(2,16),vx:Math.cos(a)*s,vy:Math.sin(a)*s*.55-rand(40,130),g:420,dm:.97,t:0,life:rand(.35,.7),col:['#cfe8f4','#8fb9d4','#5d8bb0'][i%3],r:rand(1.4,3)}); } }
+function icNova(x,y,r,first){ efx.push({k:'icnova',x,y,r,t:0,life:first?1.35:.95,s:Math.random()*99|0,first}); for(let i=0;i<(G.lowFx?8:20);i++){ const a=i/20*6.283+rand(-.1,.1); parts.push({x:x+Math.cos(a)*r*.3,y:y+Math.sin(a)*r*.3,vx:Math.cos(a)*rand(180,360),vy:Math.sin(a)*rand(180,360)-60,g:260,dm:.94,t:0,life:rand(.3,.6),col:['#cfe8f4','#8fb9d4','#5d8bb0'][i%3],r:rand(1.3,2.8)}); } }
+/* 서리 고리: 작은 얼음이 물결처럼 밀려가다가 바깥에서 크게 솟아 멈춰요. [x, y, 키, 기울기, 솟는 때, 모양, 맨 바깥이면 1] */
+function icPlan(e){ const L=[], R=e.r, s=e.s; 
+  for(const [d0,n,sz,out] of [[.32,11,.20,0],[.56,18,.27,0],[.80,46,.44,1]])for(let i=0;i<n;i++){ const an=(i+icR(i+s,1)*.8)/n*6.283+d0*5, m=.55+.45*Math.sin(an*3+s)+.25*Math.sin(an*7+s*2), d=d0+(icR(i+s,2)-.5)*.10+.03*m; L.push([Math.cos(an)*d*R,Math.sin(an)*d*R*.97,R*sz*(.45+.62*Math.max(.05,m))*(.8+.4*icR(i+s,4)),Math.cos(an)*.95+(icR(i,6)-.5)*.3,d0*.30+icR(i,3)*.03,[4,0,1,3,2,1][icR(i+s,7)*6|0],out]); }
+  return L; }
+function icFloor(){ for(const e of efx)if(e.k==='icnova'){ const g=Math.min(1,e.t/.3); icGround(e.x,e.y,e.r*(.25+.75*g),.74*Math.min(1,180/e.r)*Math.min(1,(e.life-e.t)/.35),e.s); }
+  for(const z of zones)if(z.kind==='ice')icGround(z.x,z.y,z.r*(.5+.5*Math.min(1,z.t/.4)),.74*Math.min(1,180/z.r)*Math.min(1,(z.life-z.t)/.5),(z.x+z.y)%6); }
+function icActors(A){ for(const e of efx)if(e.k==='icnova'){ const L=e.L||(e.L=icPlan(e)); for(let i=0;i<L.length;i++){ const [dx,dy,h,ln,st,v,out]=L[i], t=e.t-st; if(t<=0||(G.lowFx&&!out&&i&1)||e.x+dx+h<camX||e.x+dx-h>camX+VW/ZOOM||e.y+dy<camY-10||e.y+dy-h>camY+VH/ZOOM)continue; const u=Math.min(1,t/.10), g=u<1?u*1.14:1+.14*Math.max(0,1-(t-.10)/.09), die=out===0?st+.34+icR(i,4)*.08:e.life-.62+icR(i,4)*.22, q=(e.t-die)/.38; if(q>=1)continue; if(q>0&&!(e.br&&e.br[i])){ (e.br||(e.br={}))[i]=1; icShard(e.x+dx,e.y+dy-h*.35,G.lowFx?1:out?4:2,90); } A.push({y:e.y+dy,f:q>0?()=>icBreak(e.x+dx,e.y+dy+3,h,v,ln,q):()=>icSpike(e.x+dx,e.y+dy+3,h,v,ln,1,g)}); }
+    icDrift(A,e.x,e.y,e.r,e.t,Math.min(1,Math.max(0,e.t-.25)*4)*Math.min(1,(e.life-e.t)*2.5),7,e.s); }
+  for(const z of zones)if(z.kind==='ice'){ const a=Math.min(1,(z.life-z.t)*2.5), iv=.07, F=.22, WD=.42, n0=Math.max(0,Math.floor((z.t-F-1.1)/iv)), n1=Math.floor(z.t/iv);
+    icDrift(A,z.x,z.y,z.r,z.t,a*Math.min(1,z.t*3),9,(z.x|0)%50);
+    A.push({y:z.y+z.r,f:()=>{ const n=G.lowFx?16:44; ctx.save(); ctx.lineCap='round'; for(let k=0;k<2;k++){ ctx.globalAlpha=a*(k?.75:.42); ctx.strokeStyle=k?'#dfe9ea':'#9fb6bf'; ctx.lineWidth=k?1.7:1.1; ctx.beginPath(); for(let i=k;i<n;i+=2){ const f=(z.t*(1.3+icR(i,1)*.9)+icR(i,2))%1, yy=(icR(i,3)*2-1)*.92, hw=Math.sqrt(1-yy*yy)*z.r, gx=z.x+(icR(i,4)*2-1)*hw, gy=z.y+yy*z.r, q=1-f, X=gx+q*95, Y=gy-q*210, l=(k?9:15); ctx.moveTo(X,Y); ctx.lineTo(X+l*.41,Y-l*.91); } ctx.stroke(); } ctx.restore(); }});
+    for(let i=n0;i<=n1;i++){ if(i*iv>z.life-.3)break; const t=z.t-i*iv, an=i*2.39996+z.x, d=Math.sqrt(icR(i,7))*.9*z.r, x=z.x+Math.cos(an)*d, y=z.y+Math.sin(an)*d, big=icR(i,8), h=z.r*(.20+.36*big*big), v=big>.7?4:big>.4?1:5; if(t<F){ const q=1-t/F; A.push({y:y+40,f:()=>{ const im=uiIm('ice_shard.webp'); if(!im)return; ctx.save(); ctx.translate(x+q*150,y-q*330); ctx.rotate(WD); ctx.scale(1,-1); ctx.globalAlpha=.95; ctx.drawImage(im,v*96+10,0,76,146,-h*.24,0,h*.48,h*.92); ctx.globalAlpha=.30; ctx.fillStyle='#cfe3ea'; ctx.fillRect(-1,h*.8,2,h*.9); ctx.restore(); ctx.globalAlpha=1; }}); }
+      else { const u=t-F; if(!(z.dn>=i)){ z.dn=i; icShard(x,y,G.lowFx?2:4+big*4|0,110+60*big); } const o=Math.max(0,1-Math.max(0,u-.55)/.4); A.push({y,f:()=>icSpike(x,y+3,h*.86,v,.42+.2*icR(i,5),Math.min(1,o*1.7)*a,(u<.06?.6+u/.06*.5:1)*(.3+.7*o))}); } } } }
 /* 불타는 전장 */
 const BF={siege:[[.4,.72,.36],[.74,.88,.27],[.6,.5,.3],[.3,.52,.22],[.44,.24,.3],[.63,.16,.24],[.2,.97,.17]],hell:[[.21,.57,.3],[.79,.57,.3],[.5,.6,.42],[.4,.58,.26],[.61,.58,.28],[.27,.84,.16],[.71,.84,.16]]};
 function bfDraw(q,im,w,h){ const L=BF[q.k]; if(!L)return; let i=0; for(const [px,py,sz] of L){ lick((px-.5)*w,(py-1)*h,h*sz*(1+.06*Math.sin(T*3+i)),i%3,(i*5)%12,9+(i*3)%4,i&1,q.a); i++; } ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.3*q.a*(.92+.08*Math.sin(T*11)); const R=w*.7; ctx.drawImage(lootIm('g','#ff7a22'),-R,-h*.45-R,R*2,R*2); ctx.globalCompositeOperation='source-over'; }
 function bfLit(){ const P=G.props; if(!P)return; ctx.save(); for(const q of P){ if(!BF[q.k]||q.br||q.x+260<camX||q.x-260>camX+VW/ZOOM||q.y+160<camY||q.y-260>camY+VH/ZOOM)continue; ctx.globalAlpha=.7; tPut(2,q.x,q.y+2,q.w*.5,'14,8,7',q.w); fiGlow(q.x,q.y+6,q.w*1.9,.62+.05*Math.sin(T*7)); } ctx.restore(); }
 function bfTick(){ if(!G.props)return; for(const q of G.props)if(BF[q.k]&&q.x+200>camX&&q.x-200<camX+VW/ZOOM&&q.y>camY&&q.y-260<camY+VH/ZOOM){ fiSpark(q.x,q.y-q.w*rand(.3,1.3),q.w,.22); if(!G.lowFx&&Math.random()<.05)parts.push({x:q.x+rand(-.25,.25)*q.w,y:q.y-q.w*1.2,vx:rand(4,16),vy:-rand(24,40),t:0,life:rand(1.6,2.6),r:rand(12,20),puff:1.7,pa:.13}); } }
-function propPush(actors){ const P=G.props; if(!P||!P.length)return; propCover(); fiTick(); bfTick(); for(const q of P){ if(q.br&&q.fi&&T-q.br<FI_AF)actors.push({y:q.y+1,f:()=>fiAfter(q)}); if(q.br&&(!q.ps||T-q.br>PROPF))continue; if(q.x+q.w<camX||q.x-q.w>camX+VW/ZOOM||q.y<camY-30||q.y-q.w*2>camY+VH/ZOOM)continue; actors.push({y:q.K.flat?q.y-q.w*.2:q.y,f:()=>drawProp(q)}); } }
+function propPush(actors){ icActors(actors); const P=G.props; if(!P||!P.length)return; propCover(); fiTick(); bfTick(); for(const q of P){ if(q.br&&q.fi&&T-q.br<FI_AF)actors.push({y:q.y+1,f:()=>fiAfter(q)}); if(q.br&&(!q.ps||T-q.br>PROPF))continue; if(q.x+q.w<camX||q.x-q.w>camX+VW/ZOOM||q.y<camY-30||q.y-q.w*2>camY+VH/ZOOM)continue; actors.push({y:q.K.flat?q.y-q.w*.2:q.y,f:()=>drawProp(q)}); } }
 function drawProp(q){ const K=q.K; let im=propIm(K.im); if(!im)return; const w=q.w, h=w*im.height/im.width; if(q.br&&q.fi)im=fiChar(im,K.im); ctx.save();
   if(q.br){ const t=T-q.br, a=Math.min(1,(PROPF-t)/.6); for(const p of q.ps){ const u=Math.min(t,p.tl), v=t-p.tl, b=v>0&&v<.22?-Math.sin(v/.22*Math.PI)*7:0, x=q.x+((p.i+p.w/2-.5)*w)*(q.f?-1:1)+p.vx*u+(v>0?p.vx*.1*Math.min(1,v/.22):0), y=q.y-h+(p.j+p.h/2)*h+p.vy*u+430*u*u+b; ctx.save(); ctx.globalAlpha=Math.max(0,a); ctx.translate(x,y); ctx.rotate(p.vr*u); ctx.scale((q.f?-1:1)*p.k,p.k*(v>0?.72:1)); ctx.drawImage(im,p.i*im.width,p.j*im.height,p.w*im.width,p.h*im.height,-p.w*w/2,-p.h*h/2,p.w*w,p.h*h); ctx.restore(); if(q.fi&&((p.i*7+p.j*13)*10|0)%7===0)lick(x,y+4,(w<60?w*.95:w*.42)*Math.max(0,1-t/2),(p.i*10|0)%3,(p.j*12|0),10,0,a); } ctx.restore(); return; }
   q.a+=(q.ta-q.a)*.18; if(!K.flat){ ctx.fillStyle='rgba(0,0,0,.34)'; ctx.beginPath(); ctx.ellipse(q.x+w*.04,q.y-3,w*(K.sh||.5),w*(K.sh||.5)*.3,0,0,6.283); ctx.fill(); }
@@ -11167,10 +11192,7 @@ function judgFx(col,x,y,al){ const im=sprGet('fx_judgment'); if(!im)return false
 function palFx(row,col,x,y,S,ay,al){ const im=sprGet('fx_pal'); if(!im)return false; ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=Math.max(0,Math.min(1,al==null?1:al))*.62; ctx.drawImage(im,col*192,row*192,192,192,x-S/2,y-S*ay,S,S); ctx.restore(); return true; }
 function drawZones(t){
   for(const z of zones){ const a=Math.min(1,(z.life-z.t)*2,z.t*4);
-    if(z.kind==='ice'&&fxAtlas()){ fxFrame(8,Math.floor(t*10)%8,z.x,z.y,Math.min(200,z.r*1.7),Math.min(200,z.r*1.7),0,a*.7); ctx.strokeStyle=`rgba(190,235,255,${.3*a})`; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(z.x,z.y,z.r,0,6.283); ctx.stroke(); }
-    else if(z.kind==='ice'){ ctx.fillStyle=`rgba(150,215,255,${.14*a})`; ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,6.283);ctx.fill();
-      ctx.strokeStyle=`rgba(220,245,255,${.8*a})`;ctx.lineWidth=2;ctx.beginPath();
-      for(let i=0;i<14;i++){const sd=(i*97+Math.floor(t*6+i)*31)%1000/1000, ang=i*2.4+sd, rr=sd*z.r, px=z.x+Math.cos(ang)*rr, py=z.y+Math.sin(ang)*rr, ph=(t*3+i*.37)%1; ctx.moveTo(px-6,py-30*(1-ph)-6);ctx.lineTo(px,py-30*(1-ph));} ctx.stroke(); }
+    if(z.kind==='ice'){}   /* 눈보라: icFloor·icActors에서 그려요 */
     else if(z.kind==='holy'&&z.pal&&palFx(2,Math.floor(t*10)%8,z.x,z.y,Math.min(230,z.r*2.09),.555,a)){ }
     else if(z.kind==='holy'){ ctx.fillStyle=`rgba(255,240,170,${.16*a})`; ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,6.283);ctx.fill(); ctx.strokeStyle=`rgba(255,235,150,${.6*a})`; ctx.lineWidth=2; ctx.beginPath(); for(let i=0;i<6;i++){const ang=i*1.047+t; ctx.moveTo(z.x,z.y); ctx.lineTo(z.x+Math.cos(ang)*z.r,z.y+Math.sin(ang)*z.r);} ctx.stroke(); }
     else if(z.kind==='fire'&&uiIm('fire_lick.webp'))fZone(z,a);

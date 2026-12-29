@@ -739,3 +739,7 @@ img/fire_lick.webp = 불길 12동작×3종(80칸, fire_ground에서 밑동만 �
 
 ## v0.8.0.1214 반지 두 개 비교
 사용자: "B로 하고 슬롭티를 빼야겠어" → 네모 칸·금색 테두리 대신 쇠고리 두 개를 양옆에, 가운데에 바꾼 뒤 전투력과 화살촉. ringPick, RSEL(누른 쪽), ringKey, twoR, RBK. 한 칸이 비면 예전처럼 .cpx 한 줄. 시험: /tmp/hm/t1214.py
+
+## v0.8.0.1215 새 서리 고리와 눈보라
+사용자 선택: 파도(B) + 마무리 2(눈바람이 스침). 퇴짜 맞은 것: 꼿꼿한 보석 가시를 고르게 흩어 놓은 시안, 둥근 안개를 제자리에서 돌리는 연출 — "슬롭". 앞으로 안개·연기 덩어리를 회전시키지 말 것.
+img/ice_shard.webp(조각 6종 + 아래 줄은 깨진 흙, /tmp/hm/ice/shard.py), ice_ground.webp(서리), ice_mist.webp(눈바람, art.py). icNova/icPlan/icSpike/icBreak/icDrift/icGround, icFloor(땅)·icActors(서 있는 것, y 순서). 시험: /tmp/hm/t1215.py. 시안 A(갈라져 뻗는 얼음)는 /tmp/hm/apply1215.py.
