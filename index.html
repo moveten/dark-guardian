@@ -1994,7 +1994,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1212</div>
+    <div class="ver" id="verT">v0.8.0.1213</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -10256,7 +10256,7 @@ const PIM2=new Set('throne forge oldtree pharaoh rift siege blood bonealt voidey
 const PIMT={}; function propTint(k){ const t=PIMT[k]; if(t)return t; const [b,c]=k.split('~'), im=propIm(b); if(!im)return null; const e=document.createElement('canvas'), g=(e.width=im.naturalWidth,e.height=im.naturalHeight,e.getContext('2d')); g.drawImage(im,0,0); g.globalCompositeOperation='color'; g.globalAlpha=PTINT[c][1]; g.fillStyle=PTINT[c][0]; g.fillRect(0,0,e.width,e.height); g.globalAlpha=1; g.globalCompositeOperation='destination-in'; g.drawImage(im,0,0); return PIMT[k]=e; }
 const PIM={}, propIm=k=>{ if(k.includes('~'))return propTint(k); let e=PIM[k]; if(!e){ e=PIM[k]=new Image(); e.decoding='async'; e.src='img/prop_'+k+(PIM2.has(k)?'_2':'')+'.webp'; } return e.complete&&e.naturalWidth?e:null; };
 const PWK={pil0:1.12,pil1:1.15,crate:1.35,coffin:1.08,barrel:1.5,shroom:1.48,tomb0:1.35,tomb1:1.35,tomb2:1.35,pil0R:1.12,pil0G:1.12,pil0V:1.12,pil1R:1.15,pil1G:1.15,pil1V:1.15};   /* 그림 비율이 바뀐 물건의 너비 보정 */
-function propReset(){ G.propCov=0; const L=G.stg&&!G.mine&&!G.train?PROPS[G.stg.id]:null; G.props=L?L.map(([k,x,y,w0,f])=>{ const w=w0*(PWK[k]||PWK[k.split('~')[0]]||1); return {k,K:PROPK[k],x,y,w,f,hp:PROPK[k].hp||0,a:1,ta:1,ht:-9,ct:-9,br:0}; }):[]; uiIm('fire_lick.webp'); uiIm('fire_boom.webp'); for(const q of G.props){ propIm(q.K.im); if(q.K.br)propIm(q.K.br); if(q.K.mill)propIm('blade'); } }
+function propReset(){ G.propCov=0; const L=G.stg&&!G.mine&&!G.train?PROPS[G.stg.id]:null; G.props=L?L.map(([k,x,y,w0,f])=>{ const w=w0*(PWK[k]||PWK[k.split('~')[0]]||1); return {k,K:PROPK[k],x,y,w,f,hp:PROPK[k].hp||0,a:1,ta:1,ht:-9,ct:-9,br:0}; }):[]; uiIm('fire_lick.webp'); uiIm('fire_boom.webp'); uiIm('frag_lava.webp'); for(const q of G.props){ propIm(q.K.im); if(q.K.br)propIm(q.K.br); if(q.K.mill)propIm('blade'); } }
 /* 스킬이 지나가거나 터진 자리: 적이 없어도 물건이 부서져요. 작은 것·중간 것은 한 번에, 큰 벽은 2씩 */
 const SKB=-1;
 function skIn(x,y,r){ propHit(x,y,Math.min(r,200)*.92,SKB); return mobsIn(x,y,r); }
@@ -10319,6 +10319,14 @@ function fBoomDraw(e){ const p=Math.min(1,e.t/e.life), s=e.sz; ctx.save(); ctx.g
   ctx.restore(); }
 /* 유성이 떨어진 자리: 그을린 땅 위에 듬성듬성 타는 불길 */
 function fZone(z,a){ const r=z.r, n=G.lowFx?5:10, v=(z.x+z.y|0)%9; ctx.save(); ctx.globalAlpha=.85*a; tPut(2,z.x,z.y,r*1.02,'14,8,7',r); fiGlow(z.x,z.y,r*1.25,.5*a*(.92+.08*Math.sin(T*9))); const L=z.fl||(z.fl=Array.from({length:n},(_,i)=>{ const an=i*2.39996+v, d=Math.sqrt((i+.5)/n)*.82; return [Math.cos(an)*d*r,Math.sin(an)*d*r+8,r*(.36+.05*((i*7+v)%4)),i]; }).sort((p,q)=>p[1]-q[1])); for(const [dx,dy,h,i] of L)lick(z.x+dx,z.y+dy,h*(.3+.7*a),i%3,(i*5+v)%12,9+(i*3)%4,i&1,a); ctx.restore(); }
+/* 날아가는 화염구와 떨어지는 유성: s=머리 지름, rock=유성이면 1, o=불길 엇갈림 */
+const FLY_F=[[0,3.6,0],[-.28,2.7,1],[.28,2.8,2],[0,2.2,1]], FLY_R=[[0,3.1,0],[-.3,2.3,1],[.3,2.4,2]];
+function fiFly(x,y,ag,s,rock,o,a){ const rk=rock?uiIm('frag_lava.webp'):null, L=rock?FLY_R:FLY_F, R=s*(rock?1.5:1.7); ctx.save(); ctx.translate(x,y);
+  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=(rock?.5:.42)*a; ctx.drawImage(lootIm('g','#ff6a1e'),-R,-R,R*2,R*2); ctx.globalCompositeOperation='source-over'; ctx.rotate(ag-1.5708);
+  for(let i=0;i<L.length;i++){ if(G.lowFx&&i>1)break; lick(L[i][0]*s,s*.42,s*L[i][1]*(1+.07*Math.sin(T*17+i*2)),L[i][2],(i*5+o)%12,16,i&1,a); }
+  if(rk){ ctx.save(); ctx.globalAlpha=a; ctx.rotate(o+T*2.2); const h=s*1.12, w=h*rk.width/rk.height; ctx.drawImage(rk,-w/2,-h/2,w,h); ctx.restore(); for(let i=0;i<2;i++)lick((i?.26:-.26)*s,s*.56,s,i?2:1,(i*7+o+3)%12,16,i&1,a*.92); }
+  else { lick(-.16*s,s*.60,s*1.35,1,(o+4)%12,16,0,a); lick(.16*s,s*.60,s*1.25,2,(o+8)%12,16,1,a); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.75*a; const r=s*.62; ctx.drawImage(lootIm('g','#ffb040'),-r,-r,r*2,r*2); }
+  ctx.restore(); }
 /* 불타는 전장 */
 const BF={siege:[[.4,.72,.36],[.74,.88,.27],[.6,.5,.3],[.3,.52,.22],[.44,.24,.3],[.63,.16,.24],[.2,.97,.17]],hell:[[.21,.57,.3],[.79,.57,.3],[.5,.6,.42],[.4,.58,.26],[.61,.58,.28],[.27,.84,.16],[.71,.84,.16]]};
 function bfDraw(q,im,w,h){ const L=BF[q.k]; if(!L)return; let i=0; for(const [px,py,sz] of L){ lick((px-.5)*w,(py-1)*h,h*sz*(1+.06*Math.sin(T*3+i)),i%3,(i*5)%12,9+(i*3)%4,i&1,q.a); i++; } ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.3*q.a*(.92+.08*Math.sin(T*11)); const R=w*.7; ctx.drawImage(lootIm('g','#ff7a22'),-R,-h*.45-R,R*2,R*2); ctx.globalCompositeOperation='source-over'; }
@@ -11129,7 +11137,7 @@ const shadeCache={};
 function shade(hex){ if(shadeCache[hex])return shadeCache[hex]; const n=parseInt(hex.slice(1),16); const r=(n>>16)*.6|0,g=(n>>8&255)*.6|0,b=(n&255)*.6|0; return shadeCache[hex]=`rgb(${r},${g},${b})`; }
 function drawProjs(){
   for(const p of projs){
-    if((p.kind==='fire'||p.kind==='bolt')&&fxAtlas()){ const ag=Math.atan2(p.vy,p.vx); if(p.kind==='fire')fxFrame(1,Math.floor(T*14)%3,p.x,p.y,88,88,ag); else fxFrame(0,Math.floor(T*14)%3,p.x,p.y,66,66,ag); }
+    if((p.kind==='fire'||p.kind==='bolt')&&fxAtlas()){ const ag=Math.atan2(p.vy,p.vx); if(p.kind==='fire')fiFly(p.x,p.y,ag,27,0,p.fo||(p.fo=1+Math.random()*9|0),1); else fxFrame(0,Math.floor(T*14)%3,p.x,p.y,66,66,ag); }
     else if(p.kind==='fire'){ctx.globalCompositeOperation='lighter'; circle(p.x,p.y,20,'rgba(255,110,30,.25)'); circle(p.x,p.y,12,'rgba(255,140,40,.6)'); ctx.globalCompositeOperation='source-over'; circle(p.x,p.y,8,'#ff8a3e');circle(p.x,p.y,4.5,'#fff0c0');}
     else if(p.kind==='bolt'){circle(p.x,p.y,8,'rgba(170,150,255,.25)');circle(p.x,p.y,4,'#d9ccff');}
     else if(p.kind==='rock'){ ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p.x,p.y+p.r*.9,p.r*.9,p.r*.35,0,0,6.283); ctx.fill(); ctx.save(); ctx.translate(p.x,p.y-p.r*.5); ctx.rotate(T*9); cball(0,0,p.r,p.col,2.2); cball(-p.r*.3,-p.r*.3,p.r*.28,'rgba(255,255,255,.28)',0); ctx.restore(); }
@@ -11181,7 +11189,7 @@ function drawEfx(t,ly,one){ ly=ly|0;
     else if(e.k==='gmw'){ const iw=sprGet('skill_wave'), ic=sprGet('skill_wave_crack'), sp=Math.min(1,e.t/.3), pos=e.len*(1-Math.pow(1-sp,2)), ca=Math.cos(e.a), sa=Math.sin(e.a);   /* 거인왕 파동: 청백 충격파가 직선으로 날아가고 지나간 자리에 균열이 잠깐 남음 */
       if(ic){ for(const f of [.28,.6,.92]){ const d=e.len*f; if(pos<d)continue; const al=Math.min(1,(pos-d)/50)*Math.max(0,1-Math.max(0,(e.t-.3)/(e.life-.3))); ctx.save(); ctx.translate(e.x+ca*d,e.y+sa*d); ctx.rotate(e.a); ctx.globalAlpha=al; ctx.drawImage(ic,-130,-52,260,107); ctx.restore(); } }
       if(iw&&sp<1){ ctx.save(); ctx.translate(e.x+ca*pos,e.y+sa*pos); ctx.rotate(e.a); ctx.globalAlpha=Math.min(1,sp*8)*(sp>.85?(1-sp)/.15:1); ctx.drawImage(iw,-200,-64,240,136); ctx.restore(); ctx.globalAlpha=1; } }
-    else if(e.k==='mfall'){ const h=(1-p)*420, mx=e.x+h*.35, my=e.y-h; fxFrame(6,Math.floor(t*14)%3,mx,my,104,104,0,Math.min(1,p*8),true); }
+    else if(e.k==='mfall'){ const h=(1-p)*420, mx=e.x+h*.35, my=e.y-h; fiFly(mx,my-14,1.9075,52,1,e.fo||(e.fo=1+Math.random()*9|0),Math.min(1,p*8)); }
     else if(e.k==='chainspr'){ for(let i=1;i<e.pts.length;i++){ const a=e.pts[i-1], b=e.pts[i], L=hyp(b.x-a.x,b.y-a.y)||1, ang=Math.atan2(b.y-a.y,b.x-a.x); fxFrame(4,(Math.floor(e.t*24)+i)%4,(a.x+b.x)/2,(a.y+b.y)/2,L*1.04,Math.min(64,Math.max(30,L*.3)),ang,Math.min(1,(1-p)*2.2)); } }
     else if(e.k==='btxt'){ const o=e.o, a=p<.15?p/.15:1-Math.pow((p-.15)/.85,2), yy=o.y-74-p*46, sc=1+.35*Math.max(0,1-p*6); ctx.save(); ctx.translate(o.x,yy); ctx.scale(sc,sc); ctx.globalAlpha=Math.max(0,a); ctx.font='900 34px "Noto Sans KR",sans-serif'; ctx.textAlign='center'; ctx.lineWidth=6; ctx.strokeStyle='#7a4a00'; ctx.shadowColor='#ffd24a'; ctx.shadowBlur=18; ctx.strokeText('축복',0,0); ctx.fillStyle='#fff0a0'; ctx.fillText('축복',0,0); ctx.restore(); }
     else if(e.k==='rvfx'){ const a=1-p, h=340*Math.min(1,p*4), w=54*(1-.55*p); ctx.save(); ctx.globalCompositeOperation='lighter'; const g=ctx.createLinearGradient(0,e.y-h,0,e.y+14); g.addColorStop(0,'rgba(255,230,140,0)'); g.addColorStop(.65,`rgba(255,222,120,${.5*a})`); g.addColorStop(1,`rgba(255,252,215,${.9*a})`); ctx.fillStyle=g; ctx.fillRect(e.x-w/2,e.y-h,w,h+14); circle(e.x,e.y+6,60*(1-.4*p),`rgba(255,240,170,${.45*a})`);
