@@ -774,3 +774,6 @@ A안. esHit/esDraw(efx 'eshit'), img/mag_arc.webp. 마력 방벽이 켜져 있�
 
 ## v0.8.0.1225 강령술사 기본 공격을 혼령 해골로 교체
 1224(물고 부서지는 해골)는 배포 전에 교체됨. necBolt/necTrail(지나온 길 계산, necC 288칸 캔버스에 합쳐 .66으로 겹침)/necOff(그림만 휨, 판정 직선, p.td=목표 거리)/necShade(drawEfx 바닥층 직전)/necHit(폭발+진행 방향 불길). 사용자 취향: 반투명하되 눈·이빨은 또렷, 직선 막대 느낌 금지, 뭉툭한 불꽃 꼬리 금지. img/nec_{soul,fire,boom,stream,shade}.webp.
+
+## v0.8.0.1226 강령술사 기본 공격은 도깨비불, 혼불은 혼령 해골
+사용자 제안으로 역할 교체. proj nb:1=도깨비불(wispBolt, soulBoom 32 청록), sb:1=해골(necBolt, soulBoom 50 파랑 + soulBack). 공용: soulBoom(x,y,ag,S,c)·mobJolt(m,ag,v)·soulBack. img/soul_{wispf,boom,fire}.webp, nec_wisp.webp. 폐기한 '원혼' 그림은 넣지 않음. 다음 후보: 소환할 때 나오는 네온 고리, 영혼 술사 투사체.
