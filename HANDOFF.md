@@ -789,3 +789,6 @@ proj ob:1 → orbBolt/orbZ(그림만 포물선, 판정 직선), 맞으면 soulBo
 
 ## v0.8.0.1230 화염구 크기 되돌리기와 불빛
 fiFly s 27→17, fBoom 92→70. 불빛: fLit(x,y,r,life,a)·flits·fireLight(바닥)·fireLight2(몹 위)·drawDark 구멍. 유성·아마겟돈에는 아직 안 넣음(사용자 요청은 화염구만).
+
+## v0.8.0.1231 강타와 신성 타격 새 연출
+사용자 선택 B. skSmash/skBoom/skCrk/skArc, o._sk=스킬 궤적. img sk_{arc,hit,crack}_{war,pal}. A(땅 가르기·돌덩이)는 안 넣음. 다음: 서리 고리 얼음이 팡 터지게(사용자 요청).
