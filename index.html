@@ -1988,7 +1988,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1229</div>
+    <div class="ver" id="verT">v0.8.0.1230</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -6351,7 +6351,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
   case 'fireball':{ const fn=HMN(lv), ff=HMFM(fn);
     for(let i=0;i<fn;i++) later(i*.16,()=>{ if(o===me&&me.dead)return; let a2=ang; if(real&&i>0){ const t2=nearestMob(o.x,o.y,NRG(320)); if(t2)a2=Math.atan2(t2.y-o.y,t2.x-o.x); } const ddx=Math.cos(a2), ddy=Math.sin(a2); if(i>0)sfx('fire');
       proj({x:o.x+ddx*14,y:o.y+ddy*14,vx:ddx*430,vy:ddy*430,r:9,life:.75,col:'#ff7a2e',kind:'fire',real,trail:'255,130,40',
-        boom:(x,y)=>{ fBoom(x,y+6,Math.min(130,92*RS(lv))); G.shake=Math.max(G.shake,.15);
+        boom:(x,y)=>{ fBoom(x,y+6,Math.min(110,70*RS(lv))); fLit(x,y+8,190,.6,1); G.shake=Math.max(G.shake,.15);
           if(real) for(const m of skFi(x,y,60*RS(lv))){ const r=spellDmg(18+13*lv); r.v*=ff; hitMob(m,r,0,false,{el:'fire'}); } }}); }); }
     break;
   case 'frostnova':
@@ -11278,7 +11278,7 @@ const shadeCache={};
 function shade(hex){ if(shadeCache[hex])return shadeCache[hex]; const n=parseInt(hex.slice(1),16); const r=(n>>16)*.6|0,g=(n>>8&255)*.6|0,b=(n&255)*.6|0; return shadeCache[hex]=`rgb(${r},${g},${b})`; }
 function drawProjs(){
   for(const p of projs){
-    if((p.kind==='fire'||p.kind==='bolt')&&fxAtlas()){ const ag=Math.atan2(p.vy,p.vx); if(p.kind==='fire')fiFly(p.x,p.y,ag,27,0,p.fo||(p.fo=1+Math.random()*9|0),1); else if(p.mg)mgBolt(p,ag); else if(p.nb)wispBolt(p,ag); else if(p.sb)necBolt(p,ag); else if(p.ob)orbBolt(p,ag); else fxFrame(0,Math.floor(T*14)%3,p.x,p.y,66,66,ag); }
+    if((p.kind==='fire'||p.kind==='bolt')&&fxAtlas()){ const ag=Math.atan2(p.vy,p.vx); if(p.kind==='fire')fiFly(p.x,p.y,ag,17,0,p.fo||(p.fo=1+Math.random()*9|0),1); else if(p.mg)mgBolt(p,ag); else if(p.nb)wispBolt(p,ag); else if(p.sb)necBolt(p,ag); else if(p.ob)orbBolt(p,ag); else fxFrame(0,Math.floor(T*14)%3,p.x,p.y,66,66,ag); }
     else if(p.kind==='fire'){ctx.globalCompositeOperation='lighter'; circle(p.x,p.y,20,'rgba(255,110,30,.25)'); circle(p.x,p.y,12,'rgba(255,140,40,.6)'); ctx.globalCompositeOperation='source-over'; circle(p.x,p.y,8,'#ff8a3e');circle(p.x,p.y,4.5,'#fff0c0');}
     else if(p.kind==='bolt'){circle(p.x,p.y,8,'rgba(170,150,255,.25)');circle(p.x,p.y,4,'#d9ccff');}
     else if(p.kind==='rock'){ ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p.x,p.y+p.r*.9,p.r*.9,p.r*.35,0,0,6.283); ctx.fill(); ctx.save(); ctx.translate(p.x,p.y-p.r*.5); ctx.rotate(T*9); cball(0,0,p.r,p.col,2.2); cball(-p.r*.3,-p.r*.3,p.r*.28,'rgba(255,255,255,.28)',0); ctx.restore(); }
@@ -11662,6 +11662,16 @@ function mmFrame(w,h){ if(!mmFi){ mmFi=new Image(); mmFi.src='img/ui_frame.webp'
 /* ===== 어둠·조명: 낮은 해상도(1/4) 어둠판에 빛 구멍을 뚫어 한 번에 덧그림 — 비용이 아주 작음 ===== */
 const LT={cv:null,x:null,spr:null,warm:null};
 function ltMake(rgb,pk){ const c=document.createElement('canvas'); c.width=c.height=96; const g=c.getContext('2d'), gr=g.createRadialGradient(48,48,0,48,48,48); gr.addColorStop(0,`rgba(${rgb},${pk})`); gr.addColorStop(.4,`rgba(${rgb},${pk*.6})`); gr.addColorStop(.75,`rgba(${rgb},${pk*.2})`); gr.addColorStop(1,`rgba(${rgb},0)`); g.fillStyle=gr; g.fillRect(0,0,96,96); return c; }
+/* ===== 불빛: 어둠판에 구멍을 내고(바닥이 드러남) 그 위에 따뜻한 빛을 얹어요. 그림은 96px 한 장을 늘려 써서 가벼워요 ===== */
+let flits=[], FLW=null;
+function fLit(x,y,r,life,a){ if(flits.length>(G.lowFx?14:40))flits.shift(); flits.push({x,y,r,life,a,t:T,s:Math.random()*6}); }
+function fLitK(l){ const p=(T-l.t)/l.life; return p<0||p>=1?0:l.a*Math.min(1,p*14)*Math.pow(1-p,1.5); }
+function fireLight(){ if(flits.length)flits=flits.filter(l=>T-l.t<l.life&&T>=l.t); if(!FLW)FLW=[ltMake('255,150,64',.62),ltMake('226,70,22',.55)]; const fp=projs.filter(p=>p.kind==='fire'); if(!fp.length&&!flits.length)return;
+  ctx.save(); ctx.globalCompositeOperation='lighter'; const D=(im,x,y,r,a)=>{ if(a<.015)return; ctx.globalAlpha=Math.min(1,a); ctx.drawImage(im,x-r,y-r*.68,r*2,r*1.36); };
+  for(const l of flits){ const k=fLitK(l), p=(T-l.t)/l.life; if(l.pa){ D(FLW[1],l.x,l.y,l.r*(1-.25*p),k*.95*(.9+.1*Math.sin(T*11+l.s))); D(FLW[0],l.x,l.y,l.r*.6,k*k*.4); } else { D(FLW[0],l.x,l.y,l.r,k*.85); D(FLW[1],l.x,l.y,l.r*1.25,k*.4); } }
+  for(const p of fp){ const f=.92+.08*Math.sin(T*23+p.x*.05); D(FLW[0],p.x,p.y+14,92*f,.62); D(FLW[1],p.x,p.y+14,135*f,.34); }
+  ctx.restore(); }
+function fireLight2(){ const fp=projs.filter(p=>p.kind==='fire'); if(!fp.length||!FLW)return; ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.30; for(const p of fp){ const r=64; ctx.drawImage(FLW[0],p.x-r,p.y-r,r*2,r*2); } ctx.restore(); }   /* 스쳐 가는 몬스터·캐릭터에도 빛이 비침 */
 function drawDark(t,pass){   /* 바닥에만 어둠을 덮어요 (몹·플레이어 위 2차 어둠은 발열을 줄이려고 뺐어요) */
   if(!hudOn('light')||!me||VW<=0)return;
   const S=.25, w=Math.max(2,Math.ceil(VW*S)), h=Math.max(2,Math.ceil(VH*S));
@@ -11679,6 +11689,7 @@ function drawDark(t,pass){   /* 바닥에만 어둠을 덮어요 (몹·플레이
     let n=0; for(const m of G.mobs){ if(m.boss&&!m.dead&&n<3){ L(m.x,m.y,230,.8); n++; } }
     n=0; for(const g of ground){ if(g.it.rar>=2&&n<14){ L(g.x,g.y,g.it.rar>=3?130:90,.85); n++; } }
     n=0; for(let i=efx.length-1;i>=0&&n<10;i--){ const e=efx[i]; if(e.k==='glow'){ L(e.x,e.y,e.r*1.4,(1-e.t/e.life)*.9); n++; } }
+    for(const p of projs)if(p.kind==='fire')L(p.x,p.y+14,140,.85); for(const l of flits){ const k=fLitK(l); if(k>.04)L(l.x,l.y,l.r*(l.pa?1.1:1.2),Math.min(.9,k*(l.pa?.7:1))); }
     x.globalAlpha=1; x.globalCompositeOperation='source-over';
     ctx.save(); ctx.setTransform(DPR,0,0,DPR,0,0); ctx.imageSmoothingEnabled=true; ctx.drawImage(LT.cv,0,0,VW,VH);
     if(!me.dead){ const px=(me.x-camX)*ZOOM, py=(me.y-camY)*ZOOM, r=210*ZOOM*fl; ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.22+.04*Math.sin(t*3.1); ctx.drawImage(LT.warm,px-r,py-r,r*2,r*2); }   /* 플레이어 주변 따뜻한 빛 번짐 */
@@ -11699,7 +11710,7 @@ function render0(t){
   { const Z2=ZOOM*(1+(G.zp||0)), cx=camX+vw/2, cy=camY+vh/2;   /* 줌 펀치: 화면 가운데 기준으로 잠깐 커졌다 돌아옴 */
     ctx.setTransform(DPR*Z2,0,0,DPR*Z2,(VW/2-cx*Z2+shx)*DPR,(VH/2-cy*Z2+shy)*DPR); }
   { const em=$('#emg'); em.hidden=!(G.inGame&&G.allMode&&(G.phase==='prep'||G.phase==='wave')); }
-  drawWorld(t); ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,238,215,.13)'; ctx.fillRect(camX-10,camY-10,VW/ZOOM+20,VH/ZOOM+20); ctx.restore(); if(!G.bin)drawLanesWorld(t); drawDark(t,1); drawZones(t); drawFires(t); drawPetFx(t); drawAuras(t); drawPropRest(); necShade(); drawEfx(t,1); drawBossTel(); if(G.gmDeath)drawGmDeath(); if(G.bin||G.biCr)binFloor(); if(G.stg&&G.stg.raid===3)drawLegTel(); cpsFloor(); if(G.legW&&G.legW.length)legWheelDraw(); drawItemsWorld(t);   /* 거인왕 죽음 연출은 아이템보다 아래(몸에 아이템이 가려지지 않게) */
+  drawWorld(t); ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(255,238,215,.13)'; ctx.fillRect(camX-10,camY-10,VW/ZOOM+20,VH/ZOOM+20); ctx.restore(); if(!G.bin)drawLanesWorld(t); drawDark(t,1); fireLight(); drawZones(t); drawFires(t); drawPetFx(t); drawAuras(t); drawPropRest(); necShade(); drawEfx(t,1); drawBossTel(); if(G.gmDeath)drawGmDeath(); if(G.bin||G.biCr)binFloor(); if(G.stg&&G.stg.raid===3)drawLegTel(); cpsFloor(); if(G.legW&&G.legW.length)legWheelDraw(); drawItemsWorld(t);   /* 거인왕 죽음 연출은 아이템보다 아래(몸에 아이템이 가려지지 않게) */
   drawWrecks();   /* 부서진 공성장치 잔해는 몹·캐릭터 아래(바닥)에 */
   if(G.mine)mineDraw(t);   /* 광산 포탈 */
   const actors=[...G.mobs.filter(m=>!m.dead).map(m=>({y:m.y,o:m,f:()=>G.bin&&binHas(m)?binMob(m,t):G.lgp&&G.lgp.m===m?legLeapDraw(m,t):drawMob(m,t)})),{y:me.y,o:me,f:()=>me.pool?poolSink(()=>drawPlayer(me,true,t)):drawPlayer(me,true,t)}];
@@ -11728,7 +11739,7 @@ function render0(t){
   if(ally&&!ally.lobby&&ally.mnv)for(const q of ally.mnv)actors.push({y:q.y,f:()=>drawMinion(q,t)});
   actors.sort((a,b)=>a.y-b.y); { let past=false; const gh=[]; for(const a of actors){ if(a.cas){ past=true; a.f(); continue; } a.f(); if(!past&&G.castle&&a.o&&a.o.x!==undefined&&Math.abs(a.o.x-VX)<CAS_W*.5+8&&a.y>VY-128)gh.push(a); }
     if(gh.length){ ctx.save(); ctx.globalAlpha=.5; for(const a of gh)a.f(); ctx.restore(); } }   /* 성 뒤에 가려진 몹·플레이어는 반투명하게 한 번 더 그려서 보이게 */
-  b10Front(); casAimTagsDraw(); drawProjs(); drawEfx(t); drawAmbient(t); if(PET.on&&PET.fx.length)drawPetFxTop();   /* 레벨업·스킬 이름표는 몹·성 위에 그려서 가려지지 않게 */
+  b10Front(); casAimTagsDraw(); fireLight2(); drawProjs(); drawEfx(t); drawAmbient(t); if(PET.on&&PET.fx.length)drawPetFxTop();   /* 레벨업·스킬 이름표는 몹·성 위에 그려서 가려지지 않게 */
   drawHealFx(t);
   for(const p of parts){ if(p.glow)continue; if(p.puff){ const a=p.t/p.life, rr=p.r*(1+a*p.puff); ctx.globalAlpha=Math.pow(1-a,1.3)*p.pa; ctx.drawImage(puffSpr(),p.x-rr,p.y-rr*.8,rr*2,rr*1.6); continue; } ctx.globalAlpha=1-p.t/p.life; ctx.fillStyle=p.col; ctx.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r);} ctx.globalAlpha=1;
   ctx.globalCompositeOperation='lighter';
@@ -11784,7 +11795,7 @@ function step(now){
     for(let i=projs.length-1;i>=0;i--){const p=projs[i]; p.life-=dt;
       if(p.kind==='hammer'){p.rad=Math.min(185,p.rad+78*dt); p.a+=3.4*dt; p.x=p.cx+Math.cos(p.a)*p.rad; p.y=p.cy+Math.sin(p.a)*p.rad;}
       else {p.x+=p.vx*dt; p.y+=p.vy*dt;}
-      if(p.kind==='fire'&&(p.px===undefined||hyp(p.x-p.px,p.y-p.py)>18)){ if(p.px!==undefined){ mgPathAdd(p.pe||(p.pe=mgPath('fire')),p.x,p.y+16,Math.atan2(p.vy,p.vx)); } p.px=p.x; p.py=p.y; }
+      if(p.kind==='fire'&&(p.px===undefined||hyp(p.x-p.px,p.y-p.py)>18)){ if(p.px!==undefined){ if((p.ln=(p.ln|0)+1)%2){ fLit(p.x,p.y+14,70,1.5,1); flits[flits.length-1].pa=1; } mgPathAdd(p.pe||(p.pe=mgPath('fire')),p.x,p.y+16,Math.atan2(p.vy,p.vx)); } p.px=p.x; p.py=p.y; }
       if(p.trail&&Math.random()<(p.kind==='hammer'?.3:.8)) parts.push({x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:rand(-20,20),vy:rand(-20,20),t:0,life:rand(.2,.4),col:`rgb(${p.trail})`,r:rand(2,4),glow:1,dm:.85});
       if(p.real&&G.props&&G.props.length&&T-(p.pt||0)>.04){ p.pt=T; PFI=p.kind==='fire'?1:0; propHit(p.x,p.y,p.r+7,p.boom||p.kind==='hammer'?SKB:1); PFI=0; }   /* 날아가는 길의 물건 (기본 공격은 1만) */
       let dead=p.life<=0||p.x<0||p.y<0||p.x>WW||p.y>WH;

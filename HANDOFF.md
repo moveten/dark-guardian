@@ -786,3 +786,6 @@ proj ob:1 → orbBolt/orbZ(그림만 포물선, 판정 직선), 맞으면 soulBo
 
 ## v0.8.0.1229 드루이드 곰 공격 모션과 타격감
 사용자 선택 B(내려찍기). MEL.druid_bear(6칸)·druidAtk later(MEL_HIT)·melHit br·melCrk(바닥층 'melcr')·sfx 'mhb'. img: hero_bear_atk3, arc_bear, hit_bear, bear_crack(3종). A(할퀴기)는 넣지 않음. melDraw에 RG(폭주 색) 인자 추가 — 1228에서 빠졌던 것. 근접 기본 공격 3종 모두 끝.
+
+## v0.8.0.1230 화염구 크기 되돌리기와 불빛
+fiFly s 27→17, fBoom 92→70. 불빛: fLit(x,y,r,life,a)·flits·fireLight(바닥)·fireLight2(몹 위)·drawDark 구멍. 유성·아마겟돈에는 아직 안 넣음(사용자 요청은 화염구만).
