@@ -723,3 +723,7 @@
 사용자 선택: 물건 = A(타다가 무너짐), 폭발 = B(불덩이와 연기), 불타는 전장 = A(상징물만; 사용자가 따로 말하지 않아 추천안으로 넣음). 예전 폭발(네온 고리·흰 섬광·대칭)은 "너무 슬롭"이라는 평.
 img/fire_lick.webp = 불길 12동작×3종(80칸, fire_ground에서 밑동만 다듬음), img/fire_boom.webp = 불덩이 12동작×2종(176칸, /tmp/hm/fire2/boom.py). PFI=1인 동안의 propHit만 불을 붙임(skFi, kind:'fire' 투사체·장판). FI_OK = 불붙는 물건, fiDur = 타는 시간(나무 1.9초, 나머지 1.35초), FI_AF = 잔불 3.4초, 그을음 9초. fBoom/fBoomDraw = 폭발, fZone = 유성 자리, BF = 상징물 불 자리. 시험: /tmp/hm/t1209.py
 날아가는 화염구·유성 그림(fx_sorc.png 1·6행 앞 3칸)은 아직 예전 그림.
+
+## v0.8.0.1210 도감과 상점을 첫 화면으로
+사용자 선택: B(왼쪽에 단추 두 개). ≡ 안의 setDex/setShop은 삭제. #hmSd(hDex, hShop). 시험: /tmp/hm/t1210.py, t1210b.py
+마을 아래 나가기 단추: 시안 A(맨 아래 넓은 단추)/B(두 안내 사이 단추) 만들어 보여 줌, 고르기를 기다리는 중. /tmp/hm/apply_tw.py — 맨 아래 건물 이름이 아래 띠에 가려지던 것도 함께 고침(TWF, townLayout).
