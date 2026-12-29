@@ -777,3 +777,6 @@ A안. esHit/esDraw(efx 'eshit'), img/mag_arc.webp. 마력 방벽이 켜져 있�
 
 ## v0.8.0.1226 강령술사 기본 공격은 도깨비불, 혼불은 혼령 해골
 사용자 제안으로 역할 교체. proj nb:1=도깨비불(wispBolt, soulBoom 32 청록), sb:1=해골(necBolt, soulBoom 50 파랑 + soulBack). 공용: soulBoom(x,y,ag,S,c)·mobJolt(m,ag,v)·soulBack. img/soul_{wispf,boom,fire}.webp, nec_wisp.webp. 폐기한 '원혼' 그림은 넣지 않음. 다음 후보: 소환할 때 나오는 네온 고리, 영혼 술사 투사체.
+
+## v0.8.0.1227 포격 영혼 공격을 구슬 포격으로
+proj ob:1 → orbBolt/orbZ(그림만 포물선, 판정 직선), 맞으면 soulBoom 38 청록. img/soul_orb.webp. **소환 장면(네온 고리)은 사용자가 "지금 그대로 바꾸지 마"라고 함 → 다시 제안하지 말 것.**
