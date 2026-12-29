@@ -792,3 +792,6 @@ fiFly s 27→17, fBoom 92→70. 불빛: fLit(x,y,r,life,a)·flits·fireLight(바
 
 ## v0.8.0.1231 강타와 신성 타격 새 연출
 사용자 선택 B. skSmash/skBoom/skCrk/skArc, o._sk=스킬 궤적. img sk_{arc,hit,crack}_{war,pal}. A(땅 가르기·돌덩이)는 안 넣음. 다음: 서리 고리 얼음이 팡 터지게(사용자 요청).
+
+## v0.8.0.1232 서리 고리 얼음이 터지는 연출
+사용자 선택 A(한꺼번에). icBurst/icPuff, img/ice_bits.webp(6모양×4조각). **조각은 ICB_MAX=160 상한 — 풀면 3연속일 때 460ms까지 멈춤.** icBreak 삭제. 다음: 2-1 보스(프로스티아) 죽음=얼음 파편→물로 녹아 흐름(시안 단계).
