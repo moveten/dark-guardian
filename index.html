@@ -400,6 +400,28 @@ body.hud-norank #dmgRank,body.hud-nocombo #combo{display:none!important}
 .skrow:first-of-type{border-top:0}
 .skic{width:34px;height:34px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;font-size:11px;font-weight:700}
 .skrow .skic[data-lv]{position:relative;overflow:visible!important}.skrow .skic[data-lv] img{border-radius:50%}
+/* 시너지 칩·창 */
+.skrow .synchip{cursor:pointer;display:inline-block;margin-left:7px;vertical-align:3px;font:700 11.5px/18px 'Noto Sans KR',sans-serif;color:#9fdc8f;background:#1c2a1a;border:1px solid #4f7a44;border-radius:5px;padding:0 6px;white-space:nowrap}
+#synPop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR',sans-serif;color:#e8dcc4}
+#synPop .box{width:340px;background:#1d1915;border:2px solid #6b5c48;border-radius:10px;box-shadow:0 0 0 3px #0c0a08,0 12px 30px #000;padding:14px 14px 12px}
+#synPop h3{margin:0;display:flex;align-items:center;gap:8px;font-size:17px} #synPop h3 b{margin-left:auto;color:#a89a83;font-size:20px}
+#synPop .ic{display:block;width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid #7a6a52;flex:none;background:#000} #synPop .ic img{width:100%;height:100%;object-fit:cover}
+#synPop .eq{display:flex;align-items:center;justify-content:space-between;margin:12px 0;padding:8px 6px;background:#14110e;border-radius:8px;text-align:center;font-size:11px;color:#a89a83}
+#synPop .eq strong{display:block;font-size:21px;color:#f0e4cc;line-height:1.2} #synPop .eq .g strong{color:#9fdc8f} #synPop .eq .t strong{color:#ffd84a}
+#synPop h4{margin:10px 0 4px;font-size:12.5px;color:#c9b48a;display:flex;justify-content:space-between}
+#synPop .row{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid #312a22;font-size:13px}
+#synPop .nm{flex:1;min-width:0} #synPop .nm small{display:block;font-size:11px;color:#998c78}
+#synPop .pip{display:flex;gap:3px} #synPop .pip i{width:17px;height:9px;border-radius:2px;background:#383128} #synPop .pip i.on{background:#7fbf6c}
+#synPop .v{width:30px;text-align:right;font-weight:700;font-size:16px;color:#9fdc8f} #synPop .v.z{color:#6f6557}
+#synPop .ic .skimg{position:static;inset:auto;width:100%;height:100%}
+#synPop .ic::before{content:none}
+#synPop .box{max-height:96vh;overflow:auto}
+.skrow .skn{display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap}
+.skrow .skn em{margin-left:6px}
+.skrow .skn::after{order:1}
+.skrow .synchip{order:2;margin-left:6px;font-size:11px;padding:0 5px}
+#synPop .x{margin-left:auto;background:none;border:0;color:#a89a83;font-size:20px;padding:4px 6px;cursor:pointer}
+
 .skrow .lvb{background:#1f3a22;color:#7ae08a;border:1px solid #4aa860;border-radius:7px;padding:0 5px;font-weight:700}.skrow .lvb.neg{background:#3a1f1f;color:#ff8a7a;border-color:#a84a4a}   /* 이름 옆 가산 레벨 칩 */
 .skrow .skic[data-lv]::after{content:attr(data-lv);position:absolute;left:50%;bottom:3px;z-index:3;transform:translateX(-50%);background:rgba(14,9,4,.88);border:1.5px solid #e8c25a;color:#ffd84a;font:800 11px/14px 'Noto Sans KR',sans-serif;padding:1px 7px;border-radius:9px;white-space:nowrap}   /* 스킬 아이콘 아래 현재 레벨 배지 (아이콘과 2px 간격) */
 .skn{font-weight:700;font-size:13.5px}
@@ -1990,7 +2012,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1245</div>
+    <div class="ver" id="verT">v0.8.0.1246</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -7882,6 +7904,16 @@ function sellBtn(btn){ const it=selItem&&selItem.it; if(!it||selItem.inv===undef
   sellAskIt=null; sellItem(selItem.inv); }
 function sellItem(i){ const P=selItem&&selItem.store?getStore():me; const it=P.inv[i]; if(!it)return; if(isShard(it)){ sellShard(); return; } sfx('coin'); const v=sellInfo(it).total; P.gold=(P.gold|0)+v; P.inv[i]=null; selItem=null; shopMsg=`${it.name} 판매 +${v}G`; saveSrc(P); uiDirty=true; rerender(); }
 /* PC: 가방·공유보관함 칸에 마우스를 올리면 클릭하지 않아도 아이템 정보가 옆에 떠요 (터치는 그대로 누르면 열림) */
+/* 시너지 창: 직접 + 시너지 + 장비 = 지금 레벨, 받는/주는 시너지 */
+function synFrom(k){ const m=SYN[me.cls]||{}; return Object.keys(m).filter(x=>m[x].includes(k)); }
+function synPop(k){ const old=$('#synPop'); if(old)old.remove(); const from=synFrom(k), to=(SYN[me.cls]||{})[k]||[], pt=x=>me.skills[x]||0, plus=x=>Math.floor(pt(x)/10), syn=synBonus(me,k), b=pt(k), tot=skLv(me,k), n=esc(SKBY[k].n);
+  const ic=x=>`<span class="ic">${skIco(SKBY[x])}</span>`, next=x=>pt(x)>=20?'다 받았어요':`${10-pt(x)%10}포인트 더 찍으면 +1`;
+  let h=`<h3>${ic(k)}${n} 시너지<button type="button" class="x" aria-label="닫기">✕</button></h3>`;
+  h+=tot?`<div class="eq"><div><strong>${b}</strong>직접</div>+<div class="g"><strong>${syn}</strong>시너지</div>+<div><strong>${tot-b-syn}</strong>장비</div>=<div class="t"><strong>Lv ${tot}</strong>지금</div></div>`:`<div class="eq" style="justify-content:center">${b?'지금 낀 무기로는 이 스킬의 효과가 없어요':'아직 배우지 않았어요. 배우면 시너지가 더해져요'}</div>`;
+  h+=`<h4><span>받는 시너지</span><span>+${syn} / 최대 +${from.length*2}</span></h4>`+from.map(x=>`<div class="row">${ic(x)}<div class="nm">${esc(SKBY[x].n)} ${pt(x)}<small>${next(x)}</small></div><div class="pip"><i class="${pt(x)>=10?'on':''}"></i><i class="${pt(x)>=20?'on':''}"></i></div><div class="v ${plus(x)?'':'z'}">+${plus(x)}</div></div>`).join('');
+  if(to.length) h+=`<h4><span>${n}에 ${b} 찍어서 주는 시너지</span></h4>`+to.map(x=>`<div class="row">${ic(x)}<div class="nm">${esc(SKBY[x].n)}</div><div class="v ${plus(k)?'':'z'}">+${plus(k)}</div></div>`).join('');
+  const w=document.createElement('div'); w.id='synPop'; w.innerHTML=`<div class="box" role="dialog" aria-label="${n} 시너지">${h}</div>`;
+  w.onclick=e=>{ if(e.target===w||e.target.closest('.x'))w.remove(); }; document.body.appendChild(w); }
 function hoverHide(){ const t=$('#hoverTip'); if(t)t.hidden=true; }
 function hoverShow(it,el,own){
   let t=$('#hoverTip'); if(!t){ t=document.createElement('div'); t.id='hoverTip'; t.className='htip'; document.body.appendChild(t); }
@@ -8088,11 +8120,12 @@ if(SKM){
     const b=me.skills[s.k]||0, eff=skLv(me,s.k), bonus=eff-b, can=me.skillPts>0&&me.lvl>=s.req&&b<20, lk=me.lvl<s.req, pn=wpPen(me), rc=s.passive?0:synBonus(me,s.k), gv=s.passive?'':(SYN[me.cls][s.k]||[]).map(x=>SKBY[x].n).join(', '), nx=nxHtml(s,b,eff);
     const use=[s.aura?'오라':'',s.cd>=1?`쿨 ${s.k==='roar'&&def2On()?+roarCd(Math.max(1,eff||1)).toFixed(1):s.cd}초`:'',s.mp?`마나 ${mpCost(s,eff||1)}`:''].filter(Boolean).join(', ');
     const more=[b&&bonus?`직접 올린 레벨 ${b}, 추가 ${bonus>0?'+':''}${bonus}${rc?` (시너지 +${rc} 포함)`:''}`:(rc?`받는 시너지 +${rc}`:''),gv?`10레벨마다 ${gv}도 +1 강해져요`:'',lk?'':`레벨 ${s.req}에 열린 스킬`].filter(Boolean).join('<br>');
-    h+=`<div class="skrow ${lk?'lock':''}"><div class="skic${hasSkImg(s)?' img':''}"${b?` data-lv="${b>=20?'MAX':b}"`:''} style="color:${s.el};font-size:24px">${skIco(s)}</div><div class="skb" data-sd="${s.k}" role="button" tabindex="0" aria-label="${esc(s.n)} 자세히 보기"><div class="skn">${esc(s.n)}${b?`<em${bonus<0?' class="neg"':''}>Lv ${b+bonus}</em>`:''}</div><div class="skd">${zt(skdHtml(s.d(Math.max(1,eff||1))))}${use?`, ${use}`:''}</div>${pn&&pn.sk.includes(s.k)?'<div class="zw">대검·전투 도끼를 끼고 있어서 효과가 없어요</div>':''}${s.k==='bulwark'?`<div class="zn">현재 막기 확률 ${me.D.blk}% / ${me.D.blkMax||BLKMAX}%${me.D.blk>=(me.D.blkMax||BLKMAX)?', 최대라 더 올려도 효과 없음':''}</div>`:''}${lk?`<div class="zn">레벨 ${s.req}에 배울 수 있어요</div>`:!b?'<div class="zn">아직 배우지 않았어요</div>':nx?`<div class="zn">${zt(nx.replace('다음Lv : ','다음 레벨: '))}</div>`:''}<div class="sdd" data-sdd="${s.k}" hidden>${more}</div></div>${lk||b>=20?'<span></span>':`<button class="plus" data-sk="${s.k}" ${can?'':'data-off'} aria-label="${esc(s.n)} 올리기">+1</button>`}</div>`;
+    h+=`<div class="skrow ${lk?'lock':''}"><div class="skic${hasSkImg(s)?' img':''}"${b?` data-lv="${b>=20?'MAX':b}"`:''} style="color:${s.el};font-size:24px">${skIco(s)}</div><div class="skb" data-sd="${s.k}" role="button" tabindex="0" aria-label="${esc(s.n)} 자세히 보기"><div class="skn">${esc(s.n)}${b?`<em${bonus<0?' class="neg"':''}>Lv ${b+bonus}</em>`:''}${synFrom(s.k).length?`<button type="button" class="synchip" data-syn="${s.k}">시너지 +${synBonus(me,s.k)} ›</button>`:''}</div><div class="skd">${zt(skdHtml(s.d(Math.max(1,eff||1))))}${use?`, ${use}`:''}</div>${pn&&pn.sk.includes(s.k)?'<div class="zw">대검·전투 도끼를 끼고 있어서 효과가 없어요</div>':''}${s.k==='bulwark'?`<div class="zn">현재 막기 확률 ${me.D.blk}% / ${me.D.blkMax||BLKMAX}%${me.D.blk>=(me.D.blkMax||BLKMAX)?', 최대라 더 올려도 효과 없음':''}</div>`:''}${lk?`<div class="zn">레벨 ${s.req}에 배울 수 있어요</div>`:!b?'<div class="zn">아직 배우지 않았어요</div>':nx?`<div class="zn">${zt(nx.replace('다음Lv : ','다음 레벨: '))}</div>`:''}<div class="sdd" data-sdd="${s.k}" hidden>${more}</div></div>${lk||b>=20?'<span></span>':`<button class="plus" data-sk="${s.k}" ${can?'':'data-off'} aria-label="${esc(s.n)} 올리기">+1</button>`}</div>`;
   }
 }
   const bo=$('#sheetB'); bo.className='sbody stats stx'+(SKM?' sk1':''); bo.innerHTML=h;
   {const r1=bo.querySelector('#rsStat'),r2=bo.querySelector('#rsSk'); if(r1)r1.onclick=()=>askReset('stat'); if(r2)r2.onclick=()=>askReset('sk');}
+  bo.querySelectorAll('[data-syn]').forEach(el=>{ el.onclick=e=>{ e.stopPropagation(); synPop(el.dataset.syn); }; el.onkeydown=e=>e.stopPropagation(); });
   bo.querySelectorAll('[data-pm]').forEach(el=>el.onclick=()=>{ sheetMode=el.dataset.pm; rerender(); bo.scrollTop=0; });
   bo.querySelectorAll('[data-sd]').forEach(el=>{ const k=el.dataset.sd, d=bo.querySelector(`[data-sdd="${k}"]`); if(!d)return; d.hidden=!stOpen.has(k); el.onclick=()=>{ d.hidden=!d.hidden; if(d.hidden)stOpen.delete(k); else stOpen.add(k); }; });
   { const q=bo.querySelector('#stMore'); if(q)q.onclick=()=>{ stAll=!stAll; const y=bo.scrollTop; renderStat(); bo.scrollTop=y; }; }
