@@ -399,9 +399,9 @@ body.hud-norank #dmgRank,body.hud-nocombo #combo{display:none!important}
 .skrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #241c16}
 .skrow:first-of-type{border-top:0}
 .skic{width:34px;height:34px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;font-size:11px;font-weight:700}
-.skrow .skic[data-lv]{position:relative;overflow:visible!important;margin-bottom:20px}.skrow .skic[data-lv] img{border-radius:50%}
+.skrow .skic[data-lv]{position:relative;overflow:visible!important}.skrow .skic[data-lv] img{border-radius:50%}
 .skrow .lvb{background:#1f3a22;color:#7ae08a;border:1px solid #4aa860;border-radius:7px;padding:0 5px;font-weight:700}.skrow .lvb.neg{background:#3a1f1f;color:#ff8a7a;border-color:#a84a4a}   /* 이름 옆 가산 레벨 칩 */
-.skrow .skic[data-lv]::after{content:attr(data-lv);position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);background:#2a2014;border:1.5px solid #e8c25a;color:#ffd84a;font:800 11px/14px 'Noto Sans KR',sans-serif;padding:1px 7px;border-radius:9px;white-space:nowrap}   /* 스킬 아이콘 아래 현재 레벨 배지 (아이콘과 2px 간격) */
+.skrow .skic[data-lv]::after{content:attr(data-lv);position:absolute;left:50%;bottom:3px;z-index:3;transform:translateX(-50%);background:rgba(14,9,4,.88);border:1.5px solid #e8c25a;color:#ffd84a;font:800 11px/14px 'Noto Sans KR',sans-serif;padding:1px 7px;border-radius:9px;white-space:nowrap}   /* 스킬 아이콘 아래 현재 레벨 배지 (아이콘과 2px 간격) */
 .skn{font-weight:700;font-size:13.5px}
 .skd{font-size:12px;color:var(--mute);line-height:1.45}
 .skd .sv,.syn .sv{color:#9fd18b}
@@ -1990,7 +1990,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1244</div>
+    <div class="ver" id="verT">v0.8.0.1245</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -8088,7 +8088,7 @@ if(SKM){
     const b=me.skills[s.k]||0, eff=skLv(me,s.k), bonus=eff-b, can=me.skillPts>0&&me.lvl>=s.req&&b<20, lk=me.lvl<s.req, pn=wpPen(me), rc=s.passive?0:synBonus(me,s.k), gv=s.passive?'':(SYN[me.cls][s.k]||[]).map(x=>SKBY[x].n).join(', '), nx=nxHtml(s,b,eff);
     const use=[s.aura?'오라':'',s.cd>=1?`쿨 ${s.k==='roar'&&def2On()?+roarCd(Math.max(1,eff||1)).toFixed(1):s.cd}초`:'',s.mp?`마나 ${mpCost(s,eff||1)}`:''].filter(Boolean).join(', ');
     const more=[b&&bonus?`직접 올린 레벨 ${b}, 추가 ${bonus>0?'+':''}${bonus}${rc?` (시너지 +${rc} 포함)`:''}`:(rc?`받는 시너지 +${rc}`:''),gv?`10레벨마다 ${gv}도 +1 강해져요`:'',lk?'':`레벨 ${s.req}에 열린 스킬`].filter(Boolean).join('<br>');
-    h+=`<div class="skrow ${lk?'lock':''}"><div class="skic${hasSkImg(s)?' img':''}" style="color:${s.el};font-size:24px">${skIco(s)}</div><div class="skb" data-sd="${s.k}" role="button" tabindex="0" aria-label="${esc(s.n)} 자세히 보기"><div class="skn">${esc(s.n)}${b?`<em${bonus<0?' class="neg"':''}>Lv ${b+bonus}</em>`:''}</div><div class="skd">${zt(skdHtml(s.d(Math.max(1,eff||1))))}${use?`, ${use}`:''}</div>${pn&&pn.sk.includes(s.k)?'<div class="zw">대검·전투 도끼를 끼고 있어서 효과가 없어요</div>':''}${s.k==='bulwark'?`<div class="zn">현재 막기 확률 ${me.D.blk}% / ${me.D.blkMax||BLKMAX}%${me.D.blk>=(me.D.blkMax||BLKMAX)?', 최대라 더 올려도 효과 없음':''}</div>`:''}${lk?`<div class="zn">레벨 ${s.req}에 배울 수 있어요</div>`:!b?'<div class="zn">아직 배우지 않았어요</div>':nx?`<div class="zn">${zt(nx.replace('다음Lv : ','다음 레벨: '))}</div>`:b>=20?'<div class="zn">끝까지 올렸어요</div>':''}<div class="sdd" data-sdd="${s.k}" hidden>${more}</div></div>${lk||b>=20?'<span></span>':`<button class="plus" data-sk="${s.k}" ${can?'':'data-off'} aria-label="${esc(s.n)} 올리기">+1</button>`}</div>`;
+    h+=`<div class="skrow ${lk?'lock':''}"><div class="skic${hasSkImg(s)?' img':''}"${b?` data-lv="${b>=20?'MAX':b}"`:''} style="color:${s.el};font-size:24px">${skIco(s)}</div><div class="skb" data-sd="${s.k}" role="button" tabindex="0" aria-label="${esc(s.n)} 자세히 보기"><div class="skn">${esc(s.n)}${b?`<em${bonus<0?' class="neg"':''}>Lv ${b+bonus}</em>`:''}</div><div class="skd">${zt(skdHtml(s.d(Math.max(1,eff||1))))}${use?`, ${use}`:''}</div>${pn&&pn.sk.includes(s.k)?'<div class="zw">대검·전투 도끼를 끼고 있어서 효과가 없어요</div>':''}${s.k==='bulwark'?`<div class="zn">현재 막기 확률 ${me.D.blk}% / ${me.D.blkMax||BLKMAX}%${me.D.blk>=(me.D.blkMax||BLKMAX)?', 최대라 더 올려도 효과 없음':''}</div>`:''}${lk?`<div class="zn">레벨 ${s.req}에 배울 수 있어요</div>`:!b?'<div class="zn">아직 배우지 않았어요</div>':nx?`<div class="zn">${zt(nx.replace('다음Lv : ','다음 레벨: '))}</div>`:''}<div class="sdd" data-sdd="${s.k}" hidden>${more}</div></div>${lk||b>=20?'<span></span>':`<button class="plus" data-sk="${s.k}" ${can?'':'data-off'} aria-label="${esc(s.n)} 올리기">+1</button>`}</div>`;
   }
 }
   const bo=$('#sheetB'); bo.className='sbody stats stx'+(SKM?' sk1':''); bo.innerHTML=h;
