@@ -2014,7 +2014,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1253</div>
+    <div class="ver" id="verT">v0.8.0.1254</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -10509,15 +10509,20 @@ function tpGo(o,tx,ty){ efx.push({k:'mgrift',x:o.x,y:o.y,t:0,d:0,life:.42,f:0});
 const icR=(i,k)=>{ const v=Math.sin(i*127.1+k*311.7)*43758.5453; return v-Math.floor(v); };
 /* 얼음 조각: 밑동을 땅에 묻고 lean만큼 기울여 세워요 (0..1 g=솟은 정도) */
 function icSpike(x,y,h,v,lean,a,g){ const im=uiIm('ice_shard.webp'); if(!im||h<4||g<=0||a<=0)return; const w=h*.6, gg=Math.min(1,g), fl=lean<0; ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); if(fl)ctx.scale(-1,1); ctx.save(); ctx.rotate(Math.abs(lean)*.8); if(g>1)ctx.scale(1,g); ctx.drawImage(im,v*96,0,96,146*gg,-w/2,-h*.9*gg,w,h*.912*gg); ctx.restore(); ctx.drawImage(im,v*96,162,96,36,-w/2,-w*.21,w,w*.375); ctx.restore(); ctx.globalAlpha=1; }
-/* 얼음이 팡 터짐: 뾰족한 금을 따라 셋으로 나뉜 조각(ice_splint)이 사방으로 세게 튀고, 바닥에 떨어져 녹아요. tb=터진 뒤 지난 시간(초) */
+/* 얼음이 팡 터짐: 들쭉날쭉한 금을 따라 여덟으로 깨진 조각(ice_splint2)이 사방으로 세게 튀고, 바닥에 떨어져 녹아요. tb=터진 뒤 지난 시간(초) */
 const ICB_T=.72, ICB_MAX=160; let icbN=0, icbT=-1;   /* 한 화면에 그리는 조각 수 상한 */
-const ICS=[[[6,103],[2,58],[-2,21]],[[10,71],[-2,33],[2,17]],[[0,92],[4,50],[2,22]],[[16,53],[-1,21],[0,12]],[[6,106],[4,62],[2,24]],[[3,39],[-3,22],[0,11]]];
-function icBlast(x,y,h,v,lean,tb,sd,cnt){ const im=uiIm('ice_splint.webp'); if(!im||tb<0)return; const k=h*.912/146, fl=lean<0?-1:1, rot=lean*.8, c=Math.cos(rot), n=Math.sin(rot), lo=G.lowFx; if(icbT!==T){ icbT=T; icbN=0; }
-  for(let m=0;m<(lo?2:cnt);m++){ if(icbN>=(lo?80:230))break; const j=m%3, [ox,oy]=ICS[v][j], X0=ox*k*fl, Z0=oy*k, sx=X0*c+Z0*n, sz=Z0*c-X0*n, r1=icR(sd+m,1), r2=icR(sd+m,2), r3=icR(sd+m,3), r4=icR(sd+m*5+1,7);
-    const L=.46+r4*.2; if(tb>=L)continue; const a=(m+r1)*1.0472+sd, sp=300+420*r2, d=(1-Math.exp(-tb*5.5))/5.5*sp*1.35, g=1500, vz=120+460*r3, T1=(vz+Math.sqrt(vz*vz+2*g*Math.max(4,sz)))/g, u=Math.min(tb,T1), z=Math.max(0,sz+vz*u-g*u*u/2);
+const ICS=[[[6,96],[4,16],[-2,39],[8,119],[0,68],[-7,10],[6,79],[8,56]],[[14,74],[-6,18],[4,31],[-3,47],[14,7],[6,63],[8,49],[4,10]],[[0,45],[2,112],[2,22],[2,7],[2,84],[0,65],[8,31],[2,103]],[[6,30],[23,62],[-3,5],[-2,21],[6,44],[-12,8],[10,10],[18,49]],[[5,45],[10,105],[-6,8],[4,75],[9,16],[-4,31],[14,137],[11,125]],[[-6,18],[9,3],[5,12],[5,47],[-4,3],[0,34],[1,18],[-7,8]]];
+function icBlast(x,y,h,v,lean,tb,sd,cnt){ const im=uiIm('ice_splint2.webp'); if(!im||tb<0)return; const k=h*.912/146, fl=lean<0?-1:1, rot=lean*.8, c=Math.cos(rot), n=Math.sin(rot), lo=G.lowFx; if(icbT!==T){ icbT=T; icbN=0; }
+  for(let m=0,M=lo?4:Math.round(cnt*2.5);m<M;m++){ if(icbN>=(lo?140:480))break; const j=m%8, [ox,oy]=ICS[v][j], X0=ox*k*fl, Z0=oy*k, sx=X0*c+Z0*n, sz=Z0*c-X0*n, r1=icR(sd+m,1), r2=icR(sd+m,2), r3=icR(sd+m,3), r4=icR(sd+m*5+1,7);
+    const L=(.46+r4*.2)*.85; if(tb>=L)continue; const a=(m+r1)*1.0472+sd, sp=300+420*r2, d=(1-Math.exp(-tb*5.5))/5.5*sp*1.35, g=2100, vz=120+460*r3, T1=(vz+Math.sqrt(vz*vz+2*g*Math.max(4,sz)))/g, u=Math.min(tb,T1), z=Math.max(0,sz+vz*u-g*u*u/2);
     const X=x+sx+Math.cos(a)*d, Y=y+Math.sin(a)*d*.72-z, al=Math.min(1,(L-tb)*6); if(X<camX-40||X>camX+VW/ZOOM+40||Y<camY-40||Y>camY+VH/ZOOM+40)continue; icbN++;
-    const sc=(m<3?1.35:.8), ang=tb<T1?rot+(r1-.5)*40*tb+a*Math.min(1,tb*9):a+1.5708+(r2-.5);
-    ctx.save(); ctx.globalAlpha=al; ctx.translate(X,Y); ctx.rotate(ang); ctx.scale(fl*sc,sc); ctx.drawImage(im,j*72,v*96,72,96,-36*k,-48*k,72*k,96*k); ctx.restore(); } ctx.globalAlpha=1; }
+    const sc=(m<8?1.2:.8), ang=tb<T1?rot+(r1-.5)*9*tb+a*Math.min(1,tb*9):a+1.5708+(r2-.5);
+    ctx.save(); ctx.globalAlpha=al; ctx.translate(X,Y); ctx.rotate(ang); ctx.scale(fl*sc,sc); ctx.drawImage(im,j*56,v*64,56,64,-28*k,-32*k,56*k,64*k); ctx.restore(); }
+  if(tb<.45){ const q=tb/.45, n=lo?1:2; ctx.save(); for(let i=0;i<n;i++){ const a=sd+i*1.9, d=q*70*(.5+icR(sd+i,5)), R=(14+30*q)*(.7+icR(sd+i,6)*.6); ctx.globalAlpha=(1-q)*.2; ctx.drawImage(icePuff(),x+Math.cos(a)*d-R,y-h*.35+Math.sin(a)*d*.6-R*.75-q*14,R*2,R*1.5); } ctx.restore(); }
+  if(tb<.6&&!lo){ ctx.save(); ctx.strokeStyle='#eafaff'; ctx.lineWidth=1.3; ctx.globalAlpha=Math.min(1,(.6-tb)*3); ctx.beginPath(); for(let i=0;i<9;i++){ const a=sd*3+i*2.4, sp=120+260*icR(sd+i,8), d=(1-Math.exp(-tb*4.5))/4.5*sp, X=x+Math.cos(a)*d, Y=y-h*.4+Math.sin(a)*d*.6+420*tb*tb-60*tb*icR(sd+i,9)*4; ctx.moveTo(X,Y); ctx.lineTo(X-Math.cos(a)*(5*(1-tb)),Y-Math.sin(a)*3-2); } ctx.stroke(); ctx.restore(); }
+  ctx.globalAlpha=1; }
+let icPuffC=null;
+function icePuff(){ if(icPuffC)return icPuffC; const c=icPuffC=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); for(let i=0;i<14;i++){ const x=32+Math.cos(i*2.4)*(6+i), y=32+Math.sin(i*2.4)*(5+i*.7), R=9+(i*7)%8, r=g.createRadialGradient(x,y,0,x,y,R); r.addColorStop(0,'rgba(232,247,255,.5)'); r.addColorStop(1,'rgba(190,225,245,0)'); g.fillStyle=r; g.fillRect(x-R,y-R,R*2,R*2); } return c; }
 function icDrift(A,cx,cy,R,t,a,n,s){ if(a<=0)return; const im=uiIm('ice_mist.webp'); if(!im)return; for(let i=0;i<n;i++){ const f=(t*(.42+.3*icR(i+s,1))+icR(i+s,2))%1, yy=(icR(i+s,3)*2-1)*.86, hw=Math.sqrt(1-yy*yy)*R, x=cx+hw*(1.05-2.1*f), y=cy+yy*R+f*16, L=R*(.8+.5*icR(i+s,4)); A.push({y:y+2,f:()=>{ ctx.save(); ctx.globalAlpha=a*.5*Math.sin(f*3.1416); ctx.translate(x,y); ctx.rotate(-.10); ctx.drawImage(im,(i&1)*128,20,128,88,-L/2,-R*.055,L,R*.11); ctx.restore(); }}); } }
 function icGround(x,y,r,a,rot){ const im=uiIm('ice_ground.webp'); if(!im||a<=0)return; ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(rot); ctx.drawImage(im,-r*1.2,-r*1.2,r*2.4,r*2.4); ctx.restore(); }
 function icShard(x,y,n,v){ for(let i=0;i<n;i++){ const a=rand(0,6.283),s=rand(.35,1)*v; parts.push({x,y:y-rand(2,16),vx:Math.cos(a)*s,vy:Math.sin(a)*s*.55-rand(40,130),g:420,dm:.97,t:0,life:rand(.35,.7),col:['#cfe8f4','#8fb9d4','#5d8bb0'][i%3],r:rand(1.4,3)}); } }
