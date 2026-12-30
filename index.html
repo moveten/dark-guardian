@@ -2014,7 +2014,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1247</div>
+    <div class="ver" id="verT">v0.8.0.1248</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5229,7 +5229,7 @@ function recalc(){me.D=derive(me); me.hp=Math.min(me.hp??me.D.maxHp,me.D.maxHp);
 function spawnMe(){
   me.x=VX+rand(-30,30); me.y=VY+VR+30; me.dead=false; me.stun=me.slowP=me.poison=me.sil=me.fear=0; me.respawn=0; me.cds={}; me.buffs={}; me.aura=me.aura&&SKBY[me.aura]&&SKBY[me.aura].aura&&skLv(me,me.aura)?me.aura:0;
   me.face=-Math.PI/2; me.swing=0; me.atkCd=0; me.pot=3; me.leap=null; me.pickT=null;
-  me.form=''; me.spirit=null; me.formLock=0; me.D=derive(me); me.hp=me.D.maxHp; me.mp=me.D.maxMp; autoSummon(); if(me.cls==='druid'){ crackImg(); sprGet('hero_druid_bear_roar'); } if(me.cls==='necro')uiIm('mn_dragon_sheet.webp'); if(me.cls==='necro')for(const k of ['guard','caster','colossus','dragon','fusion']){ sprGet('mn_'+k); sprGet('mn_'+k+'_atk'); } if(me.cls==='druid'){ for(const k of ['papa','mama','baby']){ sprGet('mn_'+k); sprGet('mn_'+k+'_atk'); sprGet('mn_'+k+'_walk'); } sprGet('spirit_druid'); }
+  me.form=''; me.spirit=null; me.formLock=0; me.D=derive(me); me.hp=me.D.maxHp; me.mp=me.D.maxMp; autoSummon(); if(me.cls==='war'){ uiIm('hero_war_side1.webp'); uiIm('arc_war_up1.webp'); } if(me.cls==='druid'){ crackImg(); sprGet('hero_druid_bear_roar'); } if(me.cls==='necro')uiIm('mn_dragon_sheet.webp'); if(me.cls==='necro')for(const k of ['guard','caster','colossus','dragon','fusion']){ sprGet('mn_'+k); sprGet('mn_'+k+'_atk'); } if(me.cls==='druid'){ for(const k of ['papa','mama','baby']){ sprGet('mn_'+k); sprGet('mn_'+k+'_atk'); sprGet('mn_'+k+'_walk'); } sprGet('spirit_druid'); }
 }
 function zealMul(){const l=me.cls==='pal'?skLv(me,'zeal'):0; return l?{d:1+(15+5*l)/100,t:1+(10+4*l)/100}:{d:1,t:1};}
 const PPR_MB=['shout','berserk','rage','fury'];   /* (현재 buffMul은 묶음 계산을 직접 해요) */   /* 곱연산 버프: 전투 함성 · 광폭화 · 광전사 폭주 · 광란 (+ 영혼 정령) */
@@ -10919,14 +10919,28 @@ const MEL={war:{n:7,k:.7197,H:553,ft:.996,sc:1.23,src:'hero_war_atk3',arc:'arc_w
 function melIm(k){ const a=uiIm(k+'.webp'); return a&&a.width?a:null; }
 /* 맞는 순간 멈칫(역경직): 닿은 자세로 잠깐 멈췄다가, 늦어진 만큼 빨리 되돌아와서 공격 간격은 그대로예요 */
 function melP(o,ap){ const h=o._hz, el=ap*.36; if(!h||h.a0!==o._a0||el<=MEL_HIT)return ap; if(el<MEL_HIT+h.d)return .285; return Math.min(1,(MEL_HIT+(el-MEL_HIT-h.d)*(.26/(.26-h.d)))/.36); }
-function melDraw(o,M,A,x,y,hh,RG,t){ const im=melIm(M.src), ar=melIm(M.arc); if(!im)return false; const L=M.dn; let i=0; { const p0=melP(o,A.ap); while(i<L.length-1&&p0>=L[i][1])i++; } const [f,,a]=L[i], p=melP(o,A.ap), hz=o===me&&o._hz&&T<o._hz.t+o._hz.d&&T>=o._hz.t, ah=hh*M.sc*M.H/420, G=y+16+(hh*.12+ah*(1-M.ft)-ah*.12), cw=im.width/M.n, sq=p>.31&&p<.46?Math.sin((p-.31)/.15*3.1416):0, e={flip:A.flip,fx:hz?Math.sin(T*140)*1.1:0,sx:1+.035*sq,sy:1-.04*sq};
+/* 전사 기본 공격 3연타: 내려베기 → 옆베기 → 올려베기 (1.3초 넘게 쉬면 내려베기부터) */
+const cmbKind=o=>o.cls==='war'?['down','side','up'][(o._cb|0)%3]:'down';
+function cmbDraw(o,M,A,x,y,hh,RG,t,K){ const im=melIm(M.src), au=melIm('arc_war_up1'), sh=melIm('hero_war_side1'); if(!im||!au||!sh)return false;
+  const p=melP(o,A.ap), ah=hh*M.sc*M.H/420, G=y+16+(hh*.12+ah*(1-M.ft)-ah*.12), cw=im.width/M.n, fl=A.flip;
+  if(K==='up'){ const L=[[.08,5,-1],[.19,4,-1],[.27,4,4],[.34,3,3],[.44,3,2],[.56,2,1],[.72,1,-1],[1,0,-1]]; let i=0; while(i<L.length-1&&p>=L[i][0])i++; const [,f,a]=L[i];   /* 내려친 자세에서 거꾸로 들어올려요 */
+    const k=Math.sin(Math.max(0,Math.min(1,(p-.2)/.3))*3.14), e={flip:fl,fx:-k*2,rot:-k*.1,sx:1,sy:1+.04*k};
+    sprDraw(im,x,G,ah,o.face,{...e,tint:RG,fr:[f*cw,cw,im.height]}); if(a>=0){ const w=au.width/5; sprDraw(au,x,G,ah,o.face,{...e,fr:[a*w,w,au.height]}); } return true; }
+  const w=sh.width/6, f=p<.1?0:p<.17?1:p<.24?2:p<.52?3:p<.68?4:p<.9?5:0, lg=p<.9?Math.sin(Math.max(0,Math.min(1,(p-.2)/.6))*3.1416):0, rest=p>=.9, img=rest?im:sh, fr=rest?[0,cw,im.height]:[f*w,w,sh.height];
+  const trail=back=>{ if(p<.19||p>.66)return; const q=Math.min(1,(p-.19)/.11), al=p<.48?1:1-(p-.48)/.18, R=ah*.56, a0=3.35, a1=a0-q*3.75, tail=Math.min(a0,a1+2.3),
+      A0=back?Math.min(tail,6.3):Math.min(tail,3.1416), A1=back?Math.max(a1,3.1416):Math.max(a1,-.45); if(A0<=A1)return;   /* 뒤쪽 반은 몸 뒤에, 앞쪽 반은 몸 앞에 */
+    ctx.save(); ctx.translate(x+fl*lg*8,G-ah*.215); ctx.scale(fl,.36);
+    for(let j=0;j<18;j++){ const u0=A0+(A1-A0)*j/18, u1=A0+(A1-A0)*(j+1.15)/18, k=(j+1)/18, th=R*.4*k; ctx.globalAlpha=al*Math.pow(k,1.3)*.9; ctx.fillStyle=k>.8?'#fff3d6':'#d8cbb0'; ctx.beginPath(); ctx.arc(0,0,R,u0,u1,true); ctx.arc(0,0,R-th,u1,u0,false); ctx.closePath(); ctx.fill(); }
+    ctx.restore(); };
+  trail(true); sprDraw(img,x,G,ah,o.face,{flip:fl,fx:lg*8,tint:RG,fr}); trail(false); return true; }
+function melDraw(o,M,A,x,y,hh,RG,t){ { const K=cmbKind(o); if(K!=='down'&&!(o._sk&&T-o._sk<.42)&&cmbDraw(o,M,A,x,y,hh,RG,t,K))return true; } const im=melIm(M.src), ar=melIm(M.arc); if(!im)return false; const L=M.dn; let i=0; { const p0=melP(o,A.ap); while(i<L.length-1&&p0>=L[i][1])i++; } const [f,,a]=L[i], p=melP(o,A.ap), hz=o===me&&o._hz&&T<o._hz.t+o._hz.d&&T>=o._hz.t, ah=hh*M.sc*M.H/420, G=y+16+(hh*.12+ah*(1-M.ft)-ah*.12), cw=im.width/M.n, sq=p>.31&&p<.46?Math.sin((p-.31)/.15*3.1416):0, e={flip:A.flip,fx:hz?Math.sin(T*140)*1.1:0,sx:1+.035*sq,sy:1-.04*sq};
   sprDraw(im,x,G,ah,o.face,{...e,tint:RG,fr:[f*cw,cw,im.height]}); if(a>=0&&o._sk&&T-o._sk<.42){ if(RG)ctx.shadowBlur=0; skArc(o,M,ah,x,G,A.flip,a); } else if(ar&&a>=0){ if(RG)ctx.shadowBlur=0; const w=ar.width/5; sprDraw(ar,x,G,ah,o.face,{...e,fr:[a*w,w,ar.height]}); } return true; }
 /* 맞은 자리: 때린 방향으로 튀는 불꽃 + 멈칫 + 화면 밀림 */
-function melHit(o,m,ang){ if(!m)return; const br=o.cls==='druid', w=o.cls==='war', L=Math.cos(ang)<0?-1:1, a=L>0?.55:3.1416-.55, cr=m.sq>=.13, d=(br?.1:.085)*(cr?1.35:1), cx=m.x-L*m.r*.45, cy=m.y-m.r*.45; m.flash=.045; o._hz={t:T,d,a0:o._a0}; m.fz=T+d; m.jk={a:ang,t:T+d,v:w?17:br?25:21}; efx.push({k:'melimp',x:cx,y:cy,a,w,br,S:(br?1.75:1.3)*(cr?1.25:1),t:0,life:(br?.3:.24)+d,d}); sfx(w?'mhw':br?'mhb':'mhp');
+function melHit(o,m,ang){ if(!m)return; const br=o.cls==='druid', w=o.cls==='war', L=Math.cos(ang)<0?-1:1, K=cmbKind(o), tl=K==='up'?-.6:K==='side'?0:.55, a=L>0?tl:3.1416-tl, cr=m.sq>=.13, d=(br?.1:.085)*(cr?1.35:1), cx=m.x-L*m.r*.45, cy=m.y-m.r*.45; m.flash=.045; o._hz={t:T,d,a0:o._a0}; m.fz=T+d; m.jk={a:ang,t:T+d,v:w?17:br?25:21}; efx.push({k:'melimp',x:cx,y:cy,a,up:K==='up',w,br,S:(br?1.75:1.3)*(cr?1.25:1),t:0,life:(br?.3:.24)+d,d}); sfx(w?'mhw':br?'mhb':'mhp');
   if(br){ const gx=m.x, gy=m.y+m.r*.75; efx.push({k:'melcr',x:gx,y:gy,v:Math.random()*3|0,t:0,life:.9,R:cr?112:96}); mgCast({x:gx,y:gy-17}); }
   const C=w?['#ffd9a0','#c8642c','#6e1f14']:br?['#8a7458','#5c4a38','#3a2f26']:['#efe2bd','#a8946a','#6d5d48']; for(let i=0,n=G.lowFx?4:14;i<n;i++){ const q=a+rand(-.75,.75), v=rand(90,380); later(d*.5,()=>parts.push({x:cx+rand(-5,5),y:cy+rand(-6,6),vx:Math.cos(q)*v,vy:Math.sin(q)*v*.75-rand(20,90),g:640,dm:.965,t:0,life:rand(.18,.5),col:C[i%3],r:rand(1,2.9)})); }
   G.shd=[Math.cos(a),Math.sin(a)]; G.shdT=T+.14; G.shake=Math.max(G.shake,br?.55:.36); G.zp=Math.max(G.zp||0,br?.022:.014); vib(8); if(!w&&!br)mgCast({x:m.x,y:m.y+m.r*.5-14},1); }
-function melImp(e){ const im=uiIm(e.sk?'sk_hit_'+e.sk+'.webp':e.br?'hit_bear.webp':e.w?'hit_war.webp':'hit_pal.webp'); if(!im)return; const t=e.t, f=t<e.d*.8?0:Math.min(3,1+((t-e.d*.8)/(e.life-e.d*.8)*3|0)), W=128*e.S, h=96*e.S; ctx.save(); ctx.translate(e.x,e.y); ctx.rotate(e.a); if(Math.cos(e.a)<0)ctx.scale(1,-1); ctx.drawImage(im,f*200,0,200,150,-W*.39,-h/2,W,h); ctx.restore(); }
+function melImp(e){ const im=uiIm(e.sk?'sk_hit_'+e.sk+'.webp':e.br?'hit_bear.webp':e.w?'hit_war.webp':'hit_pal.webp'); if(!im)return; const t=e.t, f=t<e.d*.8?0:Math.min(3,1+((t-e.d*.8)/(e.life-e.d*.8)*3|0)), W=128*e.S, h=96*e.S; ctx.save(); ctx.translate(e.x,e.y); ctx.rotate(e.a); if((Math.cos(e.a)<0)!==!!e.up)ctx.scale(1,-1); ctx.drawImage(im,f*200,0,200,150,-W*.39,-h/2,W,h); ctx.restore(); }
 function melCrk(e){ const im=uiIm('bear_crack.webp'); if(!im)return; const p=e.t/e.life, D=e.R*2*(.7+.3*Math.min(1,p*9)); ctx.save(); ctx.globalAlpha=Math.min(1,p*14)*(1-Math.max(0,(p-.45)/.55)); ctx.drawImage(im,e.v*240,0,240,130,e.x-D/2,e.y-D*.27,D,D*.542); ctx.restore(); }
 /* ===== 강타(전사)·신성 타격(팔라딘) ===== 무기가 닿는 순간(MEL_HIT)에 피해와 연출이 함께 들어가요. 범위는 그대로 */
 function skSmash(o,key,real,ang,dx,dy,lv,tgt,rs){ const w=key==='bash', L=dx<0?-1:1; o._sk=T;
@@ -10953,7 +10967,7 @@ function heroAnim(o,t,melee,wk){ wk=wk===undefined?1:wk;  /* wk: 걷기 시트�
   let dist=Math.hypot(dxm,dym); if(dist>40)dist=0;
   const bk=dist>0&&dxm*Math.cos(o.face||0)<-.3*dist?-1:1;   /* 보는 쪽과 반대로 이동(뒷걸음) → 걷기 그림을 거꾸로 재생 */
   o._wp=(o._wp||0)+Math.min(dist,9)*.2*bk; const kw=1-Math.exp(-dt*12); o._wa=(o._wa||0)+(((dist/dt)>14?1:0)-(o._wa||0))*kw;
-  const sw=o.swing||0; if(sw>(o._ps||0)+.001)o._a0=t; o._ps=sw;
+  const sw=o.swing||0; if(sw>(o._ps||0)+.001){ o._cb=(o._a0!==undefined&&t-o._a0<1.3)?(o._cb|0)+1:0; o._a0=t; } o._ps=sw;
   const ap=o._a0===undefined?9:(t-o._a0)/.36, c=atkCurve(ap), wa=o._wa, wp=o._wp;
   /* 좌우 반전: 즉시 반전 + 짧은 눌림 */
   const TF=turnFlip(o,t,Math.cos(o.face||0),(o.swing>0||o.faceT>0)?.03:.2), flip=TF.flip, tk=TF.k;
