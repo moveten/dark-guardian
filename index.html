@@ -1657,6 +1657,10 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   /* 스테이지: 가운데 글자, 좌우 화살표 */
   #sTitle .bstk{margin-top:8px;width:calc(100% + 16px);max-width:none;margin-inline:-8px}
   #sTitle .bstk::before,#sTitle .bstk::after{content:"";position:absolute;z-index:5;top:50%;width:13px;height:13px;margin-top:-7px;border:solid #b3a68f;border-width:2px 0 0 2px;pointer-events:none}#sTitle .bstk::before{left:20px;transform:rotate(-45deg)}#sTitle .bstk::after{right:20px;transform:rotate(135deg)}
+#sTitle .bstk .sarr{position:absolute;z-index:4;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;box-sizing:border-box;border:2px solid #ffe296;background:rgba(190,140,50,.62);box-shadow:0 0 16px 3px rgba(255,190,70,.6);pointer-events:none;animation:sarrIn .12s ease-out}
+#sTitle .bstk .sarr.l{left:0}#sTitle .bstk .sarr.r{right:0}#sTitle .bstk.dg .sarr{display:none}
+#sTitle .bstk.pl::before,#sTitle .bstk.pr::after{border-color:#fff4cd;border-width:3px 0 0 3px}
+@keyframes sarrIn{from{transform:scale(.6);opacity:0}}
   #sTitle .bstk .ban{min-height:0;background:none;clip-path:none;overflow:visible}#sTitle .bstk .ban::after,#sTitle .bstk .ban::before{display:none}
   #sTitle .bstk .ban.bk{transform:translate3d(var(--tx,calc(var(--s,1)*70%*(1 - var(--k,0)))),0,0);opacity:var(--k,0)}
   #sTitle .ban>img,#sTitle .ban .tri{display:none}
@@ -1746,6 +1750,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   #enArt.trio .bo{width:44%;left:-4%;top:34%}#enArt.trio .bo:nth-child(2){left:12%;width:60%;top:10%}#enArt.trio .bo:nth-child(3){left:58%}#enArt.trio.l .bo:nth-child(2){left:20%}
   #enArt .sh{z-index:3;left:calc(50% - 40px);width:210px;bottom:4%;height:24px;background:radial-gradient(closest-side,#000d,#0000)}#enArt.l .sh{left:calc(50% - 130px);width:260px}
   #enArt .he{z-index:3;left:calc(50% - 40px);width:210px;height:72%;bottom:7%;filter:drop-shadow(0 0 12px #000)}
+#enArt.w .he{left:calc(50% - 78px);width:268px;height:88%;bottom:5%}#enArt.w .sh{left:calc(50% - 70px);width:250px}
   #enArt .hd{z-index:3;left:50%;height:min(42%,150px);aspect-ratio:560/205;bottom:6%;transform:translateX(-41%);background-size:300% 100%;background-position:100% 0;filter:drop-shadow(0 0 10px #000)}
   #sEnd .endtitle{font-size:32px;line-height:1.25;margin:0;letter-spacing:.02em;text-shadow:0 2px 6px #000;position:relative;z-index:4}#sEnd.win .endtitle{color:#efe4cf!important}
   #sEnd .sub{font-size:14px;line-height:1.45;color:#c9b48c;margin:2px 0 0;padding:0 24px;text-align:center;word-break:keep-all;text-wrap:balance}
@@ -2024,7 +2029,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1272</div>
+    <div class="ver" id="verT">v0.8.0.1273</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5168,7 +5173,7 @@ function killMob(m){
   if(m.gmb)gmDeathStart(m);   /* 거인왕: 천천히 쓰러져 절벽 아래로 가라앉는 연출 */
   if(m.rk==='cas'&&m._cdr)casDeathStart(m);   /* 수문장: 비틀거리다 한쪽 무릎을 꿇고 서서히 잿빛으로 */
   if(m.boss){ { const c=G.castle; if(c){ if(G.phase==='lose'&&!G.endShown&&c.hp<=0){ c.hp=Math.max(1,Math.round(c.max*.02)); G.lostCastle=false; G.lostBoss=false; announce('🏰 성이 간신히 버텼어요!','#9fe08a'); } c.inv=true; } }   /* 우두머리를 쓰러뜨린 순간 성도 무적 (그 직전 1.5초 안에 성이 무너졌어도 처치가 우선) */
-    G.phase='clear'; if(!me.dead)voice('win'); G.clearT=CLEAR_T; me.god=Math.max(me.god||0,CLEAR_T+5); me.poison=0; if(!me.dead)addNum(me.x,me.y-50,'🛡️ 무적','#9fd0ff',true); for(const o of G.mobs) if(o!==m)o.dead=true; if(G.dy)G.dyBan=1; else clearBan(); if(G.gobRoll&&G.mode!=='guest')later(1.3,()=>{ if(G.inGame&&G.phase==='clear')gobSpawn(); }); }
+    G.phase='clear'; (new Image()).src=`img/win_${me.cls}.webp`; if(!me.dead)voice('win'); G.clearT=CLEAR_T; me.god=Math.max(me.god||0,CLEAR_T+5); me.poison=0; if(!me.dead)addNum(me.x,me.y-50,'🛡️ 무적','#9fd0ff',true); for(const o of G.mobs) if(o!==m)o.dead=true; if(G.dy)G.dyBan=1; else clearBan(); if(G.gobRoll&&G.mode!=='guest')later(1.3,()=>{ if(G.inGame&&G.phase==='clear')gobSpawn(); }); }
 }
 
 /* ================= KILL / LOOT / XP ================= */
@@ -8806,7 +8811,11 @@ $('#cChips').onclick=e=>{ if(e.target.closest('#cDex')){ sfx('ui'); openTitleShe
       if(ch){ ban.dataset.k=selId+'|'+selStage+'|'+Math.min(STAGES.length,ch.clear|0)+'|'+(ch.eq?Object.values(ch.eq).map(x=>x?x.id+':'+(x.ilvl|0):'').join(','):''); }
       kk(0,0); ban.classList.remove('to-n','to-p'); renderStagePanel(); busy=false; }; tm=setTimeout(pend,DUR+20); };
   /* 세로 화면의 좌우 화살표(‹ ›)를 누르면 한 칸씩 넘어가요 */
-  ban.addEventListener('click',e=>{ if(Date.now()<swipeLock||busy||!matchMedia('(orientation:portrait)').matches)return; const r=ban.getBoundingClientRect(), x=e.clientX-r.left, d=x<64?-1:x>r.width-64?1:0; if(!d)return; e.stopPropagation(); if(!can(d)){ toast(d>0?'🔒 이 스테이지를 먼저 깨야 해요':'첫 스테이지예요','#e0a060'); return; } selStage+=d; lsSet('dkdef2.stage',String(selStage)); sfx('ui'); renderStagePanel(); },true);
+  ban.addEventListener('click',e=>{ if(Date.now()<swipeLock||busy||!matchMedia('(orientation:portrait)').matches)return; const r=ban.getBoundingClientRect(), x=e.clientX-r.left, d=x<64?-1:x>r.width-64?1:0; if(!d)return; e.stopPropagation(); if(!can(d)){ toast(d>0?'🔒 이 스테이지를 먼저 깨야 해요':'첫 스테이지예요','#e0a060'); return; } selStage+=d; lsSet('dkdef2.stage',String(selStage)); sfx('ui'); renderStagePanel(); const nc=cu(); if(nc&&nc.animate)nc.animate([{transform:`translateX(${d*28}px)`,opacity:.25},{transform:'none',opacity:1}],{duration:220,easing:ease}); },true);
+  /* 화살표 눌림 표시: 손가락이 닿으면 금빛 원이 켜지고 화살표가 밝아져요 */
+  let arT=0; const arOff=()=>{ ban.classList.remove('pl','pr'); ban.querySelectorAll('.sarr').forEach(e=>e.remove()); };
+  ban.addEventListener('pointerdown',e=>{ if(!matchMedia('(orientation:portrait)').matches)return; const r=ban.getBoundingClientRect(), x=e.clientX-r.left, d=x<64?-1:x>r.width-64?1:0; clearTimeout(arT); arOff(); if(!d)return; ban.classList.add(d<0?'pl':'pr'); const o=document.createElement('i'); o.className='sarr '+(d<0?'l':'r'); ban.appendChild(o); });
+  for(const ev of ['pointerup','pointercancel','pointerleave'])ban.addEventListener(ev,()=>{ clearTimeout(arT); arT=setTimeout(arOff,180); });
   ban.addEventListener('pointerup',end); ban.addEventListener('pointercancel',end); })();
 const BANTRIO={'4':['hero_war','boss_shadow','hero_sorc']};   /* 삼남매(그림자 전사 · 검은 그림자 · 그림자 법사) 배너 그림 */
 const MAPBOSS={'1-1':'mob_grak','1-2':'mob_malek','1-3':'mob_morg','1-4':'mob_kargon','1-5':'mob_izra','4':'boss_shadow','5':'boss_awake','6':'boss_6'};   /* 지도에 서 있는 보스 그림 (2·3장은 스테이지의 bs 그림) */
@@ -10323,7 +10332,7 @@ const BOSSFALL={boss_6:'boss_6_death',boss_7:'boss_7_death'};
 function endArt(win,off){ const e=$('#enArt'), S=G.stg||{}, i=G.stageIdx|0, tr=BANTRIO[S.id], bi=S.bs||MAPBOSS[S.id], c=(me&&me.cls)||'war', L=tr||(bi?[bi]:[]);
   $('#sEnd').dataset.ch=i<5?'1':i<10?'2':i<15?'3':'4'; $('#sEnd').classList.toggle('win',win); e.className=(win?'w':'l')+(tr?' trio':'');
   const boss=win&&BOSSFALL[bi]&&!tr?`<div class="bo fall" style="background-image:url(img/${BOSSFALL[bi]}.png)"></div>`:L.map(b=>`<div class="bo${win?' ash':''}" style="background-image:url(img/${b}.png)"></div>`).join('');
-  e.innerHTML=boss+'<div class="sh"></div>'+(off?'':win||!HDTH[c]?`<div class="he" style="background-image:url(img/hero_${c}.png)"></div>`:`<div class="hd" style="background-image:url(img/hero_${c}_death.png)"></div>`); }
+  e.innerHTML=boss+'<div class="sh"></div>'+(off?'':win||!HDTH[c]?`<div class="he" style="background-image:url(img/${win?`win_${c}.webp`:`hero_${c}.png`})"></div>`:`<div class="hd" style="background-image:url(img/hero_${c}_death.png)"></div>`); }
 function endTab(t){ const bx=$('#endBox'); bx.dataset.tab=t; bx.querySelectorAll('.etabs button').forEach(b=>{ b.setAttribute('aria-selected',b.dataset.t===t); b.onclick=()=>{ endTab(b.dataset.t); sfx('ui'); }; }); }   /* 가로 모드: 전리품 / 데미지 순위 탭 (세로 모드는 탭 없이 둘 다 표시) */
 function showEnd(msg){
   sfx(G.phase==='win'?'win':'lose');
