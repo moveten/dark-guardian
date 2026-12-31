@@ -2029,7 +2029,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1291</div>
+    <div class="ver" id="verT">v0.8.0.1292</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -6460,10 +6460,11 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
     { const k=5-pts.length, rr=Math.max(70,60*RS(lv)*1.15), a0=Math.random()*6.283; for(let i=0;i<k;i++){ const a=a0+i*6.283/k+(k===1?0:rand(-.15,.15)), d=rr*rand(.9,1.1); pts.push({x:clamp(o.x+Math.cos(a)*d,20,WW-20),y:clamp(o.y+Math.sin(a)*d,20,WH-20)}); } }   /* 타겟이 5명보다 적으면 남는 빛기둥은 시전자 주변에 고르게(조금씩 겹치게) 세움 — 항상 5개 */
     const Z=real?zealMul():{d:1,t:1};
     const IMG=!!sprGet('fx_pal');   /* 이미지 이펙트가 준비됐으면 옛 섬광(impact/burst)은 생략해서 가볍게 */
-    efx.push({k:'sbdim',x:o.x,y:o.y,t:0,life:.9});
-    for(const [n,p] of pts.entries()){ const dl=n*SB_GAP; efx.push({k:'sbsc',x:p.x,y:p.y,t:-(.25+dl),life:3.5}); efx.push({k:'pillar',x:p.x,y:p.y,t:-dl,life:1.1,col:'#fff7d6',pal:IMG}); if(!IMG){ impact(p.x,p.y,'255,245,200',110); burst(p.x,p.y,'#fff3c0',22,240); } efx.push({k:'cross',x:p.x,y:p.y,t:0,life:.6,pal:IMG});
+    const tr=sbTier(lv), TR=SB_TR[tr]; if(TR.dim)efx.push({k:'sbdim',x:o.x,y:o.y,t:0,life:.9,a:TR.dim});
+    for(const [n,p] of pts.entries()){ const dl=n*SB_GAP; if(tr)efx.push({k:'sbsc',x:p.x,y:p.y,t:-(.25+dl),life:3.5,w:TR.w,emb:tr===2}); efx.push({k:'pillar',c:TR,x:p.x,y:p.y,t:-dl,life:1.1,col:'#fff7d6',pal:IMG}); if(!IMG){ impact(p.x,p.y,'255,245,200',110); burst(p.x,p.y,'#fff3c0',22,240); } efx.push({k:'cross',x:p.x,y:p.y,t:0,life:.6,pal:IMG});
       zones.push({x:p.x,y:p.y,r:60*RS(lv),life:2*Z.t,t:0,tick:.5,iv:.5,real,kind:'holy',pal:IMG,fn:m=>{const r=spellDmg(18+10*lv); r.v*=Z.d; hitA(m,r);}});
       if(real&&p.m) later(.25+dl,()=>{ if(!p.m.dead){const r=spellDmg(110+50*lv); r.v*=Z.d; hitA(p.m,r);} }); }
+    if(tr===2&&IMG&&pts.length){ const p=pts[0]; efx.push({k:'pillar',c:SB_FIN,x:p.x,y:p.y,t:-(pts.length*SB_GAP+.16),life:1.1,col:'#fff7d6',pal:IMG}); }   /* 20레벨 이상 마무리 큰 벼락(연출만) */
     break;}
   case 'ragnarok':
     efx.push({k:'ring',x:o.x,y:o.y,r0:240,r1:20,t:0,life:.6,col:'#ff2a1a',w:10}); sfx('boss'); burst(o.x,o.y,'#ff5a3a',30,260);
@@ -11772,18 +11773,22 @@ const sbLight=()=>{ if(!SB_L){ SB_L=document.createElement('canvas'); SB_L.width
 const sbScorch=()=>{ if(!SB_S){ SB_S=document.createElement('canvas'); SB_S.width=SB_S.height=160; const g=SB_S.getContext('2d'), R=mulberry(7); const dot=(x,y,r,a)=>{ const q=g.createRadialGradient(x,y,0,x,y,r); q.addColorStop(0,`rgba(14,8,5,${a})`); q.addColorStop(1,'rgba(14,8,5,0)'); g.fillStyle=q; g.fillRect(x-r,y-r,r*2,r*2); };
     dot(80,80,62,.8); for(let i=0;i<46;i++){ const an=R()*6.283, d=18+R()*46; dot(80+Math.cos(an)*d,80+Math.sin(an)*d,5+R()*16,.25+R()*.35); }
     for(let i=0;i<16;i++){ const an=R()*6.283; for(let k=0;k<6;k++){ const d=34+k*7+R()*5; dot(80+Math.cos(an+(R()-.5)*.14)*d,80+Math.sin(an+(R()-.5)*.14)*d,5-k*.55,.55); } } } return SB_S; };   /* 불규칙한 그을음 자국: 한 번만 만들어 둠 */
-function sbScorchDraw(e){ if(e.t<0)return; const a=Math.min(1,e.t/.08)*Math.min(1,(e.life-e.t)/1.2); if(a<=0)return; const R=72; ctx.save(); ctx.globalAlpha=a*.78; ctx.drawImage(sbScorch(),e.x-R,e.y-R*.55,R*2,R*1.1);
-  const hot=Math.max(0,1-e.t/1.1); if(hot>0){ ctx.globalCompositeOperation='screen'; ctx.globalAlpha=hot*.4; ctx.drawImage(sbLight(),e.x-34,e.y-18,68,36); } ctx.restore(); }
-function sbDim(e){ const q=e.t, k=q<.12?q/.12:q<.3?1:Math.max(0,1-(q-.3)/.55); if(k<=0)return; ctx.fillStyle=`rgba(6,4,14,${.4*k})`; ctx.fillRect(e.x-700,e.y-1100,1400,2200); }
+/* 스킬 레벨 3단계(장비 보너스 포함): 0=1~9 벼락 · 1=10~19 심판 · 2=20+ 천벌(마지막에 큰 벼락 한 발). 연출만 달라지고 피해·범위는 같아요 */
+const SB_TR=[{w:130,l:.55,dim:0,sh:.6},{w:160,l:.7,dim:.28,sh:1.2},{w:190,l:.85,dim:.36,sh:1.4}], SB_FIN={w:230,l:1,dim:0,sh:1.8}, sbTier=lv=>lv>=20?2:lv>=10?1:0;
+function sbScorchDraw(e){ if(e.t<0)return; const a=Math.min(1,e.t/.08)*Math.min(1,(e.life-e.t)/1.2); if(a<=0)return; const R=72*(e.w||232)/232; ctx.save(); ctx.globalAlpha=a*.78; ctx.drawImage(sbScorch(),e.x-R,e.y-R*.55,R*2,R*1.1);
+  const hot=Math.max(0,1-e.t/1.1); if(hot>0){ ctx.globalCompositeOperation='screen'; ctx.globalAlpha=hot*.4; ctx.drawImage(sbLight(),e.x-34,e.y-18,68,36); }
+  if(e.emb&&e.t<2.6){ ctx.globalCompositeOperation='screen'; ctx.fillStyle='#ffb040'; for(let i=0;i<7;i++){ const u=(e.t*.55+i*.143)%1, an=i*2.4; ctx.globalAlpha=a*(1-u)*(.6+.4*Math.sin(e.t*11+i*3)); ctx.fillRect(e.x+Math.cos(an)*R*.55,e.y+Math.sin(an)*R*.28-u*26,2.4,2.4); } }   /* 20레벨 이상: 그을음 위 잔불 */
+  ctx.restore(); }
+function sbDim(e){ const q=e.t, k=q<.12?q/.12:q<.3?1:Math.max(0,1-(q-.3)/.55); if(k<=0)return; ctx.fillStyle=`rgba(6,4,14,${(e.a||.4)*k})`; ctx.fillRect(e.x-700,e.y-1100,1400,2200); }
 function boltFx(e){ const im=uiIm('fx_smite_bolt.webp'); if(!im)return false; if(e.t<0)return true; let i=0; while(i<7&&e.t>=SB_T[i])i++;
-  const q=e.t, W=232, H=W*420/288, al=i===7?Math.max(0,(1.1-q)/.23):1;
-  if(i>=3&&!e.sh){ e.sh=1; G.shake=Math.max(G.shake,1.2); }
+  const q=e.t, C=e.c||SB_TR[1], W=C.w, H=W*420/288, al=i===7?Math.max(0,(1.1-q)/.23):1;
+  if(i>=3&&!e.sh){ e.sh=1; G.shake=Math.max(G.shake,C.sh); }
   ctx.save(); ctx.globalCompositeOperation='screen';
   const L=q<.15?q/.15*.3:q<.25?.3+(q-.15)*7:Math.max(0,1-(q-.25)/.6);
-  if(L>0){ const R=200*(.75+.25*Math.min(1,L)), A=sbLight();
-    ctx.globalAlpha=Math.min(1,L)*.42; ctx.drawImage(A,e.x-R,e.y-R*.6,R*2,R*1.2);   /* 바닥에 번지는 빛 */
-    ctx.globalAlpha=Math.min(1,L)*.45; ctx.drawImage(A,e.x-R*.7,e.y-H*.75-R*.5,R*1.4,R); }   /* 구름 속 빛 */
-  const f=i>=2&&i<=3?1-Math.abs(q-.27)/.14:0; if(f>0){ ctx.globalAlpha=.22*f; ctx.drawImage(sbLight(),e.x-190,e.y-190,380,380); }
+  if(L>0){ const R=200*W/232*(.75+.25*Math.min(1,L)), A=sbLight();
+    ctx.globalAlpha=Math.min(1,L)*.42*C.l; ctx.drawImage(A,e.x-R,e.y-R*.6,R*2,R*1.2);   /* 바닥에 번지는 빛 */
+    ctx.globalAlpha=Math.min(1,L)*.45*C.l; ctx.drawImage(A,e.x-R*.7,e.y-H*.75-R*.5,R*1.4,R); }   /* 구름 속 빛 */
+  const f=i>=2&&i<=3?1-Math.abs(q-.27)/.14:0; if(f>0){ ctx.globalAlpha=.22*f*C.l; const S=190*W/232; ctx.drawImage(sbLight(),e.x-S,e.y-S,S*2,S*2); }
   ctx.globalAlpha=al*.55; ctx.drawImage(im,i*288,0,288,420,e.x-W/2,e.y-H*470/560,W,H); ctx.restore(); return true; }
 function judgFx(col,x,y,al){ const im=sprGet('fx_judgment'); if(!im)return false; const cw=im.width/8, ch=im.height, K=1.54; ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=Math.max(0,Math.min(1,al==null?1:al))*.8; ctx.drawImage(im,col*cw,0,cw,ch,x-cw*K/2,y-254*K,cw*K,ch*K); ctx.restore(); return true; }
 function palFx(row,col,x,y,S,ay,al){ const im=sprGet('fx_pal'); if(!im)return false; ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=Math.max(0,Math.min(1,al==null?1:al))*.62; ctx.drawImage(im,col*192,row*192,192,192,x-S/2,y-S*ay,S,S); ctx.restore(); return true; }
