@@ -2029,7 +2029,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1276</div>
+    <div class="ver" id="verT">v0.8.0.1277</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -6487,7 +6487,8 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
     break;}
   case 'soulbolt':{ const fn=HMN(lv), ff=HMFM(fn);
     for(let i=0;i<fn;i++) later(i*.16,()=>{ if(o===me&&me.dead)return; let a2=ang; if(real&&i>0){ const t2=nearestMob(o.x,o.y,320); if(t2)a2=Math.atan2(t2.y-o.y,t2.x-o.x); } const ddx=Math.cos(a2), ddy=Math.sin(a2); if(i>0)sfx('bolt');
-      proj({x:o.x+ddx*14,y:o.y+ddy*14,vx:ddx*470,vy:ddy*470,r:8,life:.8*NRM,col:'#6fe0c0',kind:'bolt',sb:1,td:real&&tgt&&i===0?hyp(tgt.x-o.x,tgt.y-o.y)-14-(tgt.r||12):0,trail:'',real,
+      const hm=(i===0&&tgt&&!tgt.dead&&G.mobs.includes(tgt))?tgt:nearestMob(o.x,o.y,340);
+      proj({hm,x:o.x+ddx*14,y:o.y+ddy*14,vx:ddx*470,vy:ddy*470,r:8,life:.8*NRM,col:'#6fe0c0',kind:'bolt',sb:1,td:real&&tgt&&i===0?hyp(tgt.x-o.x,tgt.y-o.y)-14-(tgt.r||12):0,trail:'',real,
         boom:(x,y)=>{ soulBoom(x,y,a2,50,0); soulBack(x,y); },
         hit:m=>{ mobJolt(m,a2,14); const r=spellDmg((14+10*lv)*ff); hitMob(m,r,0,false,{el:'soul'}); mnHealAll(.02); }}); });
     break;}
@@ -10583,6 +10584,9 @@ function mgChainDraw(e){ const hop=.07; ctx.save(); for(let i=1;i<e.pts.length;i
 /* ===== 혼불(첫 스킬): 혼령 해골 → 부딪히면 폭발 ===== */
 /* 해골(80×72칸: 머리뼈 | 턱). ag=향하는 쪽, jw=턱 벌림, H=높이 */
 function necSkull(x,y,ag,jw,H,a){ const im=uiIm('nec_soul.webp'); if(!im||a<=0)return; const k=H/72, f=Math.cos(ag)<0?-1:1; ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(ag); ctx.scale(k,k*f); ctx.translate(-10,10); ctx.save(); ctx.rotate(jw); ctx.drawImage(im,80,0,80,72,-36,-46,80,72); ctx.restore(); ctx.rotate(-jw*.35); ctx.drawImage(im,0,0,80,72,-36,-46,80,72); ctx.restore(); }
+/* 혼불 유도: 노린 적을 끝까지 쫓아가요(그 적이 먼저 쓰러지면 가장 가까운 적으로). 꼬리 그림이 끊기지 않게 출발점도 지금 방향 뒤로 옮겨요 */
+function necHome(p,dt){ let m=p.hm; if(!m||m.dead){ m=nearestMob(p.x,p.y,340); if(!m)return; p.hm=m; } p.age=(p.age||0)+dt; if(p.age<3&&p.life<.1)p.life=.1;
+  const dx=m.x-p.x, dy=m.y-p.y, l=hyp(dx,dy)||1, v=470, ux=dx/l, uy=dy/l, d=p.x0===undefined?0:hyp(p.x-p.x0,p.y-p.y0); p.vx=ux*v; p.vy=uy*v; if(p.x0!==undefined){ p.x0=p.x-ux*d; p.y0=p.y-uy*d; } p.td=Math.max(1,d+l-14-(m.r||12)); }
 /* 휘어 나는 길: 판정은 직선 그대로 두고 그림만 옆으로 비켜 갔다가 목표에서 다시 만나요. p.td=목표까지 거리 */
 function necOff(p,d){ const D=Math.max(60,p.td||220), q=clamp(d/D,0,1), sd=p.sd; return sd*Math.min(36,D*.17)*Math.sin(Math.PI*Math.pow(q,.8))+2.2*Math.sin(d*.085+p.fo)*Math.min(1,q*4,(1-q)*4); }
 let necC=null;   /* 꼬리 세 갈래를 따로 한 장에 그린 뒤 한꺼번에 비치게 겹쳐요(마디·겹친 자리가 진해지지 않게) */
@@ -12204,7 +12208,7 @@ function step(now){
     // projectiles
     for(let i=projs.length-1;i>=0;i--){const p=projs[i]; p.life-=dt;
       if(p.kind==='hammer'){p.rad=Math.min(185,p.rad+78*dt); p.a+=3.4*dt; p.x=p.cx+Math.cos(p.a)*p.rad; p.y=p.cy+Math.sin(p.a)*p.rad;}
-      else {p.x+=p.vx*dt; p.y+=p.vy*dt;}
+      else { if(p.sb)necHome(p,dt); p.x+=p.vx*dt; p.y+=p.vy*dt;}
       if(p.kind==='fire'&&(p.px===undefined||hyp(p.x-p.px,p.y-p.py)>18)){ if(p.px!==undefined){ if((p.ln=(p.ln|0)+1)%2){ fLit(p.x,p.y+14,70,1.5,1); flits[flits.length-1].pa=1; } mgPathAdd(p.pe||(p.pe=mgPath('fire')),p.x,p.y+16,Math.atan2(p.vy,p.vx)); } p.px=p.x; p.py=p.y; }
       if(p.trail&&Math.random()<(p.kind==='hammer'?.3:.8)) parts.push({x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:rand(-20,20),vy:rand(-20,20),t:0,life:rand(.2,.4),col:`rgb(${p.trail})`,r:rand(2,4),glow:1,dm:.85});
       if(p.real&&G.props&&G.props.length&&T-(p.pt||0)>.04){ p.pt=T; PFI=p.kind==='fire'?1:0; propHit(p.x,p.y,p.r+7,p.boom||p.kind==='hammer'?SKB:1); PFI=0; }   /* 날아가는 길의 물건 (기본 공격은 1만) */
