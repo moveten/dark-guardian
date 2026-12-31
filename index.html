@@ -2029,7 +2029,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1274</div>
+    <div class="ver" id="verT">v0.8.0.1275</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4881,10 +4881,10 @@ function playersForAI(){
 }
 const DRNR=165; /* 정예 마나 흡수 범위 */
 function drainPlayer(i,pct){ if(i>=10)return; if(i===1)applyStatus('mdrain',pct); else pushEv(['x',2,'mdrain',pct]); }
-/* 우두머리의 큰 공격(내려찍기·돌진)에 맞으면 살짝 밀려나요. 막았거나 무적이면 안 밀려요 */
-const KB_D=30, KB_K=14;
-function kbMe(a){ if(!me||me.dead||me.god>0||me.leap)return; me.kx=Math.cos(a)*KB_D*KB_K; me.ky=Math.sin(a)*KB_D*KB_K; }
-function bigHit(p,m,fx,fy,dmg,st,dur){ const h0=me?me.hp:0; mobHitPlayer(p.i,dmg,st,dur); if(!m.boss&&!m.rk)return; let dx=p.x-fx, dy=p.y-fy; if(hyp(dx,dy)<8){ dx=p.x-m.x; dy=p.y-m.y; } const a=Math.atan2(dy,dx); if(p.i===1){ if(me.hp<h0)kbMe(a); } else if(p.i<10)pushEv(['x',2,'kb',a]); }
+/* 우두머리·정예의 큰 공격(내려찍기·돌진)에 맞으면 살짝 밀려나요. 막았거나 무적이면 안 밀려요 */
+const KB_D=30, KB_E=20, KB_K=14;
+function kbMe(a,D=KB_D){ if(!me||me.dead||me.god>0||me.leap)return; me.kx=Math.cos(a)*D*KB_K; me.ky=Math.sin(a)*D*KB_K; }
+function bigHit(p,m,fx,fy,dmg,st,dur){ const h0=me?me.hp:0; mobHitPlayer(p.i,dmg,st,dur); const big=m.boss||m.rk; if(!big&&!m.elite)return; let dx=p.x-fx, dy=p.y-fy; if(hyp(dx,dy)<8){ dx=p.x-m.x; dy=p.y-m.y; } const a=Math.atan2(dy,dx); if(p.i===1){ if(me.hp<h0)kbMe(a,big?KB_D:KB_E); } else if(p.i<10)pushEv(['x',2,big?'kb':'kbe',a]); }
 let RAID_HIT=0; /* 지금 처리 중인 몹이 레이드 보스면 1 (방어력 피해 감소 상한을 낮춤) */
 function mobHitPlayer(i,dmg,st,dur,by){ by=by||G.src; if(i<0){ castleHit(dmg*CASM); return; } if(i>=100){ galHit(i,dmg); return; } if(i>=10){ minionHit(i,dmg); return; } if(i===1){takeDmg(dmg,false,RAID_HIT,by); if(st)applyStatus(st,dur);} else { const M=G.gh||(G.gh=new Map()), bid=by?(by.id!==undefined?by.id:0):0, key=bid+'|'+RAID_HIT, h=M.get(key)||{d:0,r:RAID_HIT,id:bid,g:by&&by.boss?2:by&&by.elite?1:0}; h.d+=dmg; M.set(key,h);   /* 막기 판정용: 때린 적별로 모아 보냄 */ if(st)pushEv(['x',2,st,dur]);} }
 const shots=[];
@@ -4939,7 +4939,7 @@ function updateMobs(dt){
     if(m.elite&&m.et){ m.et.t+=dt; if(m.et.t>=m.et.dur){ eliteSlam(m,pls); m.et=null; } continue; }
     if(m.ch){ const c=m.ch; c.t+=dt; if(c.t>=c.dur){ m.ch=null; const dx=c.tx-m.x,dy=c.ty-m.y,d=hyp(dx,dy)||1; m.dash={dx:dx/d,dy:dy/d,t:Math.min(.6,d/520+.1),hit:{}}; } continue; }
     if(m.dash){ const c=m.dash; c.t-=dt; m.x=clamp(m.x+c.dx*520*dt,20,WW-20); m.y=clamp(m.y+c.dy*520*dt,20,WH-20); m.fa=Math.atan2(c.dy,c.dx);
-      for(const p of pls){ if(!c.hit[p.i]&&hyp(p.x-m.x,p.y-m.y)<m.r+22){ c.hit[p.i]=1; mobHitPlayer(p.i,m.dmg*1.8,'slow',2); } }
+      for(const p of pls){ if(!c.hit[p.i]&&hyp(p.x-m.x,p.y-m.y)<m.r+22){ c.hit[p.i]=1; bigHit(p,m,m.x,m.y,m.dmg*1.8,'slow',2); } }
       if(c.t<=0){ m.dash=null; m.cdc=6; } continue; }
     m.rt-=dt;
     if(m.rt<=0){m.rt=.4; let best=null,bd=1e9;
@@ -5125,7 +5125,7 @@ function addETel(x,y,r,dur,k){ etels.push({x,y,r,dur,t:0,k}); }
 const DV_RGB={weak:'255,154,74',slow:'111,184,255',arrow:'255,216,96'};
 function devShotTel(x,y,r,p,k){ const E=DV_RGB[k]||'255,90,60', q=Math.min(1,p), rr=r*(2.1-1.1*q); telDisc(x,y,r,q*.9,E,1,{ne:1}); telReg(0,x,y,r,0,0,q,E); ctx.save(); ctx.globalAlpha=.35+.65*q; ctx.beginPath(); ctx.arc(x,y,rr,0,6.283); telEdge(E); ctx.restore(); }
 function eliteSlam(m,pls){ const t=m.et;
-  for(const p of pls){ if(hyp(p.x-t.x,p.y-t.y)<t.r+14) mobHitPlayer(p.i,m.dmg*1.5); }
+  for(const p of pls){ if(hyp(p.x-t.x,p.y-t.y)<t.r+14) bigHit(p,m,t.x,t.y,m.dmg*1.5); }
   if(G.castle&&hyp(t.x-CAS_T.x,t.y-CAS_T.y)<t.r+CAS_R)castleHit(m.dmg*1.5*.6);
   pushEv(['s',Math.round(t.x),Math.round(t.y),t.r]); slamFx(t.x,t.y,t.r,'#7d96ff'); }
 function summon(b){ for(let i=0;i<5;i++){const a=i/5*Math.PI*2; spawnMob(i%2?2:0,b.x+Math.cos(a)*80,b.y+Math.sin(a)*80,false);} spark(b.x,b.y,'#b04aa0',30); }
@@ -5275,7 +5275,7 @@ function guardRed(){let g=0; if(me.aura==='guard')g=Math.max(g,(3+.6*skLv(me,'gu
 const tkAdd=n=>{ if(n>0&&G.inGame)G.stTaken=(G.stTaken||0)+n; };   /* 이번 판에 내가 받은 누적 피해(클리어 화면 표시) */
 function spinHitMe(pct){ fixDmg(pct,'💥','#ff6a3a'); if(me.dead||me.hp<=0||me.god>0)return; const b=CAS_CFG.spin.blk; me.hblk=Math.max(me.hblk||0,b); me.hpLk=me.hp; if(T-(me._sbN||-9)>1){ me._sbN=T; addNum(me.x,me.y-66,'💔 '+b+'초 봉쇄 · 물약·치유 오라만 회복','#ff8ab0',true); } }   /* 방패·철퇴 회전에 맞으면 3초 회복 봉쇄 */
 function fixDmg(pct,txt,col){ if(me.dead||me.god>0)return; const loss=Math.max(1,Math.floor(me.D.maxHp*pct)); tkAdd(loss); me.hp-=loss; me.hurt=.3; addNum(me.x,me.y-34,(txt||'')+'-'+loss,col||'#ff5a7a',false); spark(me.x,me.y,col||'#ff5a7a',8); sfx('hurt'); if(me.hp<=0)goDown(); }
-function applyStatus(kind,dur){ if(me.dead||me.god>0)return; if(kind==='kb'){ kbMe(dur); return; } let noImm=0; if(kind==='stunx'){ kind='stun'; noImm=1; }   /* 'stunx' = 기절 면역 없는 기절 (수문장 철퇴 강타) */
+function applyStatus(kind,dur){ if(me.dead||me.god>0)return; if(kind==='kb'||kind==='kbe'){ kbMe(dur,kind==='kb'?KB_D:KB_E); return; } let noImm=0; if(kind==='stunx'){ kind='stun'; noImm=1; }   /* 'stunx' = 기절 면역 없는 기절 (수문장 철퇴 강타) */
   { const ar=(me.D&&me.D.sp&&me.D.sp.aw_ring)|0; if(ar&&['erode','hblock','hblockp','mblock','slow','stun','bleed','hlock','gbleed','weak'].includes(kind))dur*=Math.max(.5,1-.25*ar); }   /* 각성 반지 '속박 해제': 디버프 지속시간 -25% (2개 -50%) */
   { const sp=me.D&&me.D.sp; if(sp){ if(kind==='sil'){ dur*=Math.max(.5,1-.1*(sp.cs_ring|0))*((me.D.ks|0)>=4?.5:1); } else if(kind==='fear'&&(me.D.ks|0)>=7)dur=Math.min(dur,1); } }   /* 수문장 세트: 반지 봉쇄 -10%(2개 -20%) · 4세트 봉쇄 절반 · 7세트 공포 1초 */
   if(kind==='sil'){ me.sil=dur; addNum(me.x,me.y-52,'🚫 침묵!','#d0a8ff',true); spark(me.x,me.y,'#c8a0ff',14); return; }
