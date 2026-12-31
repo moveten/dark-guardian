@@ -2029,7 +2029,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1282</div>
+    <div class="ver" id="verT">v0.8.0.1283</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4631,7 +4631,7 @@ function gmShieldAuraA(m,x,base,W,H,t){ const e=T-(m.shT0||-9), pop=e<.25?.85+.1
 function spawnMob(type,x,y,elite){
   const S=G.stg||STAGES[0], w=Math.max(1,G.wave), hm=(1+.12*(w-1))*(G.coop?1.4:1)*(elite?8:1)*S.hpM*1.2, dm=(1+.08*(w-1))*(elite?4.6:1)*S.dmgM*1.6;
   const t=MT[type], m={id:G.mobId++,type,x,y,hp:t.hp*hm,max:t.hp*hm,dmg:t.dmg*dm,spd:t.spd*(elite?1.3:S.spdM)*(t.boss?.95:.5),r:t.r*(elite?1.5:1),xp:Math.round(t.xp*(1+.1*(w-1))*S.xpM*(elite?5:1)),elite:!!elite,boss:!!t.boss,fly:!!t.fly,cd:rand(0,1),slowT:0,tgt:0,rt:0,atk:0,fa:0,flash:0,anim:Math.random()*6,kx:0,ky:0,sq:0};
-  if(m.boss){const sq=Math.sqrt(S.hpM); m.hp=m.max=Math.max(t.hp*sq*1.6,32*S.hpM*1.2*(1+.12*((G.TW||8)-1))*(28+.6*(G.stageIdx|0)))*(G.coop?1.5:1);m.dmg=t.dmg*1.6*1.25*Math.pow(S.dmgM,.8);m.xp=Math.round(t.xp*S.xpM);m.spd=t.spd*.95;m.bt=3;m.sum1=false;m.sum2=false;m.tel=null;m.charge=null;}
+  if(m.boss){const sq=Math.sqrt(S.hpM); m.hp=m.max=Math.max(t.hp*sq*1.6,32*S.hpM*1.2*(1+.12*((G.TW||8)-1))*(28+.6*(G.stageIdx|0)))*(G.coop?1.5:1);m.dmg=t.dmg*1.6*1.25*Math.pow(S.dmgM,.8);m.xp=Math.round(t.xp*S.xpM);m.spd=t.spd*.95;m.bt=3;m.bb=t.raid?0:(G.stg&&(G.stg.id==='1-1'||G.stg.id==='1-2'))?.5:1;m.dmg*=1+.35*m.bb;   /* 보스 강화(레이드 제외, 1-1·1-2는 절반) */m.sum1=false;m.sum2=false;m.tel=null;m.charge=null;}
   if(m.elite&&type<=2)m.af=1+Math.floor(Math.random()*4);
   if(t.raid){ m.rk=t.raid; m.hp=m.max=G.coop?(t.rhpC||t.rhp*1.5):t.rhp; m.dmg0=RAIDB()*t.rdm; m.dmg=m.dmg0*(1+.1*(G.sib||0)); m.skm=t.skm||1; m.spd=t.spd*.95; m.bt=rand(3,4.5); m.wake=2.5; m.hvT=rand(14,18); m.xp=Math.round(t.xp*S.xpM); }
   { const B=stgBuf(S); if(B){ m.hp*=B.hp; m.max*=B.hp; m.dmg*=B.atk; m.dfM=B.def; } }
@@ -5041,7 +5041,7 @@ function bossAI(m,dt,pls,sf){
         pushEv(['s',Math.round(t.x),Math.round(t.y),t.r]); slamFx(t.x,t.y,t.r); }
       else { const dx=t.tx-t.x,dy=t.ty-t.y,d=hyp(dx,dy)||1; m.charge={dx:dx/d,dy:dy/d,t:Math.min(.75,450/620),hit:{},mul:t.mul||1.6}; if(t.len&&m.rk==='cas'){ m.charge.t=t.len/620; } }
       m.tel=null; if(m.rk==='cas'&&t.kind==='slam'&&t.cas){ m.tel={k:'slam',kind:'ring',cas:1,x:t.x,y:t.y,ri:t.r,r:CAS_CFG.tr.slamOut,mul:CAS_CFG.mul.ring,t:0,dur:CAS_CFG.dur.ring}; }   /* 철퇴 강타: 안쪽 원 직후 바깥쪽 고리가 이어서 터져요 */
-      else if(!m.counter)m.bt=(m.enr?rand(1.0,1.8):rand(1.6,2.8))*(m.rk==='awk'?AWK.CDK*((m.ph|0)<=1?.75:1):m.rk==='cas'?casIv(m):1)+(m.rk==='cas'&&t.kind==='ring'?CAS_CFG.rec.slam:0); }   /* 철퇴 강타 뒤엔 1초 더 쉼 */   /* 각성 그림자 1페이즈는 기술 사이 쉬는 시간 추가 -25% */   /* 각성 그림자: 기술 사이 간격 -30% */
+      else if(!m.counter)m.bt=(m.enr?rand(1.0,1.8):rand(1.6,2.8))*(1-.36*(m.bb||0))*(m.rk==='awk'?AWK.CDK*((m.ph|0)<=1?.75:1):m.rk==='cas'?casIv(m):1)+(m.rk==='cas'&&t.kind==='ring'?CAS_CFG.rec.slam:0); }   /* 철퇴 강타 뒤엔 1초 더 쉼 */   /* 각성 그림자 1페이즈는 기술 사이 쉬는 시간 추가 -25% */   /* 각성 그림자: 기술 사이 간격 -30% */
     return; }
   // 시선 돌리기 (협동)
   if(pl1.length>1&&!tau&&best.i<10){ m.shk=(m.shk==null?rand(14,20):m.shk)-dt; if(m.shk<=0){ m.shk=rand(22,30); const top=best.i, other=pl1.find(q=>q.i!==top); if(other){ m.lock={i:other.i,t:5}; if(m.thr)m.thr[top]=(m.thr[top]||0)*.3; pushEv(['ag',other.i]); announce('👁️ 우두머리가 시선을 돌렸어요!','#ff9a7a'); } } }
@@ -5067,7 +5067,7 @@ function bossAI(m,dt,pls,sf){
     return; }
   m._mv=m._mv?d>reach-5:d>reach;   /* 사거리 경계에서 이동·정지가 번갈아 떨리지 않게: 걷기 시작은 사거리 밖, 멈춤은 5px 안쪽 */
   if(m._mv){const tm=tau?1.35:1; m.dvx=dx/d*m.spd*sf*tm;m.dvy=dy/d*m.spd*sf*tm;}
-  if(d<=reach&&m.cd<=0){m.cd=(tau?.95:m.rk==='shd'?1.0:1.4)/(m.awk?1.5:1)/(m.bzk?1.56:1);m.atk=.3; mobHitPlayer(best.i,m.rk==='shd'?m.dmg*2:m.dmg);}
+  if(d<=reach&&m.cd<=0){m.cd=(tau?.95:m.rk==='shd'?1.0:1.4-.3*(m.bb||0))/(m.awk?1.5:1)/(m.bzk?1.56:1);m.atk=.3; mobHitPlayer(best.i,m.rk==='shd'?m.dmg*2:m.dmg);}
 }
 /* 삼남매 스킬 고르기 — 전사·법사: 고유 스킬 + 반격 태세 + 돌진 (생명 붕괴는 법사만, 위 hvC) · 그림자: 반격 태세만 */
 function raidPick(m,best,bd,pls){
