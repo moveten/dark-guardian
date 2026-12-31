@@ -2014,7 +2014,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1264</div>
+    <div class="ver" id="verT">v0.8.0.1265</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -10859,7 +10859,7 @@ const HATK={druid:{n:5,k:1.024,t:[.10,.30,.66,.84],ft:1,sc:.93},druid_bear:{n:4,
    드루이드(인간): 5칸 = 당김→내지르기 시작→타격(지팡이 끝 연두 빛줄기, 가장 오래 보임)→후속→복귀 (hero_druid_atk.png) */
 /* ===== 주인공 관절 시트: 대기 그림 한 장에서 다리·무기·몸을 나눠 만든 hero_<직업>_walk3.webp(10칸 = 두 걸음) · _idle3.webp(10칸 숨쉬기) =====
    대기·걷기가 같은 그림이라 크기·얼굴이 똑같아요. k = 저장 배율(대기 그림 _idle 기준 × .75) · f = 칸에서 발바닥 높이(px) · cyc = 두 걸음에 나아가는 거리(px, 디딘 발이 땅에 붙어 보이는 값) */
-const HPUP={war:{k:.75,f:314.2,eye:[.5449,.2292]},pal:{k:.768,f:327.8},sorc:{k:.75,f:328.5},necro:{k:.8,f:348.8},druid:{k:.768,f:326.2}}, PUPN=10, PUPCYC=42;
+const HPUP={war:{k:.75,f:314.2,eye:[.5449,.2292]},pal:{k:.768,f:327.8,side:1.08},sorc:{k:.75,f:328.5},necro:{k:.8,f:348.8},druid:{k:.768,f:326.2}}, PUPN=10, PUPCYC=42;
 /* 대기 시트: hero_<직업>_idle.png = n칸 가로 시트 (k = 저장 배율, seq = 재생 순서(왕복), cyc = 한 바퀴 초, eye = 칸별 폭주 눈 위치). 파일이 없으면 대기 그림 한 장 */
 const HIDLE={war:{n:3,k:1,seq:[0,1,2,1],cyc:1.8,eye:[[.548,.2392],[.5432,.231],[.5421,.2524]]},necro:{n:3,k:1.067,seq:[0,1,2,1],cyc:2.4},sorc:{n:3,k:1,seq:[0,1,2],cyc:2.7,f:'hero_sorc_idle2'},pal:{n:3,k:1.024,seq:[0,1,2,1],cyc:2.4},druid:{n:3,k:1.024,seq:[0,1,2,1],cyc:2.6},druid_bear:{n:3,k:1.024,seq:[0,1,2,1],cyc:3}};
 /* ===== 메인 화면 대기 동작: 그림 한 장을 그래픽 카드(WebGL)로 부드럽게 휘어 숨쉬기·옷자락·머리카락·눈 깜빡임·빛을 만들어요 =====
@@ -11475,21 +11475,21 @@ function drawPlayer(o,isMe,t){
   if(tier>=3){ const g=ctx.createRadialGradient(x,y,6,x,y,40); g.addColorStop(0,'rgba(255,225,130,.45)'); g.addColorStop(1,'rgba(255,225,130,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,40+Math.sin(t*3)*2,0,6.283); ctx.fill(); }
   if(isMe&&me.buffs.rage&&me.buffs.rage.t>0){ const pu=.5+.5*Math.sin(t*9), g=ctx.createRadialGradient(x,y+2,8,x,y+2,46+pu*5); g.addColorStop(0,'rgba(255,40,20,0)'); g.addColorStop(.6,`rgba(255,40,20,${.16+.1*pu})`); g.addColorStop(1,'rgba(255,40,20,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y+2,50,0,6.283); ctx.fill(); }   /* 폭주 붉은 기운 */
   const fm=o.cls==='druid'?formOf(o):'', hk=fm?'druid_'+fm:o.cls, hh=fm==='bear'?104:78;
-  const HS=sprGet('hero_'+hk), PU=HS&&HPUP[hk], PW=PU&&sprGet('hero_'+hk+'_walk3'), PI=PU&&sprGet('hero_'+hk+'_idle3'), PO=!!(PW&&PI), WC=PO?null:WALKS[hk], WK=(WC&&HS)?sprGet('hero_'+hk+'_walk'):null, ID=PO?null:HIDLE[hk], IK=(ID&&HS)?sprGet(ID.f||'hero_'+hk+'_idle'):null;
+  const HS=sprGet('hero_'+hk), PU=HS&&HPUP[hk], PW=PU&&sprGet('hero_'+hk+'_walk3'), PI=PU&&sprGet('hero_'+hk+'_idle3'), PO=!!(PW&&PI), WC=(PO&&!PU.side)?null:WALKS[hk], WK=(WC&&HS)?sprGet('hero_'+hk+'_walk'):null, ID=PO?null:HIDLE[hk], IK=(ID&&HS)?sprGet(ID.f||'hero_'+hk+'_idle'):null;
   if(!HS||(isMe&&G.mine))shAt(o.x,o.y+20,19,7,1);
   const RG=isMe&&me.buffs.rage&&me.buffs.rage.t>0, RGW=[[.5594,.2765],[.56,.2758],[.5628,.2796],[.5588,.2756],[.5613,.2778],[.5603,.2807]];   /* 폭주: 눈 위치(칸별, 그림 비율) */
   if(isMe&&G.mine&&drawMiner(o,x,y,t)){ }   /* 광산: 광부 외형으로 겹쳐 그림 (그림이 없으면 아래 예전 방식) */
-  else if(HS){ const A=heroAnim(o,t,meleeOf(o),PO?0:WK?.4:1), G0=o.y+16+hh*.12, puH=PO?hh*PI.height/(PU.k*420):0, puY=PO?G0+puH*(1-PU.f/PI.height)-puH*.12:0;   /* G0 = 발바닥이 닿는 땅 높이: 대기·걷기·공격 모두 여기에 맞춤 */
+  else if(HS){ const A=heroAnim(o,t,meleeOf(o),PO?(WK&&o._wkOn?.4:0):WK?.4:1), G0=o.y+16+hh*.12, puH=PO?hh*PI.height/(PU.k*420):0, puY=PO?G0+puH*(1-PU.f/PI.height)-puH*.12:0;   /* G0 = 발바닥이 닿는 땅 높이: 대기·걷기·공격 모두 여기에 맞춤 */
     { const lift=Math.min(.55,(o.z||0)/120), dir=A.flip===undefined?(Math.cos(o.face||0)<0?-1:1):A.flip; if(PO)footSh(PI,x,puY,puH,dir,{fr:[0,PI.width/PUPN,PI.height],al:1-lift}); else footSh(IK||HS,x,o.y+16,IK?hh*(IK.height/ID.k)/HS.height:hh,dir,{fr:IK?[0,IK.width/ID.n,IK.height]:null,al:1-lift}); } if(RG){ ctx.save(); ctx.shadowColor='rgba(255,45,25,.95)'; ctx.shadowBlur=11+4*Math.sin(t*9); }   /* 폭주: 몸 테두리에 붉은 기운 */
     if(WK){ if(A.wa>.35)o._wkOn=true; else if(A.wa<.15)o._wkOn=false; }   /* 걷기 시트 ↔ 대기 그림 전환 (깜빡임 방지용 히스테리시스) */
     const MV=MEL[hk]&&!(fm&&o.roarAt!=null&&T-o.roarAt<ROAR_ANI.dur)?MEL[hk]:null; if(MV&&A.ap<1&&melDraw(o,MV,A,x,y,hh,RG,t)){ if(RG)ctx.restore(); if(isMe&&me.hurt>0){ctx.fillStyle=`rgba(255,40,30,${me.hurt*2.5})`;ctx.beginPath();ctx.arc(x,y,15,0,6.283);ctx.fill();} }
     else { const HA=HATK[hk], AK=(HA&&HS)?sprGet('hero_'+hk+(HA.src||'_atk')):null, RR=(hk==='druid_bear'&&o.roarAt!=null&&T-o.roarAt<ROAR_ANI.dur)?sprGet('hero_druid_bear_roar'):null;
     if(RR){ const p=(T-o.roarAt)/ROAR_ANI.dur, fi=p<ROAR_ANI.t[0]?0:p<ROAR_ANI.t[1]?1:2, cw=RR.width/3; sprDraw(RR,x,y+16,hh*RR.height/(ROAR_ANI.k*HS.height),o.face,{flip:A.flip,tint:RG,fr:[fi*cw,cw,RR.height]}); }   /* 곰 포효 동작: 숨 들이켜기 → 포효 → 포효 유지 (hero_druid_bear_roar.png 3칸) */
     else if(AK&&A.ap<1){ const cw=AK.width/HA.n; let fi=0; while(fi<HA.t.length&&A.ap>=HA.t[fi])fi++; const ah=hh*(HA.sc||1)*(AK.height/HA.k)/HS.height; sprDraw(AK,x,y+16+(HA.ft?hh*.12+ah*(1-HA.ft)-ah*.12:0),ah,o.face,{flip:A.flip,tint:RG,fx:HA.fx?HA.fx[fi]*hh/78:0,fr:[fi*cw,cw,AK.height]}); }   /* sc/fx: 공격 그림 속 캐릭터가 대기·걷기보다 작게 그려져 있어 칸마다 키우고(얼굴 크기 기준) 가로 위치를 맞춤 */   /* 공격 시트: 그림 자체에 동작이 있어서 코드 흔들림은 끔 */
-    else if(PO){ const mv=A.wa>.35, zz=y-o.y; if(mv&&!o._pwOn){ o._pwOn=true; o._wp=.42*PUPCYC*.2; } else if(!mv&&A.wa<.2)o._pwOn=false;   /* 걷기 시작: 대기 자세와 가장 비슷한 칸부터 */
+    else if(PO&&!(PU.side&&WK&&o._wkOn)){ const mv=A.wa>.35, zz=y-o.y; if(mv&&!o._pwOn){ o._pwOn=true; o._wp=.42*PUPCYC*.2; } else if(!mv&&A.wa<.2)o._pwOn=false;   /* 걷기 시작: 대기 자세와 가장 비슷한 칸부터 */
       const on=o._pwOn, S0=on?PW:PI, cw=S0.width/PUPN, q=on?(o._wp||0)/.2/PUPCYC:(t+(o._ip===undefined?(o._ip=Math.random()*3):o._ip))/3, fi=Math.floor(((q%1)+1)%1*PUPN)%PUPN;
       sprDraw(S0,x,puY+zz,puH,o.face,{flip:A.flip,rot:A.rot-.04*A.wa,hop:A.hop,fx:A.fx,sx:A.sx,sy:A.ap<1?A.sy:1,tint:RG,eye:RG&&PU.eye?(on?[PU.eye[0]+.043,PU.eye[1]+.003]:PU.eye):null,fr:[fi*cw,cw,S0.height]}); }
-    else if(WK&&o._wkOn){ const cw=WK.width/WC.n, fi=Math.floor((((o._wp||0)/.2/WC.cyc)%1+1)%1*WC.n); sprDraw(WK,x,y+16,hh*(WK.height/WC.k)/HS.height,o.face,{...A,tint:RG,eye:RG&&o.cls==='war'?RGW[fi]:null,fr:[fi*cw,cw,WK.height]}); }
+    else if(WK&&o._wkOn){ const cw=WK.width/WC.n, fi=Math.floor((((o._wp||0)/.2/WC.cyc)%1+1)%1*WC.n); const wh=hh*(WK.height/WC.k)/HS.height*(PU&&PU.side||1); sprDraw(WK,x,PU&&PU.side?G0+(y-o.y)-wh*.112:y+16,wh,o.face,{...A,tint:RG,eye:RG&&o.cls==='war'?RGW[fi]:null,fr:[fi*cw,cw,WK.height]}); }
     else if(IK){ const cw=IK.width/ID.n, ph=o._ip===undefined?(o._ip=Math.random()*ID.cyc):o._ip, fi=ID.seq[Math.floor(((t+ph)/ID.cyc%1+1)%1*ID.seq.length)]; sprDraw(IK,x,y+16,hh*(IK.height/ID.k)/HS.height,o.face,{...A,sy:1,tint:RG,eye:RG&&ID.eye?ID.eye[fi]:null,fr:[fi*cw,cw,IK.height]}); }   /* 대기 시트: 숨쉬기 칸을 왕복 재생 (그림 자체에 동작이 있어서 코드 숨쉬기는 끔) */
     else sprDraw(HS,x,y+16,hh,o.face,RG?{...A,tint:1}:A);
     if(RG)ctx.restore();
