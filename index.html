@@ -2029,7 +2029,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1275</div>
+    <div class="ver" id="verT">v0.8.0.1276</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5850,7 +5850,7 @@ function cpsArt(m){ if(m.leg){ const k=m.lk, im=sprGet('leg_'+(k==='sh'?(m.sub==
   const im=sprGet(mobKey(m.type)), h=m.r*3.4; return im&&{im,w:h*im.width/im.height,h,fl:m._fl===undefined?(Math.cos(m.fa||0)<0?-1:1):m._fl,x:m.x,y:m.y+m.r*.5+h*.12}; }
 const CPN={max:420,lo:170};   /* 한 번에 그리는 조각 수 한도(보통·저사양). 넘치면 새로 죽는 몹의 조각을 줄여서, 몇 마리가 죽든 파편은 꼭 나와요 */
 /* 재로 사라지지 않고 부서져 바닥에 남는 우두머리: 뼈·얼음·바위·갑옷처럼 단단한 몸. [파편 색 둘, 먼지 있음] */
-const BSHAT={mob_kargon:['#d8cdb0','#8d8264'],boss_2_1:['#cfeeff','#6fb4e8'],boss_2_2:['#5a4a4a','#ff8a3a'],boss_3_1:['#4a3a36','#ff8a3a'],boss_3_3:['#8a8f98','#3fd8d8']};
+const BSHAT={mob_morg:['#4a2441','#cdbf9a'],mob_kargon:['#d8cdb0','#8d8264'],boss_2_1:['#cfeeff','#6fb4e8'],boss_2_2:['#5a4a4a','#ff8a3a'],boss_3_1:['#4a3a36','#ff8a3a'],boss_3_3:['#8a8f98','#3fd8d8']};
 /* 깨진 조각 묶음: 그림 위에 크기가 제각각인 점을 흩뿌리고, 삐뚤빼뚤한 금을 따라 가장 가까운 점끼리 묶어 잘라요. 그림마다 한 번만 만들어 다시 써요
    → {cv: 조각을 모아 둔 그림, q: [[sx,sy,sw,sh, 원래 그림 안에서의 가운데 x,y], …]} */
 const SHRDC=new WeakMap();
@@ -5867,8 +5867,17 @@ function shardSet(im,fx,fw,fh,N){ let M=SHRDC.get(im); if(!M)SHRDC.set(im,M=new 
 function shardDark(R){ if(R.dk)return R.dk; const dk=document.createElement('canvas'); dk.width=R.cv.width; dk.height=R.cv.height; const g=dk.getContext('2d'); g.drawImage(R.cv,0,0); g.globalCompositeOperation='source-atop'; g.fillStyle='rgba(12,8,8,.76)'; g.fillRect(0,0,dk.width,dk.height); return R.dk=dk; }
 /* 우두머리 파편: 큰 덩어리로 부서져 가운데가 높은 무더기로 쌓여요. 조각마다 아래로 두께(어두운 옆면)와 그림자가 있어요 */
 const BSH={n:15,k:[1.02,1.25],wide:.46,high:.3,thick:.036,bits:26};
+/* 썩은 군주 모르그: 번쩍하며 터져 파편이 사방으로 흩어진 뒤 바닥에 남아요 */
+function bossBurst(m,im){ const c0=m._shc, fw=im.width, fh=im.height, h=c0.h*fh/(c0.fr?c0.fr[2]:c0.im.height), sc=h/fh, w=fw*sc, fl=m._shf===undefined?1:m._shf, R=shardSet(im,0,fw,fh,30), F=shardSet(im,0,fw,fh,70), P=[];
+  const mk=(q,A,k)=>{ const ox=(q[4]-fw/2)*sc*fl, oy=-h+q[5]*sc, a=Math.atan2(oy+h*.48,ox)+rand(-.5,.5), d=rand(.55,1.45)*h, tx=Math.cos(a)*d*1.05, gy=Math.sin(a)*d*.42+rand(-14,14), vy=-rand(150,390)+Math.sin(a)*90, tl=(-vy+Math.sqrt(vy*vy+4*430*Math.max(1,gy-oy)))/860; P.push({q,a:A,ox,oy,vx:(tx-ox)/(tl+.07),vy,tl,vr:rand(-11,11)/tl*.8,k,z:gy}); };
+  R.q.forEach(q=>mk(q,R,rand(.9,1.05))); for(let b=0;b<(G.lowFx?8:22)&&F.q.length;b++)mk(pick(F.q),F,rand(.6,1)); P.sort((a,b)=>a.z-b.z); shardDark(R); shardDark(F);
+  const X=m._shx, Y=m.y+m.r*.5+h*.12, cy=Y-h*.48; CPS.push({sc,th:h*.022,sr:0,x:X,y:Y,w,h,fl,dx:0,dy:0,t:0,e:2,L:99,ps:P,hold:.1});
+  impact(X,cy,'214,190,255',h*1.5); G.flash=Math.max(G.flash||0,.45); G.shake=Math.max(G.shake,1.3);
+  efx.push({k:'ring',x:X,y:cy,r0:14,r1:h*1.5,t:0,life:.42,col:'#e8dcff',w:12});
+  for(let k=0;k<(G.lowFx?26:70);k++){ const a=Math.random()*6.283, v=rand(160,520); parts.push({x:X,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.75-60,g:520,dm:.95,t:0,life:rand(.45,1),col:['#4a2441','#cdbf9a','#7a1a22','#9dbb5a'][k%4],r:rand(2,5.5)}); }
+  chipFx(X,cy,G.lowFx?8:20,420,['#cdbf9a','#4a2441','#2b1426']); later(.55,()=>{ dustFx(X,Y-6,m.r*3.4,12); sfx('slam'); }); return true; }
 function bossShat(m){ const c0=m._shc, bk=(G.stg&&G.stg.bs)||'mob_'+SPRN[m.type], C=BSHAT[bk]; if(!C||!c0||m.rk||m.gmb||MT[m.type].raid)return false;
-  const im=sprGet(bk); if(!im)return false; const fx=0, fw=im.width, fh=im.height, h=c0.h*fh/(c0.fr?c0.fr[2]:c0.im.height), sc=h/fh, w=fw*sc, fl=m._shf===undefined?1:m._shf, lo=G.lowFx, R=shardSet(im,fx,fw,fh,BSH.n), F=shardSet(im,fx,fw,fh,70); if(!R.q.length)return false;
+  const im=sprGet(bk); if(!im)return false; if(bk==='mob_morg')return bossBurst(m,im); const fx=0, fw=im.width, fh=im.height, h=c0.h*fh/(c0.fr?c0.fr[2]:c0.im.height), sc=h/fh, w=fw*sc, fl=m._shf===undefined?1:m._shf, lo=G.lowFx, R=shardSet(im,fx,fw,fh,BSH.n), F=shardSet(im,fx,fw,fh,70); if(!R.q.length)return false;
   let x0=1e9,x1=0; for(const q of R.q){ x0=Math.min(x0,q[4]-q[2]/2); x1=Math.max(x1,q[4]+q[2]/2); } const bw=Math.min((x1-x0)*sc,h*1.15), P=[], top=R.q.reduce((a,b)=>b[5]<a[5]&&b[6]>200?b:a);
   const mk=(q,bit,n)=>{ const ox=(q[4]-fw/2)*sc*fl, oy=-h+q[5]*sc, head=!bit&&q===top, low=!bit&&n%5<2, u=bit?(Math.random()<.5?-1:1)*rand(.3,1.15):clamp((Math.random()+Math.random()+Math.random()-1.5)/1.1,-1,1)*(low?.7:1), tx=head?rand(-.18,.18)*bw:u*BSH.wide*1.2*bw, gz=head?rand(.06,.11)*h:rand(-.09,.09)*h, up=bit||head||low?0:Math.pow(Math.max(0,1-Math.abs(u)*1.05),1.1)*BSH.high*h*rand(.15,1), gy=gz-up;
     const vy=-rand(50,230)*(.4+(1-q[5]/fh)), tl=(-vy+Math.sqrt(vy*vy+4*430*Math.max(1,gy-oy)))/860; P.push({q,a:bit?F:R,ox,oy,vx:(tx-ox)/(tl+.07),vy,tl,vr:(head?rand(-.5,.5):rand(-1.8,1.8))/tl,k:bit?rand(.7,1.2):rand(BSH.k[0],BSH.k[1]),z:gz+up*.75}); };
