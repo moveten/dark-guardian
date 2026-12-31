@@ -2014,7 +2014,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1258</div>
+    <div class="ver" id="verT">v0.8.0.1259</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -2245,7 +2245,7 @@ const SK={
   {k:'fireball',lb:['발수','반경','피해'],e:'🔥',n:'화염구',s:'화염',req:1,mp:4,cd:1,el:'#ff7a2e',rg:300,d:l=>`${V(HMN(l))}발 발사, 폭발 반경 ${RR(60,l)} · 기본 피해 ${V(Math.round((18+13*l)*HMFM(HMN(l))))}`},
   {k:'arcane',lb:['마나회복','재사용대기'],e:'🔷',n:'비전 집중',s:'비전',req:3,mp:0,cd:0,el:'#8fb0ff',passive:1,d:l=>`패시브: 마나 회복 +${V(3*l)}%, 스킬 재사용 대기시간 -${V(Math.min(25,l))}%`},
   {k:'mshield',lb:['마나분담','피해당마나'],e:'🔮',n:'에너지 실드',s:'실드',req:9,mp:0,cd:0,el:'#7fb4ff',passive:1,d:l=>`패시브: 받는 피해의 ${V(Math.round(Math.min(.65,.2+.02*l)*100))}%를 마나가 대신 받음 · 피해 1당 마나 ${V(msCost(l).toFixed(2))} 소모`},
-  {k:'frostnova',lb:['연타','반경','피해'],e:'❄️',n:'서리 고리',s:'서리',req:6,mp:10,cd:6,el:'#8fdcff',d:l=>`${V(HMN(l))}연타, 반경 ${V(Math.round(FRR(l)))} · 기본 피해 ${V(Math.round((14+10*l)*FND*HMFM(HMN(l))))} · 3초간 감속`},
+  {k:'frostnova',lb:['연타','반경','피해'],e:'❄️',n:'서리 고리',s:'서리',req:6,mp:10,cd:6,el:'#8fdcff',d:l=>`${V(HMN(l))}연타, 반경 ${V(Math.round(FRR(l)))} · 기본 피해 솟을 때 ${V(Math.round((14+10*l)*FND*HMFM(HMN(l))*FR_RISE))} + 터질 때 ${V(Math.round((14+10*l)*FND*HMFM(HMN(l))*(1-FR_RISE)))} · 3초간 감속`},
   {k:'teleport',lb:['거리'],e:'🌀',n:'순간이동',s:'이동',req:9,mp:12,cd:5,el:'#b98bff',d:l=>`누른 곳으로 순간이동, 최대 거리 ${V(240+4*l)} · 도착 직후 0.4초 무적`},
   {k:'chain',lb:['튕김','갈래','피해','감전','감전피해'],e:'⚡',n:'연쇄 번개',s:'번개',req:12,mp:9,cd:4,el:'#dfe7ff',rg:280,d:l=>`적 사이를 ${V(3+Math.floor(l/4))}번 튀는 번개 ${V(HMN(l))}갈래 · 기본 피해 ${V(Math.round((22+16*l)*HMFM(HMN(l))))} · 맞은 적은 ${V(SHK(l).toFixed(1))}초간 ⚡감전, 감전된 적이 받는 스킬 피해 +${V(PPR?30+2*l:Math.round((SHOCKB-1)*100))}%`},
   {k:'barrier',lb:['지속시간','받는피해'],e:'🔷',n:'마력 방벽',s:'방벽',req:18,mp:14,cd:22,el:'#8fb6ff',d:l=>`${V(6+Math.floor(l/3))}초간 받는 피해 -${V(Math.min(70,30+2*l))}%`},
@@ -2306,6 +2306,7 @@ const BRH=l=>(ADMX?5:25)+1.2*l, BRD=l=>(ADMX?2:30)+2*l, BRR=l=>8+.4*l;          
 const SBHP=l=>Math.min(2,.4+.08*l); /* 수호 폭발: 수호 영혼 현재 생명력 반영 비율 (1레벨 48% → 20레벨 200%) */
 const RAID_RED=.7; /* 레이드 보스 공격에 대한 방어력 피해 감소 상한 (일반 .8) */
 const GZM=1.3, BSKM=1.3; /* 바닥 장판(용암·불길) 피해 배율 / 시전 시간이 있는 우두머리 기술 피해 배율 */
+const FR_RISE=.4;   /* 서리 고리: 솟아날 때 들어가는 몫 (나머지는 터질 때) */
 const FRR=l=>Math.min(340,115+5*l), FND=1.3, SHOCKB=4/3, SHOCKP=.12, SHK=l=>4+.15*l; /* 서리 고리 범위·피해 배율 / 감전 상태에서 화·수 속성 피해 배율(+1/3) / 감전 지속시간 */
 const FZB=l=>3+Math.min(3,Math.floor(l/8)); /* 융합 영혼 영혼탄 발수 */
 var gcdT=0;   /* 🥨 글쿨 남은 시간 */
@@ -6392,10 +6393,12 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
           if(real) for(const m of skFi(x,y,60*RS(lv))){ const r=spellDmg(18+13*lv); r.v*=ff; hitMob(m,r,0,false,{el:'fire'}); } }}); }); }
     break;
   case 'frostnova':
-    { const fn=HMN(lv), ff=HMFM(fn), FR=FRR(lv)*rbm; /* 서리 고리: 피해 +30%, 7레벨 2연타 · 14레벨 3연타. 반경은 1레벨 120, 레벨마다 +5(최대 340). 0.5초 동안 30%→100%로 번지며 닿는 순간 피해 */
+    { const fn=HMN(lv), ff=HMFM(fn), FR=FRR(lv)*rbm; /* 서리 고리: 피해 +30%, 7레벨 2연타 · 14레벨 3연타. 반경은 1레벨 120, 레벨마다 +5(최대 340). 0.5초 동안 30%→100%로 번지며 닿는 순간 피해의 40%, 얼음이 터질 때 반경 안에 나머지 60% (합계는 예전 한 번 피해와 같음) */
       const hitRing=first=>{ if(!first)sfx('ice'); icNova(o.x,o.y,FR,first); if(!real)return; const cx=o.x, cy=o.y, done=new Set();
-        const wave=k=>{ for(const m of (k<5?mobsIn:skIn)(cx,cy,FR*(.3+.14*k))){ if(done.has(m))continue; done.add(m); const r=spellDmg((14+10*lv)*FND); r.v*=ff; hitA(m,r,first?3:0,false,{el:'ice'}); } };
-        wave(0); for(let k=1;k<=5;k++) later(k*.1,()=>wave(k)); };
+        const hit=(m,part,slow)=>{ const r=spellDmg((14+10*lv)*FND); r.v*=ff*part; hitA(m,r,slow,false,{el:'ice'}); };
+        const wave=k=>{ for(const m of (k<5?mobsIn:skIn)(cx,cy,FR*(.3+.14*k))){ if(done.has(m))continue; done.add(m); hit(m,FR_RISE,first?3:0); } };
+        wave(0); for(let k=1;k<=5;k++) later(k*.1,()=>wave(k));
+        later((first?1.35:1.15)+.42-ICB_T-.03,()=>{ for(const m of skIn(cx,cy,FR))if(!m.dead)hit(m,1-FR_RISE,0); }); };   /* 터지는 순간 (icNova 의 life 와 맞춤) */
       hitRing(true); for(let i=1;i<fn;i++) later(i*.28,()=>{ if(o===me&&me.dead)return; hitRing(false); }); }
     break;
   case 'chain':{ const fn=HMN(lv), ff=HMFM(fn), n=3+Math.floor(lv/4), br=[];
