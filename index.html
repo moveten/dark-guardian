@@ -2014,7 +2014,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1259</div>
+    <div class="ver" id="verT">v0.8.0.1260</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5379,7 +5379,7 @@ function updateMe(dt){
       if(d<34){ if(!g.hold){pickUp(g);me.pickT=null;} } else {mx=dx/d;my=dy/d;ml=1;} } }
   else if(autoMode>0&&G.mine&&!(me.stun>0||me.formLock>0)){ const a=mineAutoDir(); if(a){mx=a[0];my=a[1];ml=1;} }   /* 광산 AUTO: 근접 범위 안의 광석에만 다가가요 */
   else if(autoMode>0&&!G.mine&&!autoBlocked()&&!(me.stun>0||me.formLock>0)){ const a=autoDir(); if(a){mx=a[0];my=a[1];ml=1;} }   /* AUTO: 조이스틱·키보드·전리품 터치가 없을 때만 자동 이동 */
-  if(me.castStop>0){ me.castStop=manualMove()?0:me.castStop-dt; if(me.castStop>0&&!(me.fear>0)){ mx=my=ml=0; me.vx=me.vy=0; } }
+  if(me.castStop>0){ me.castStop=(!me.castHard&&manualMove())?0:me.castStop-dt; if(me.castStop>0&&!(me.fear>0)){ mx=my=ml=0; me.vx=me.vy=0; } }
   me.pool=null; if(hazards.length&&!me.dead){ for(const h of hazards){ if(poolIn(h,me.x,me.y)){ me.pool=h; if(h.k==='lava'){ me.lavaT=(me.lavaT||0)-dt; if(me.lavaT<=0){ me.lavaT=.5; takeDmg(me.D.maxHp*.05*GZM,true); me.burn=.4; addNum(me.x,me.y-30,'🔥','#ff8a3a',false); } } else me.slowP=Math.max(me.slowP||0,.3); break; } } }
   { const sp=D.spd*(me.slowP>0?.5:1)*(me.rbT>0?.7:1)*(me.erode>0?.6:1)*(me.buffs.rage&&me.buffs.rage.t>0?1+me.buffs.rage.ms:1)*(me.buffs.fury&&me.buffs.fury.t>0&&me.buffs.fury.ms?1+me.buffs.fury.ms:1)*(me.buffs.hf&&me.buffs.hf.t>0?1+me.buffs.hf.ms:1), kv=1-Math.exp(-dt*(ml>0.08?20:26)); me.vx=(me.vx||0)+((ml>0.08?mx*sp:0)-(me.vx||0))*kv; me.vy=(me.vy||0)+((ml>0.08?my*sp:0)-(me.vy||0))*kv; if(Math.abs(me.vx)<1)me.vx=0; if(Math.abs(me.vy)<1)me.vy=0;
     if(me.vx||me.vy){ me.x=clamp(me.x+me.vx*dt,16,WW-16); me.y=clamp(me.y+me.vy*dt,16,WH-16); } castlePush(me); if(gmArenaOn())gmArenaClamp(me); }
@@ -5585,10 +5585,10 @@ function mpCost(s,lv){ return s.mp?Math.round(s.mp*(1+.15*(Math.max(1,lv)-1))*(m
 const SKS={raven:'aura',hunt:'boss',bearform:'shout',bite:'slam',roar:'shout',spirit:'holy',fury:'shout',bears:'boss',bash:'slam',smite:'holy',rend:'swing',shout:'shout',whirl:'swing',leap:'slam',berserk:'shout',quake:'boom',hammer:'holy',judgment:'holy',fireball:'fire',frostnova:'ice',chain:'zap',barrier:'holy',meteor:'fire',blizzard:'ice',ragnarok:'boom',divine:'holy',armageddon:'fire',soulbolt:'bolt',guardian:'aura',spiritcaster:'cast',soulburst:'boom',execute:'shout',colossus:'boom',pact:'holy',lord:'boss'};
 /* 스킬을 쓰는 동안은 제자리에 멈춰요 (미끄러지듯 쓰지 않게). 이동 자체가 목적인 도약·순간이동, 기본 공격은 제외 */
 const CAST_STOP=.35;
-/* 조이스틱·키보드로 직접 움직이는 중인지. 이때는 이동이 먼저: 스킬(자동 스킬 포함)은 나가지 않고, 시전 정지도 풀려요. 도약·순간이동·오라 켜기·기본 공격은 예외 */
+/* 우선순위: 직접 누른 스킬 > 조이스틱·키보드 이동 > 자동 스킬. 이동 중에는 자동 스킬이 쉬고, 자동 스킬의 시전 정지는 움직이면 풀려요. 직접 누른 스킬은 이동 중에도 나가고 0.35초 멈춰요 */
 function manualMove(){ return (joy.active&&hyp(joy.dx,joy.dy)>.08)||((keys.d||keys.arrowright?1:0)!==(keys.a||keys.arrowleft?1:0))||((keys.s||keys.arrowdown?1:0)!==(keys.w||keys.arrowup?1:0)); }
-let moveWarnT=-9;
-function castStop(key){ if(key==='leap'||key==='teleport')return; me.castStop=CAST_STOP; me.vx=me.vy=0; }
+let autoCasting=false;
+function castStop(key){ if(key==='leap'||key==='teleport')return; me.castStop=CAST_STOP; me.castHard=!autoCasting; me.vx=me.vy=0; }
 function tryUse(key,hold){
   if(me.dead||me.leap||!G.inGame||G.paused)return;
   if(me.stun>0){ if(!hold)toast('기절 중!','#ffd84a'); return; }
@@ -5601,7 +5601,6 @@ function tryUse(key,hold){
   }
   if(me.sil>0){ if(!hold)toast('🚫 침묵!','#d0a8ff'); return; }
   const s=SKBY[key]; if(!s||s.passive)return; const lv=skLv(me,key); if(!lv)return;
-  if(key!=='leap'&&key!=='teleport'&&!s.aura&&manualMove()){ if(!hold&&T-moveWarnT>2){ moveWarnT=T; toast('이동 중에는 스킬이 나가지 않아요','#e0c080'); } return; }
   if(s.form){ formToggle(s,lv,hold); return; }
   if(me.cls==='druid'&&!druidCan(key,hold))return;
   if(key==='fusion'&&me.cls==='necro'&&fusionOn()){ if(!hold)splitFusion(fusionOn(),'manual'); return; }
@@ -6378,12 +6377,12 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
       else later(.35,()=>toast('세크리파이스! 호스트 화면에서 적의 생명력이 깎여요','#ff8a8a')); }
     break;
   case 'armageddon':
-    fxSpr(7,0,7,o.x,o.y,190,1.0);
+    fxSpr(7,0,7,o.x,o.y,190,1.0); ['floor_crack','hunt_crack'].forEach(n=>uiIm(n+'.webp'));
     for(let i=0;i<14;i++) later(i*.28,()=>{
       let px,py; if(real){ const c=G.mobs.filter(q=>!q.dead&&hyp(q.x-o.x,q.y-o.y)<430); const q=c.length?c[Math.floor(Math.random()*c.length)]:null; if(q){px=q.x+rand(-30,30);py=q.y+rand(-30,30);} }
       if(px===undefined){ const a=rand(0,6.283), d=rand(40,320); px=clamp(o.x+Math.cos(a)*d,20,WW-20); py=clamp(o.y+Math.sin(a)*d,20,WH-20); }
       const fxm=fxMeteor(px,py,90,lv,.7); if(!fxm){ efx.push({k:'tele',x:px,y:py,r:90,t:0,life:.7,col:'#ff5a1f'}); efx.push({k:'meteor',x:px,y:py,t:0,life:.7}); }
-      later(.7,()=>{ fBoom(px,py+10,140); sfx('slam'); burst(px,py,'#ff6a24',10,280); G.shake=Math.max(G.shake,.4);
+      later(.7,()=>{ fBoom(px,py+10,140); if(!G.lowFx||i%2===0)efx.push({k:'mtimp',x:px,y:py+10,sz:92,t:0,life:1.2,s:Math.random()*90|0,lite:1}); sfx('slam'); burst(px,py,'#ff6a24',10,280); G.shake=Math.max(G.shake,.4);
         if(real) for(const m of skFi(px,py,95)){ const rr=spellDmg(150+45*lv); hitA(m,rr,0,false,{stun:1.5,burn:PPR?5:.8,bd:rr.v*.3,el:'fire'}); } }); });
     break;
   case 'fireball':{ const fn=HMN(lv), ff=HMFM(fn);
@@ -6819,7 +6818,7 @@ function autoSkills(dt){
   const ph=G.phase; if(ph!=='wave'&&ph!=='boss'&&ph!=='prep'&&!(ph==='clear'&&G.mobs.some(m=>!m.dead)))return;   /* 우두머리를 잡은 뒤(전리품 줍기)에도 졸개·정예가 남아 있으면 스킬을 써요 */
   const rules=AUTO_RULES[me.cls]; if(!rules)return; const c=autoCtx();
   for(const [k,res,cond] of rules){ if((autoBo[k]||0)>T||!aReady(k,res)||!cond(c))continue;
-    const mp0=me.mp, cd0=me.cds[k]||0, sk=SKBY[k]; tryUse(k,!(sk.aura||sk.form));   /* 오라·변신 토글은 hold=true 이면 무시되므로 눌러서 쓰는 것처럼 호출 */
+    const mp0=me.mp, cd0=me.cds[k]||0, sk=SKBY[k]; autoCasting=true; try{ tryUse(k,!(sk.aura||sk.form)); } finally{ autoCasting=false; }   /* 오라·변신 토글은 hold=true 이면 무시되므로 눌러서 쓰는 것처럼 호출 */
     if(me.mp>=mp0&&!((me.cds[k]||0)>cd0))autoBo[k]=T+1.5;   /* 안 나갔으면 잠깐 쉬었다가 다시 */
     autoGap=.25; return; }
   autoGap=.1;
@@ -10420,9 +10419,9 @@ let mtSoot=null;
 function mtScorch(){ if(mtSoot)return mtSoot; const c=document.createElement('canvas'); c.width=c.height=256; const d=c.getContext('2d'), R=d.createRadialGradient(128,128,10,128,128,128); R.addColorStop(0,'rgba(8,3,1,.9)'); R.addColorStop(.5,'rgba(14,7,4,.62)'); R.addColorStop(1,'rgba(14,7,4,0)'); d.fillStyle=R; d.fillRect(0,0,256,256); return mtSoot=c; }
 function mtFloor(){ for(const e of efx)if(e.k==='mtimp'){ const fc=uiIm('floor_crack.webp'), hc=uiIm('hunt_crack.webp'), t=e.t, R=e.sz*1.05*(.6+.4*Math.min(1,t/.09)), end=Math.min(1,(e.life-t)/.5), cell=e.s&3, sx=(cell&1)*512, sy=(cell>>1)*512, hot=Math.max(0,1-Math.max(0,t-.35)/1.9);
     ctx.save(); ctx.translate(e.x,e.y); ctx.scale(1,.66); ctx.globalAlpha=end; ctx.drawImage(mtScorch(),-R,-R,R*2,R*2); if(fc){ ctx.save(); ctx.rotate(e.s); ctx.drawImage(fc,-R,-R,R*2,R*2); ctx.restore(); }
-    if(hc&&hot>0){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=end*hot*(.9+.1*Math.sin(t*17)); ctx.drawImage(hc,sx,sy,512,512,-R,-R,R*2,R*2); if(t<.6){ ctx.globalAlpha=1-t/.6; ctx.drawImage(hc,sx,sy,512,512,-R*1.08,-R*1.08,R*2.16,R*2.16); } const g=R*.62; ctx.globalAlpha=end*hot*.5; ctx.drawImage(lootIm('g','#ff6a1e'),-g,-g,g*2,g*2); }
+    if(hc&&hot>0){ const big=!e.lite; ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=end*hot*(.9+.1*Math.sin(t*17)); ctx.drawImage(hc,sx,sy,512,512,-R,-R,R*2,R*2); if(big&&t<.6){ ctx.globalAlpha=1-t/.6; ctx.drawImage(hc,sx,sy,512,512,-R*1.08,-R*1.08,R*2.16,R*2.16); } const g=R*.62; ctx.globalAlpha=end*hot*.5; ctx.drawImage(lootIm('g','#ff6a1e'),-g,-g,g*2,g*2); }
     ctx.restore(); } }
-function mtActors(A){ for(const e of efx)if(e.k==='mtimp'){ const t=e.t, S=e.sz, lo=G.lowFx;
+function mtActors(A){ for(const e of efx)if(e.k==='mtimp'&&!e.lite){ const t=e.t, S=e.sz, lo=G.lowFx;
   /* 튀어 오르는 불붙은 바위 */
   const rk=uiIm('frag_lava.webp'); if(rk)for(let i=0,N=lo?7:18;i<N;i++){ const a=i*2.39996+e.s, sp=(90+210*icR(i+e.s,1))*S/130, vz=260+400*icR(i+e.s,2), g=1500, T1=2*vz/g, tt=Math.min(t,T1), bt=Math.min(Math.max(0,t-T1),.18), z=vz*tt-g*tt*tt/2+(bt>0?Math.max(0,110*bt-g*bt*bt/2):0), d=sp*(tt+bt*.3), al=Math.min(1,(T1+.45-t)*4); if(al<=0)continue;
       const X=e.x+Math.cos(a)*(14+d), Y=e.y+Math.sin(a)*(14+d)*.62, h=(i<4?22:9+9*icR(i+e.s,3))*S/150; A.push({y:Y,f:()=>{ ctx.save(); ctx.globalAlpha=al*.35; ctx.fillStyle='#0a0503'; ctx.beginPath(); ctx.ellipse(X,Y,h*.45,h*.18,0,0,6.283); ctx.fill(); ctx.globalAlpha=al; ctx.translate(X,Y-z); if(t<T1){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=al*.5; ctx.drawImage(lootIm('g','#ff6a1e'),-h,-h,h*2,h*2); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=al; } ctx.rotate(i+(t<T1?t*(9+i%5):T1*(9+i%5))); ctx.drawImage(rk,-h*rk.width/rk.height/2,-h/2,h*rk.width/rk.height,h); ctx.restore(); ctx.globalAlpha=1; }}); }
