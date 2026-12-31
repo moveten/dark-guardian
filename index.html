@@ -2014,7 +2014,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1267</div>
+    <div class="ver" id="verT">v0.8.0.1268</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5632,13 +5632,17 @@ function formToggle(s,lv,hold){ if(hold)return;
 /* 변신 필요 스킬은 변신해야 쓰고, 물어뜯기는 때릴 적이 있어야 해요 */
 function druidCan(key,hold){ const s=SKBY[key];
   if(s.freq&&!me.form){ if(!hold)toast('곰으로 변신해야 쓸 수 있어요 (곰 변신)','#e0a070'); return false; }
-  if(key==='bite'&&!nearestMob(me.x,me.y,130)){ if(!hold)toast('물어뜯을 적이 없어요','#e07060'); return false; }
+  if(key==='bite'&&!nearestMob(me.x,me.y,130)&&!propAim(130)){ if(!hold)toast('물어뜯을 적이 없어요','#e07060'); return false; }
   return true; }
 const GM_STAFF_OK=new Set(['fireball','frostnova','chain','meteor','blizzard','soulbolt','soulburst','execute','bite','hunt']);
+/* 물건 겨냥: 적이 없을 때만 쓰는 가장 후순위 대상 (바닥에 깔린 것과 이미 부서진 것은 제외) */
+function propAim(range){ let best=null,bd=range; for(const q of G.props||[]){ if(!(q.hp>0)||q.br||q.K.flat)continue; const d=hyp(q.x-me.x,q.y-q.w*.18-me.y)-q.w*.3; if(d<bd){bd=d;best=q;} } return best; }
 function doCast(key,range,lv){
   const t=key==='quake'?(execTarget(me.x,me.y,range)||nearestMob(me.x,me.y,range)):((autoMode>0&&autoFocus(range))||nearestMob(me.x,me.y,range));   /* 대지 분쇄: 범위 안에서 우두머리 > 정예 > 일반 순으로 겨냥 */
   let tx,ty;
+  const pq_=t||key==='teleport'?null:propAim(range);
   if(t){tx=t.x;ty=t.y;}
+  else if(pq_){tx=pq_.x;ty=pq_.y-pq_.w*.18;}
   else{const a=me.face||0; tx=me.x+Math.cos(a)*150; ty=me.y+Math.sin(a)*150;}
   if(key==='leap'){const dx=tx-me.x,dy=ty-me.y,d=hyp(dx,dy)||1,k=Math.min(d,260)/d; tx=clamp(me.x+dx*k,20,WW-20); ty=clamp(me.y+dy*k,20,WH-20);}
   if(key==='teleport'){const a=(joy.active&&hyp(joy.dx,joy.dy)>.2)?Math.atan2(joy.dy,joy.dx):(me.moveDir??me.face??0), d=240+4*lv; tx=clamp(me.x+Math.cos(a)*d,20,WW-20); ty=clamp(me.y+Math.sin(a)*d,20,WH-20);}
@@ -6361,7 +6365,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
   case 'judgment':{
     let ts;
     if(real){ ts=[]; const sk=new Set(); for(let i=0;i<5;i++){const m=nearestMob(o.x,o.y,380,sk); if(!m)break; sk.add(m); ts.push(m);} }
-    const pts=real?ts.map(m=>({x:m.x,y:m.y,m})):[{x:tx,y:ty}];
+    const pts=real?ts.map(m=>({x:m.x,y:m.y,m})):[{x:tx,y:ty}]; if(real&&!pts.length&&o===me&&propAim(380))pts.push({x:tx,y:ty});
     { const k=5-pts.length, rr=Math.max(70,60*RS(lv)*1.15), a0=Math.random()*6.283; for(let i=0;i<k;i++){ const a=a0+i*6.283/k+(k===1?0:rand(-.15,.15)), d=rr*rand(.9,1.1); pts.push({x:clamp(o.x+Math.cos(a)*d,20,WW-20),y:clamp(o.y+Math.sin(a)*d,20,WH-20)}); } }   /* 타겟이 5명보다 적으면 남는 빛기둥은 시전자 주변에 고르게(조금씩 겹치게) 세움 — 항상 5개 */
     const Z=real?zealMul():{d:1,t:1};
     const IMG=!!sprGet('fx_pal');   /* 이미지 이펙트가 준비됐으면 옛 섬광(impact/burst)은 생략해서 가볍게 */
@@ -6413,7 +6417,7 @@ function castSkill(o,key,real,tx,ty,lv,tgt){
       for(let b=0;b<fn;b++){ let cur=b===0?first:nearestMob(o.x,o.y,300,sk); if(!cur)break; const pts=[{x:o.x,y:o.y}]; let f=1;
         for(let i=0;i<n&&cur;i++){ sk.add(cur); pts.push({x:cur.x,y:cur.y}); hitMob(cur,spellDmg((22+16*lv)*f*ff),0,false,{shock:SHK(lv),shockB:(30+2*lv)/100}); f*=.9; cur=nearestMob(cur.x,cur.y,170,sk); }
         br.push(pts); for(let i=1;i<pts.length;i++)propLine(pts[i-1].x,pts[i-1].y,pts[i].x,pts[i].y,16); }
-      if(!br.length) br.push([{x:o.x,y:o.y},{x:tx,y:ty}]); }
+      if(!br.length){ br.push([{x:o.x,y:o.y},{x:tx,y:ty}]); if(real)propLine(o.x,o.y,tx,ty,16); } }
     else br.push([{x:o.x,y:o.y},{x:tx,y:ty}]);
     for(const pts of br)fxChain(pts);
     break;}
