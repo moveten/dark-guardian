@@ -2029,7 +2029,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1279</div>
+    <div class="ver" id="verT">v0.8.0.1280</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4337,7 +4337,7 @@ function galHit(id,raw){ const a=G.gal&&G.gal.find(q=>q.i===id); if(!a||a.dead)r
   if(a.hp<=0){ a.dead=true; burst(a.x,a.y,'#bfe0ff',26,300); announce(`💀 ${GAL[a.k].n}가 쓰러졌어요`,'#ff8a7a'); } }
 function galFoe(a,pref){ let b=null,bs=1e9; for(const m of G.mobs){ if(m.dead||m.gmc||m.gmd||m.hp<=0)continue; const d=hyp(m.x-a.x,m.y-a.y); if(d>900)continue; const sc=d-(pref&&(m.elite||m.boss||m.gmg)?420:0); if(sc<bs){ bs=sc; b=m; } } return b; }
 function galTick(dt){ const L=G.gal; if(!L)return; const alive=L.filter(q=>!q.dead);
-  for(const a of L){ if(a.dead)continue; a.flash=Math.max(0,a.flash-dt); a.atk=Math.max(0,a.atk-dt); a.cd-=dt; a.mv=0; if(a.buf>0)a.buf-=dt; const C=GAL[a.k], sp=a.spd0*(a.buf>0?2:1);
+  for(const a of L){ if(a.dead)continue; kbStep(a,dt); a.flash=Math.max(0,a.flash-dt); a.atk=Math.max(0,a.atk-dt); a.cd-=dt; a.mv=0; if(a.buf>0)a.buf-=dt; const C=GAL[a.k], sp=a.spd0*(a.buf>0?2:1);
     if(a.k==='cleric'){
       a.heal-=dt; a.shd-=dt;
       if(a.heal<=0){ a.heal=6; const HR=300, who=alive.filter(q=>hyp(q.x-a.x,q.y-a.y)<HR&&q.hp<q.max), mh=!me.dead&&hyp(me.x-a.x,me.y-a.y)<HR&&me.hp<me.D.maxHp;   /* 광역 치유: 반경 300 안 — 우리 편 정예는 최대 생명력의 8%, 내 캐릭터는 20%(출혈·회복봉쇄 중에도 들어감) */
@@ -4884,7 +4884,8 @@ function drainPlayer(i,pct){ if(i>=10)return; if(i===1)applyStatus('mdrain',pct)
 /* 우두머리·정예의 큰 공격(내려찍기·돌진)에 맞으면 살짝 밀려나요. 막았거나 무적이면 안 밀려요 */
 const KB_D=30, KB_E=20, KB_K=14;
 function kbMe(a,D=KB_D){ if(!me||me.dead||me.god>0||me.leap)return; me.kx=Math.cos(a)*D*KB_K; me.ky=Math.sin(a)*D*KB_K; }
-function bigHit(p,m,fx,fy,dmg,st,dur){ const h0=me?me.hp:0; mobHitPlayer(p.i,dmg,st,dur); const big=m.boss||m.rk; if(!big&&!m.elite)return; let dx=p.x-fx, dy=p.y-fy; if(hyp(dx,dy)<8){ dx=p.x-m.x; dy=p.y-m.y; } const a=Math.atan2(dy,dx); if(p.i===1){ if(me.hp<h0)kbMe(a,big?KB_D:KB_E); } else if(p.i<10)pushEv(['x',2,big?'kb':'kbe',a]); }
+function kbStep(u,dt){ if(!u.kx&&!u.ky)return; const f=Math.exp(-dt*KB_K), k=(1-f)/KB_K; u.x=clamp(u.x+u.kx*k,16,WW-16); u.y=clamp(u.y+u.ky*k,16,WH-16); u.kx*=f; u.ky*=f; if(Math.abs(u.kx)+Math.abs(u.ky)<6)u.kx=u.ky=0; }   /* 소환수·아군 넉백 */
+function bigHit(p,m,fx,fy,dmg,st,dur){ const u=p.i>=100?(G.gal&&G.gal.find(q=>q.i===p.i)):p.i>=10?minions.find(q=>q.i===p.i):null, uh=u?u.hp+(u.bar||0):0, h0=me?me.hp:0; mobHitPlayer(p.i,dmg,st,dur); const big=m.boss||m.rk; if(!big&&!m.elite)return; let dx=p.x-fx, dy=p.y-fy; if(hyp(dx,dy)<8){ dx=p.x-m.x; dy=p.y-m.y; } const a=Math.atan2(dy,dx); if(u){ if(u.hp+(u.bar||0)<uh){ const D=(big?KB_D:KB_E)*KB_K; u.kx=Math.cos(a)*D; u.ky=Math.sin(a)*D; } } else if(p.i===1){ if(me.hp<h0)kbMe(a,big?KB_D:KB_E); } else if(p.i<10)pushEv(['x',2,big?'kb':'kbe',a]); }
 let RAID_HIT=0; /* 지금 처리 중인 몹이 레이드 보스면 1 (방어력 피해 감소 상한을 낮춤) */
 function mobHitPlayer(i,dmg,st,dur,by){ by=by||G.src; if(i<0){ castleHit(dmg*CASM); return; } if(i>=100){ galHit(i,dmg); return; } if(i>=10){ minionHit(i,dmg); return; } if(i===1){takeDmg(dmg,false,RAID_HIT,by); if(st)applyStatus(st,dur);} else { const M=G.gh||(G.gh=new Map()), bid=by?(by.id!==undefined?by.id:0):0, key=bid+'|'+RAID_HIT, h=M.get(key)||{d:0,r:RAID_HIT,id:bid,g:by&&by.boss?2:by&&by.elite?1:0}; h.d+=dmg; M.set(key,h);   /* 막기 판정용: 때린 적별로 모아 보냄 */ if(st)pushEv(['x',2,st,dur]);} }
 const shots=[];
@@ -6191,6 +6192,7 @@ function updateMinions(dt){
   { const fwd=me.moveDir!==undefined?me.moveDir:(me.face||0); if(me._mf===undefined)me._mf=fwd; const da=Math.atan2(Math.sin(fwd-me._mf),Math.cos(fwd-me._mf)); me._mf+=da*(1-Math.exp(-dt*5)); } /* 소환수 대형 기준 방향 = 내가 가는 방향(부드럽게 따라감) */
   const as=mnAS(), mk=G.mobs.find(m=>!m.dead&&m.mark&&m.mark.t>0);
   for(let i=minions.length-1;i>=0;i--){ const mn=minions[i], K=MNK[mn.k], lv=mn.lv||1;
+    kbStep(mn,dt);
     if(mn.rez>0){ if(mn.fe)rvDrop(mn); mn.rez-=dt; if(mn.rez<=0){ mn.rez=0; mn.hp=mn.mh*.5; mn.x=me.x+rand(-40,40); mn.y=me.y+rand(-40,40); efx.push({k:'ring',x:mn.x,y:mn.y,r0:6,r1:50,t:0,life:.4,col:K.col,w:6}); burst(mn.x,mn.y,K.col,20,200); } continue; }
     mn.flash=Math.max(0,mn.flash-dt); mn.atk=Math.max(0,mn.atk-dt); mn.an+=dt; mn.cd-=dt*as; mn.tt-=dt;
     if(isFinite(mn.t)){ mn.t-=dt; if(mn.t<=0&&mn.k==='fusion'){ splitFusion(mn,'time'); continue; } if(mn.t<=0){ spark(mn.x,mn.y,K.col,16); burst(mn.x,mn.y,K.col,24,240); minions.splice(i,1); continue; } }
