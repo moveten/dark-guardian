@@ -2036,7 +2036,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1310</div>
+    <div class="ver" id="verT">v0.8.0.1311</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -10934,15 +10934,68 @@ function beDraw(im,o){ const {ph,wk,bend,sit,wave,look,t}=o, bl=o.bl||0, cp=o.cp
   { const [x,y]=T(282+144*tn,206), h=(lean*.6+look+bl+bend*.35+sit*.42)*tn; bePart(im,'be',x,y,h); const H=Math.cos(h),Q=Math.sin(h), E=(u,v)=>[x+((u-1040)*H-(v-222)*Q)*.97,y+((u-1040)*Q+(v-222)*H)*.97], c=E(1125,232); bePart(im,'cl',c[0],c[1],h*.35+cp);
     const gl=G.lowFx?0:.7*(1-sit*.8)*(.5+.16*Math.sin(t*1.7)+Math.min(.5,(o.rg||0)*.5)); if(gl>.02){ const e=E(1112,244), g=goC.createRadialGradient(e[0],e[1],0,e[0],e[1],150); g.addColorStop(0,'rgba(90,190,255,'+gl+')'); g.addColorStop(1,'rgba(40,110,255,0)'); goC.save(); goC.globalCompositeOperation='lighter'; goC.fillStyle=g; goC.beginPath(); goC.arc(e[0],e[1],150,0,6.283); goC.fill(); goC.restore(); } }
 }
+/* 머리 없는 문지기(1-3): 부위 그림(img/amb_gate.webp). 좌표는 조립 기준(키 약 870, 발바닥 955) */
+const GA_P={"to":[2,2,191,225],"pd":[197,2,107,129],"bn":[308,2,110,202],"ky":[422,2,106,163],"sk":[2,231,175,194],"a1":[181,231,69,176],"a2":[254,231,75,185],"a3":[333,231,67,178],"th":[404,231,78,196],"sh":[486,231,98,194],"bu":[2,431,118,130],"bd":[124,431,127,121],"po":[255,431,142,109],"he":[401,431,118,112]}, GA_K=.6;
+const GA_IT=[{h:'bu',n:'bd',s:1,r:0,y:84},{h:'po',n:'po',s:.95,r:Math.PI,y:92},{h:'he',n:'he',s:1.05,r:0,y:82}];   /* 손에 든 모습, 목에 얹은 모습 */
+/* 부위 k: 원본 시트 크기 기준 (px,py) 지점을 (x,y)에 놓고 a만큼 돌려요 */
+function gaPart(im,k,x,y,px,py,s,a){ const p=GA_P[k]; goC.save(); goC.translate(x,y); if(a)goC.rotate(a); goC.scale(s/GA_K,s/GA_K); goC.drawImage(im,p[0],p[1],p[2],p[3],-px*GA_K,-py*GA_K,p[2],p[3]); goC.restore(); }
+const GA_ARM={a1:[65,32,40,152,68,262],a2:[69,31,84,144,48,262],a3:[43,32,60,142,36,258]};   /* 어깨, 팔꿈치, 손 */
+/* 어깨에서 손 위치까지: 팔꿈치를 기준으로 위팔·아래팔 두 조각으로 나눠 그려요. 반환한 함수를 부르면 아래팔이 그려져요 */
+function gaArm(im,k,sx,sy,hx,hy,flip){ const J=GA_ARM[k], s=1.22, p=GA_P[k], L1=Math.hypot(J[2]-J[0],J[3]-J[1])*s, L2=Math.hypot(J[4]-J[2],J[5]-J[3])*s;
+  const dx=hx-sx, dy=hy-sy, d=Math.max(30,Math.min(L1+L2-1,Math.hypot(dx,dy))), b=Math.atan2(dy,dx), c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
+  let ex=sx+Math.cos(b+c)*L1, ey=sy+Math.sin(b+c)*L1; if(flip){ ex=goL(ex,sx+Math.cos(b-c)*L1,flip); ey=goL(ey,sy+Math.sin(b-c)*L1,flip); }
+  const seg=(y0,y1,px,py,x,y,a)=>{ goC.save(); goC.translate(x,y); goC.rotate(a); goC.scale(s/GA_K,s/GA_K);
+    { const ex0=(J[2]-px)*GA_K, ey0=(J[3]-py)*GA_K; goC.beginPath(); goC.rect(-p[2],y0?ey0:-py*GA_K-2,p[2]*2,y0?p[3]:ey0+py*GA_K+2); goC.moveTo(ex0+44*GA_K,ey0); goC.arc(ex0,ey0,44*GA_K,0,6.283); goC.clip(); }   /* 잘린 단면은 둥글게 */
+    goC.drawImage(im,p[0],p[1]+y0*GA_K,p[2],(y1-y0)*GA_K,-px*GA_K,(y0-py)*GA_K,p[2],(y1-y0)*GA_K); goC.restore(); };
+  seg(0,J[3]+16,J[0],J[1],sx,sy,Math.atan2(ey-sy,ex-sx)-Math.atan2(J[3]-J[1],J[2]-J[0]));
+  return ()=>seg(J[3]-14,p[3]/GA_K,J[2],J[3],ex,ey,Math.atan2(hy-ey,hx-ex)-Math.atan2(J[5]-J[3],J[4]-J[2])); }
+function gaLeg(im,hx,hy,fx,fy){ const L1=172, L2=175; let dx=fx-hx, dy=fy-hy, d=Math.hypot(dx,dy); const m=L1+L2-1; if(d>m){ dx*=m/d; dy*=m/d; d=m; }
+  const b=Math.atan2(dy,dx), c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)))), kx=hx+Math.cos(b-c)*L1, ky=hy+Math.sin(b-c)*L1, a2=Math.atan2(hy+dy-ky,hx+dx-kx);
+  gaPart(im,'th',hx,hy,65,40,.72,Math.atan2(ky-hy,kx-hx)-Math.PI/2); gaPart(im,'sh',kx,ky,62,42,.82,(a2-Math.PI/2)*.7); }
+function gaDraw(im,o){ const {ph,wk,wave,sit,t}=o, br=Math.sin(t*1.4), F=goFoot(ph), B=goFoot(ph+.5), c2=Math.cos(ph*4*Math.PI), u=o.st==='pick'?o.u:0, I=GA_IT[o.it||0];
+  /* 쓰기: 들어 올림 → 목에 얹고 흔들흔들 → 굴러떨어짐 → 허리 숙여 다시 줍기 */
+  const up=u?goE(u/1)*(1-goE((u-2.3)/.5)):0, on=u?goE(u/1):0, fall=u>3?Math.min(1,(u-3)/.5):0, back=u>3.9?goE((u-3.9)/.8):0, slump=u>3.2?goE((u-3.2)/.4)*(1-back):0, hide=sit;
+  const dy=wk*(6+6*c2)+br*3*(1-wk)+slump*38+sit*120, dx=wk*Math.sin(ph*2*Math.PI)*6, lean=.04*wk+br*.01+slump*.16+sit*.1+(u>1.2&&u<2.9?Math.sin(u*5)*.025:0), sw=Math.sin(ph*2*Math.PI)*wk;
+  const px=390+dx, py=580+dy, C=Math.cos(lean), S=Math.sin(lean), T=(x,y)=>[px+(x-390)*C-(y-580)*S,py+(x-390)*S+(y-580)*C];
+  /* 손에 든 물건의 가운데 */
+  let [cx,cy]=T(520+sw*10,385+br*3); const [nx,ny]=T(402,I.y+sit*45);
+  if(wave>.01){ const [a,b]=T(300,505); cx=goL(cx,a,wave); cy=goL(cy,b,wave); }
+  const held=1-Math.max(on*(1-fall),hide), S1=T(268,262), S2=T(498,250);
+  let ix=goL(nx,cx,held), iy=goL(ny,cy,held), ir=0;
+  if(u>1.1&&u<3){ ir=Math.sin((u-1.1)*6.5)*.16*Math.min(1,(u-1.1)*2); ix+=ir*40; }
+  if(fall){ const gx=640, gy=900; ix=goL(goL(nx,gx,fall),cx,back); iy=goL(goL(ny,gy,fall*fall),cy,back); ir=fall*1.9*(1-back); }
+  /* 두 손의 위치: 물건을 잡거나, 놓고 늘어뜨려요 */
+  const grip=Math.max(0,1-(u>2.3?goE((u-2.3)/.5)*(1-back):0)), G1=sit?1:grip;
+  const r1=T(230-sw*70,585), r2=T(545+sw*70,575);
+  let h1x=goL(r1[0],ix-92,G1), h1y=goL(r1[1],iy+12,G1), h2x=goL(r2[0],ix+82,G1), h2y=goL(r2[1],iy,G1);
+  if(fall&&back<1){ h1x=goL(r1[0],ix-70,back); h1y=goL(r1[1]+slump*30,iy,back); h2x=goL(r2[0],ix+70,back); h2y=goL(r2[1]+slump*30,iy,back); }
+  if(wave>.01){ const [a,b]=T(630+Math.sin(t*11)*34,150); h2x=goL(h2x,a,wave); h2y=goL(h2y,b,wave); h1x=goL(h1x,cx-60,wave); h1y=goL(h1y,cy,wave); }
+  const far=gaArm(im,wave>.4?'a2':'a3',S2[0],S2[1],h2x,h2y,0);
+  gaLeg(im,440+dx,585+dy*.9,495+B[0]*wk*1.5,892+B[1]*wk*1.4);
+  gaLeg(im,342+dx,592+dy*.9,318+F[0]*wk*1.5,897+F[1]*wk*1.4);
+  { const [x,y]=T(385,495); gaPart(im,'sk',x,y,146,24,.98,lean*.4+.03*sw); }
+  { const [x,y]=T(400,135); gaPart(im,'to',x,y,188,40,1.12,lean); }
+  { const [x,y]=T(455,470); gaPart(im,'bn',x,y,92,20,.9,lean*.3+.05*sw+.015*Math.sin(t*2.1)); }
+  { const [x,y]=T(262,470); gaPart(im,'ky',x,y,120,30,.9,.07*Math.sin(t*1.9)+.2*sw); }
+  const item=()=>{ const neck=(on>.75&&!back)||hide>.5, k=neck?I.n:I.h; gaPart(im,k,ix,iy,GA_P[k][2]/GA_K/2,GA_P[k][3]/GA_K/2,I.s,ir+(neck?I.r:0)); };
+  const onNeck=held<.5&&!fall;
+  if(!G.lowFx){ const [x,y]=T(402,140), al=(onNeck?.15:.55+.15*br)*(1-sit*.6), g=goC.createRadialGradient(x,y,0,x,y,90); goC.save(); goC.globalCompositeOperation='lighter'; g.addColorStop(0,'rgba(90,170,255,'+al+')'); g.addColorStop(1,'rgba(90,170,255,0)'); goC.fillStyle=g; goC.fillRect(x-90,y-90,180,180); goC.restore(); }
+  far();
+  if(!onNeck)item();
+  const near=gaArm(im,'a1',S1[0],S1[1],h1x,h1y,Math.max(up,on*(1-fall),hide));
+  if(onNeck)item();
+  near();
+  { const [x,y]=T(262,240); gaPart(im,'pd',x,y,95,95,1.12,lean-.06*Math.max(up,hide)+.03*sw); } }
 /* 배경 생물 종류: 그림, 그리는 함수, 크기, 발밑 기준점, 걷는 속도, 키, 반폭 */
-const AMK={golem:{im:'amb_golem',f:goDraw,S:GO_S,cx:372,gy:GO_GY,V:GO_V,CY:GO_CY,H:132,W:44,tr:2.7},bell:{im:'amb_bell',f:beDraw,S:BE_S,cx:350,gy:BE_GY,V:BE_V,CY:BE_CY,H:120,W:32,tr:3.6}};
+const AMK={golem:{im:'amb_golem',f:goDraw,S:GO_S,cx:372,gy:GO_GY,V:GO_V,CY:GO_CY,H:132,W:44,tr:2.7},bell:{im:'amb_bell',f:beDraw,S:BE_S,cx:350,gy:BE_GY,V:BE_V,CY:BE_CY,H:120,W:32,tr:3.6},gate:{im:'amb_gate',f:gaDraw,S:122/870,cx:400,gy:955,V:GO_V,CY:GO_CY,H:122,W:34,tr:2.7}};
 /* 종 울리기: 1-2에서 무덤이 열릴 때 */
 function ambRing(){ const o=G.amb; if(!o||o.A.k!=='bell'||o.st==='sit')return; o.rt=T; o.bv=3.4; sfx('bell'); }
 /* 배경 생물(싸우지 않고 분위기만). area: 다니는 범위, pts: 어슬렁거릴 자리 [x,y,볼 방향] */
-const AMB={'1-2':{k:'bell',area:[600,130,965,430],pts:[[738,322,1],[826,302,1],[640,392,1],[900,396,-1],[618,282,1],[952,322,-1]]},
+const AMB={'1-3':{k:'gate',area:[600,130,965,430],pts:[[690,372,1],[850,296,-1],[650,214,1],[900,380,-1],[735,300,1]]},
+  '1-2':{k:'bell',area:[600,130,965,430],pts:[[738,322,1],[826,302,1],[640,392,1],[900,396,-1],[618,282,1],[952,322,-1]]},
   '1-1':{k:'golem',area:[590,130,965,430],pts:[[672,292,1],[852,300,-1],[640,196,1],[885,205,-1],[716,345,1]]}};
 const AMI={};
-function ambReset(){ const A=G.stg&&!G.mine&&!G.train&&AMB[G.stg.id]; G.amb=null; if(!A)return; const K=AMK[A.k]; if(!AMI[K.im]){ const im=AMI[K.im]=new Image(); im.decoding='async'; im.src='img/'+K.im+'.webp'; } const p=A.pts[0]; G.amb={A,K,bl:0,bv:0,cp:0,cv:0,rt:-9,x:p[0],y:p[1],dir:p[2],sx:p[2],st:'idle',u:0,dur:2.5,ph:0,wk:0,bend:0,sit:0,wave:0,look:0,lift:0,hold:0,a:1,ta:1,cov:0,hi:-99,n:0,lt:T,seen:0,job:null}; }
+function ambReset(){ const A=G.stg&&!G.mine&&!G.train&&AMB[G.stg.id]; G.amb=null; if(!A)return; const K=AMK[A.k]; if(!AMI[K.im]){ const im=AMI[K.im]=new Image(); im.decoding='async'; im.src='img/'+K.im+'.webp'; } const p=A.pts[0]; G.amb={A,K,bl:0,bv:0,cp:0,cv:0,rt:-9,x:p[0],y:p[1],dir:p[2],sx:p[2],st:'idle',u:0,dur:2.5,ph:0,wk:0,bend:0,sit:0,wave:0,look:0,lift:0,hold:0,a:1,ta:1,cov:0,hi:-99,n:0,lt:T,seen:0,job:null,it:0,sw:0}; }
 function ambNext(o){ const P=G.props||[], [x0,y0,x1,y1]=o.A.area, q=P.find(q=>q.br&&q.br>o.seen&&q.x>x0&&q.x<x1&&q.y>y0&&q.y<y1); let g;
   if(q){ o.seen=q.br; const d=o.x<q.x?1:-1; g=[Math.max(x0,Math.min(x1,q.x-d*42)),q.y+4,d]; }   /* 부서진 것이 생기면 고철을 주우러 가요 */
   else { do o.n=Math.random()*o.A.pts.length|0; while(hyp(o.A.pts[o.n][0]-o.x,o.A.pts[o.n][1]-o.y)<20); g=o.A.pts[o.n]; }
@@ -10955,6 +11008,7 @@ function ambTick(){ const o=G.amb; if(!o)return; const dt=Math.min(.05,Math.max(
   if(o.boss&&o.st!=='sit'){ o.st='sit'; o.u=0; o.hold=0; }
   let wk=0, bend=0, sit=0, wave=0, lift=0, look=o.near?(me.y<o.y-20?-.16:.1):.05*Math.sin(T*.5);
   if(o.st==='go'){ const g=o.job, dx=g[0]-o.x, dy=g[1]-o.y, d=hyp(dx,dy); if(Math.abs(dx)>3)o.dir=dx>0?1:-1; if(d<2){ o.dir=g[2]; o.st='pick'; o.u=0; } else { wk=1; if(o.sx*o.dir>.6){ const v=Math.min(d,o.K.V*o.wk*dt), p0=o.ph; o.x+=dx/d*v; o.y+=dy/d*v; o.ph=(o.ph+v/(o.K.V*o.K.CY))%1; if(!G.lowFx&&o.vis&&((p0<.5&&o.ph>=.5)||o.ph<p0)){ const f=o.ph<.5?-4:14; for(let i=0;i<4;i++)parts.push({x:o.x+o.dir*f+rand(-8,14),y:o.y-1,vx:rand(-22,22),vy:-rand(6,22),g:30,dm:.94,t:0,life:rand(.35,.6),col:'#6b5a48',r:rand(1.5,3)}); } } } }
+  else if(o.st==='pick'&&o.A.k==='gate'){ if(o.u>3.75&&!o.sw){ o.sw=1; o.it=(o.it+1)%GA_IT.length; } if(o.u>4.9){ o.sw=0; o.st='idle'; o.u=0; o.dur=rand(2.5,5); } }
   else if(o.st==='pick'&&o.A.k==='bell'){ bend=o.u<3.4?1:0; if(o.u>4.4){ o.st='idle'; o.u=0; o.dur=rand(2,4.5); } }
   else if(o.st==='pick'){ const u=o.u; bend=u<1.7?1:0; if(u>1.5&&u<3.6)o.hold=1; else if(o.hold){ o.hold=0; if(o.vis&&!G.lowFx)burst(o.x+o.sx*8,o.y-84,'#ffb060',3,60); } lift=u>1.9&&u<4.1?1:0; if(u>4.8){ o.st='idle'; o.u=0; o.dur=rand(2.5,5); } }
   else if(o.st==='idle'){ if(o.u>o.dur)ambNext(o); }
@@ -10963,7 +11017,7 @@ function ambTick(){ const o=G.amb; if(!o)return; const dt=Math.min(.05,Math.max(
   if(o.A.k==='bell'){ const ba=-42*o.bl-1.7*o.bv+(o.wk>.3?2.2*Math.sin(o.ph*12.566):0); o.bv+=ba*dt; o.bl+=o.bv*dt; o.cv+=(-70*o.cp-2*o.cv-ba*.9)*dt; o.cp=Math.max(-.55,Math.min(.55,o.cp+o.cv*dt)); }   /* 종과 추는 흔들림을 계산해 저절로 출렁여요 */
   to('wk',wk,5); to('bend',bend,3.2); to('sit',sit,2.2); to('wave',wave,5); to('lift',lift,4); to('look',o.st==='sit'?0:look,3); to('a',o.ta,9); { const q=o.dir-o.sx, m=o.K.tr*dt; o.sx=Math.abs(q)<=m?o.dir:o.sx+(q>0?m:-m); if(o.sx!==o.dir){ o.ph=(o.ph+dt/o.K.CY)%1; o.wk=Math.max(o.wk,.55*(1-Math.abs(o.sx))); } }   /* 돌아서는 동안 제자리에서 발을 떼요 */ }
 function ambPush(actors){ const o=G.amb; if(!o)return; ambTick(); const im=AMI[o.K.im]; if(!im||!im.complete||!im.naturalWidth)return; o.vis=!(o.x+90<camX||o.x-90>camX+VW/ZOOM||o.y<camY-10||o.y-160>camY+VH/ZOOM); if(o.vis)actors.push({y:o.y,f:()=>ambDraw(o)}); }
-function ambDraw(o){ const K=o.K, Im=AMI[K.im], tu=Math.abs(o.sx)<1, sx=o.sx<0?-1:1; ctx.save(); ctx.globalAlpha=o.a; ctx.fillStyle='rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(o.x,o.y-3,K.W,K.W*.25,0,0,6.283); ctx.fill(); const re=T-o.rt; if(re<1.6&&!G.lowFx){ ctx.lineWidth=2; for(let i=0;i<3;i++){ const e=(re-i*.22)/1.1; if(e<=0||e>=1)continue; ctx.strokeStyle='rgba(120,200,255,'+(.5*(1-e))+')'; ctx.beginPath(); ctx.ellipse(o.x,o.y-3,20+e*120,(20+e*120)*.42,0,0,6.283); ctx.stroke(); } } const P={ph:o.ph,wk:o.wk,bend:o.bend,sit:o.sit,wave:o.wave,look:o.look,lift:o.lift,hold:o.hold,bl:o.bl,cp:o.cp,rg:Math.max(0,1-(T-o.rt)/1.6),t:T};
+function ambDraw(o){ const K=o.K, Im=AMI[K.im], tu=Math.abs(o.sx)<1, sx=o.sx<0?-1:1; ctx.save(); ctx.globalAlpha=o.a; ctx.fillStyle='rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(o.x,o.y-3,K.W,K.W*.25,0,0,6.283); ctx.fill(); const re=T-o.rt; if(re<1.6&&!G.lowFx){ ctx.lineWidth=2; for(let i=0;i<3;i++){ const e=(re-i*.22)/1.1; if(e<=0||e>=1)continue; ctx.strokeStyle='rgba(120,200,255,'+(.5*(1-e))+')'; ctx.beginPath(); ctx.ellipse(o.x,o.y-3,20+e*120,(20+e*120)*.42,0,0,6.283); ctx.stroke(); } } const P={ph:o.ph,wk:o.wk,bend:o.bend,sit:o.sit,wave:o.wave,look:o.look,lift:o.lift,hold:o.hold,bl:o.bl,cp:o.cp,rg:Math.max(0,1-(T-o.rt)/1.6),t:T,st:o.st,u:o.u,it:o.it};
   if(o.a>.97&&!tu){ goC=ctx; ctx.translate(o.x,o.y); ctx.scale(sx*K.S,K.S); ctx.translate(-K.cx,-K.gy); K.f(Im,P); }
   else { if(!goCv){ goCv=document.createElement('canvas'); goCv.width=400; goCv.height=370; }
     const blit=(d,al)=>{ if(al<=0)return; goC=goCv.getContext('2d'); goC.setTransform(1,0,0,1,0,0); goC.clearRect(0,0,400,370); goC.translate(200,350); goC.scale(d*K.S*2,K.S*2); goC.translate(-K.cx,-K.gy); K.f(Im,P); goC=ctx; ctx.globalAlpha=o.a*Math.min(1,al); ctx.drawImage(goCv,o.x-100,o.y-175,200,185); };
