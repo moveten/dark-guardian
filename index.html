@@ -2034,7 +2034,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1304</div>
+    <div class="ver" id="verT">v0.8.0.1305</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -6112,10 +6112,12 @@ function mnTaunt(mn,R,sec){ if(G.mode==='guest')return; let n=0; for(const m of 
 function fusionOn(){ return minions.find(q=>q.k==='fusion'); }
 function fusionReady(){ return !!(me&&me.cls==='necro'&&!fusionOn()&&minions.some(q=>q.k==='guard'&&q.rez<=0)&&minions.some(q=>q.k==='caster'&&q.rez<=0)); }
 function fuseMinions(lv){ const g=minions.find(q=>q.k==='guard'&&q.rez<=0), c=minions.find(q=>q.k==='caster'&&q.rez<=0); if(!g||!c)return;
-  const pct=(g.hp/g.mh+c.hp/c.mh)/2, x=(g.x+c.x)/2, y=(g.y+c.y)/2;
-  for(const q of [g,c]){ spark(q.x,q.y,MNK[q.k].col,16); burst(q.x,q.y,MNK[q.k].col,16,200); minions.splice(minions.indexOf(q),1); }
+  const pct=(g.hp/g.mh+c.hp/c.mh)/2, x=(g.x+c.x)/2, y=(g.y+c.y)/2, gp={x:g.x,y:g.y}, cp={x:c.x,y:c.y};
+  for(const q of [g,c])minions.splice(minions.indexOf(q),1);
   const mn=summonMinion('fusion',lv,true,x,y); mn.hp=Math.max(1,mn.mh*pct); mn.fa=.3; mn.fv=.4; mn.fs=1.2; mn.tt=1;
-  efx.push({k:'ring',x,y,r0:10,r1:130,t:0,life:.6,col:'#8ff0ff',w:12}); burst(x,y,'#cffaff',44,380); impact(x,y,'140,240,255',170); G.shake=Math.max(G.shake,.4); sfx('boom'); announce('🌀 영혼 융합!','#8ff0ff'); }
+  mn.birth=1.5;   /* 연출 동안 숨김 (초) */
+  efx.push({k:'fuse',x,y,g:gp,c:cp,mn,t:0,life:1.7}); sfx('aura'); announce('🌀 영혼 융합!','#8ff0ff');
+  later(.88,()=>{ if(!G.inGame||!minions.includes(mn))return; G.shake=Math.max(G.shake,.4); sfx('boom'); }); }
 function splitFusion(mn,why){ const i=minions.indexOf(mn); if(i<0)return; const pct=why==='death'?.2:clamp(mn.hp/mn.mh,.05,1), x=mn.x, y=mn.y;
   minions.splice(i,1); spark(x,y,'#8ff0ff',20); burst(x,y,'#8ff0ff',30,300); efx.push({k:'ring',x,y,r0:6,r1:90,t:0,life:.45,col:'#8ff0ff',w:8}); sfx('aura');
   for(const [k,sk,off] of [['guard','guardian',-22],['caster','spiritcaster',22]]){ const l=skLv(me,sk); if(l<1)continue; const q=summonMinion(k,l,true,x+off,y); q.hp=Math.max(1,q.mh*pct); }
@@ -6282,6 +6284,7 @@ function updateMinions(dt){
     kbStep(mn,dt);
     if(mn.rez>0){ if(mn.fe)rvDrop(mn); mn.rez-=dt; if(mn.rez<=0){ mn.rez=0; mn.hp=mn.mh*.5; mn.x=me.x+rand(-40,40); mn.y=me.y+rand(-40,40); efx.push({k:'ring',x:mn.x,y:mn.y,r0:6,r1:50,t:0,life:.4,col:K.col,w:6}); burst(mn.x,mn.y,K.col,20,200); } continue; }
     mn.flash=Math.max(0,mn.flash-dt); mn.atk=Math.max(0,mn.atk-dt); mn.an+=dt; mn.cd-=dt*as; mn.tt-=dt;
+    if(mn.birth>0){ mn.birth-=dt; if(mn.birth>.2)continue; }   /* 융합 연출 중에는 쉬어요 (지속시간도 줄지 않아요) */
     if(isFinite(mn.t)){ mn.t-=dt; if(mn.t<=0&&mn.k==='fusion'){ splitFusion(mn,'time'); continue; } if(mn.t<=0){ spark(mn.x,mn.y,K.col,16); burst(mn.x,mn.y,K.col,24,240); minions.splice(i,1); continue; } }
     const dm=hyp(mn.x-me.x,mn.y-me.y); if(dm>700){ mn.x=me.x+rand(-40,40); mn.y=me.y+rand(-40,40); }
     if(K.bear){ mn.s1-=dt*as; mn.s2-=dt*as; if(mn.s3!==undefined)mn.s3-=dt*as;   /* 곰 가족 스킬 대기시간 (전투 중이 아니어도 흘러요) */
@@ -11607,6 +11610,7 @@ function lordRise(e){ const p=e.t/e.life, im=uiIm('mn_dragon_sheet.webp'); if(!i
   for(let i=0,n=lo?10:22;i<n;i++){ const u=lordR(i), k=Math.min(1,p*3)*al; soulLick(e.x-170+u*340,e.y+34+(lordR(i+2)-.5)*24,(40+90*lordR(i+5))*k*(1-Math.abs(u-.5)),(u-.5)*.5,i%3,i*3,al*.9); }
   ctx.restore(); }
 function drawMinion(q,t){
+  if(q.birth>0)return;
   const K=MNK[q.k]||MNK.guard, big=!K.perm, x=q.x, y=q.y, r=K.r, a=q.face||0, ca=Math.cos(a), sa=Math.sin(a), bob=Math.sin((q.an||0)*3)*(q.k==='caster'?4:q.k==='dragon'?3:1.5);
   const hpP=q.hpP!==undefined?q.hpP/100:clamp(q.hp/q.mh,0,1);
   ctx.save();
@@ -11871,6 +11875,30 @@ let CRK_IMG=null;
 function crackImg(){ if(CRK_IMG===null){ CRK_IMG=new Image(); CRK_IMG.onload=()=>{ CRK_IMG.ok=true; }; CRK_IMG.onerror=()=>{ CRK_IMG.bad=true; }; CRK_IMG.src='img/hunt_crack.webp'; } return CRK_IMG.ok?CRK_IMG:null; }
 /* 바닥에 깔리는 효과(마법진·땅갈라짐·낙하 표시)는 성·캐릭터보다 먼저 그려요. 2 = 종말 마법진: 불기둥이 솟아서 캐릭터처럼 앞뒤를 맞춰 그림 */
 const EFLOOR={sbsc:1,dsf:1,bhf:1,melcr:1,skcrk:1,mgrift:2,mgpath:1,mgdust:1,hrune:1,hcrack:1,crack:1,tele:1}, efLay=e=>e.k==='spr'&&!e.at?(e.row===9?1:e.row===7?2:0):EFLOOR[e.k]||0;
+/* 영혼 융합 연출: 두 영혼이 빛 줄기로 하늘에 모임 → 빛기둥 → 융합 영혼 등장 (시간 e.t, 초) */
+const FGL={};
+function fGlow(c){ let g=FGL[c]; if(!g){ g=FGL[c]=document.createElement('canvas'); g.width=g.height=128; const x=g.getContext('2d'), r=x.createRadialGradient(64,64,0,64,64,64); r.addColorStop(0,`rgba(255,255,255,1)`); r.addColorStop(.18,`rgba(${c},.95)`); r.addColorStop(.5,`rgba(${c},.35)`); r.addColorStop(1,`rgba(${c},0)`); x.fillStyle=r; x.fillRect(0,0,128,128); } return g; }
+function fDot(x,y,r,c,a,ry){ if(a<=0||r<=0)return; ctx.globalAlpha=Math.min(1,a); ctx.drawImage(fGlow(c),x-r,y-(ry||r),r*2,(ry||r)*2); }
+const fEase=p=>p<0?0:p>1?1:p*p*(3-2*p), fH=i=>{ const v=Math.sin(i*127.1)*43758.5453; return v-Math.floor(v); };
+function fImg(k,x,by,h,a,white){ const I=sprGet(k); if(!I||a<=0)return; const w=h*I.width/I.height; ctx.globalAlpha=Math.min(1,a); ctx.drawImage(I,x-w/2,by-h,w,h); if(white>0){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=Math.min(1,a*white); ctx.drawImage(I,x-w/2,by-h,w,h); ctx.drawImage(I,x-w/2,by-h,w,h); ctx.restore(); } }
+function fuseFx(e){ const t=e.t, X=e.x, Y=e.y, mn=e.mn, LO=G.lowFx, add=()=>{ctx.globalCompositeOperation='lighter';}, nor=()=>{ctx.globalCompositeOperation='source-over';};
+  const C='90,235,255', P='185,140,255', M='80,255,200', W='235,255,255', cy=Y-30; ctx.save();
+  const src=[[e.g,'mn_guard',84,M],[e.c,'mn_caster',80,P]];
+  { const T0=.8;
+    const ty=Y-108;
+    if(t<T0){ const p=t/T0;
+      src.forEach(([s,k,h,col],i)=>{ const dis=fEase(p/.4); add(); fDot(s.x,s.y+8,34*(1-p*.5),col,.6*(1-p),14);
+        for(let j=0;j<(LO?10:26);j++){ const u=(p*1.9-j*.032); if(u<0||u>1)continue; const q=fEase(u), mx=(s.x+X)/2+(i?1:-1)*46, my=s.y-90, sx=s.x+(fH(j+i*30)-.5)*30, sy=s.y-20+(fH(j+5)-.5)*40, bx=(1-q)*(1-q)*sx+2*(1-q)*q*mx+q*q*X, by=(1-q)*(1-q)*sy+2*(1-q)*q*my+q*q*ty; fDot(bx,by,11*(1-q*.4),col,.9*(1-q*.3)); if(j%4===0)fDot(bx,by,4,W,.9); }
+        nor(); fImg(k,s.x,s.y+h*.22-26*dis,h,1-fEase((p-.12)/.38),dis); });
+      const s=fEase(p/.75), sq=fEase((p-.82)/.18); add(); fDot(X,ty,(10+50*s)*(1-.6*sq),C,s); fDot(X,ty,(5+20*s)*(1-.4*sq)+2*Math.sin(t*55),W,s);
+      ctx.globalAlpha=.6*s*(1-sq); ctx.strokeStyle=`rgb(${C})`; ctx.lineWidth=2; for(let i=0;i<2;i++){ ctx.beginPath(); ctx.ellipse(X,ty,34-6*i,12-2*i,(i?-1:1)*t*6,0,6.283); ctx.stroke(); } nor(); }
+    else { const u=t-T0, drop=fEase(u/.09), fade=1-fEase((u-.25)/.5), w=(46*(1-fEase((u-.1)/.65))+4)*(u<.09?.6:1), top=Y-620, bot=ty+(Y+16-ty)*drop;
+      add(); if(fade>0){ for(const [k,c,a] of [[2,C,.22],[.8,C,.5],[.24,W,.85]]){ const ww=w*k, g=ctx.createLinearGradient(X-ww,0,X+ww,0); g.addColorStop(0,`rgba(${c},0)`); g.addColorStop(.5,`rgba(${c},${a})`); g.addColorStop(1,`rgba(${c},0)`); ctx.globalAlpha=fade; ctx.fillStyle=g; ctx.fillRect(X-ww,top,ww*2,bot-top); } fDot(X,bot,w*1.7,W,fade*.75,w*.8); }
+      const b=u-.08; if(b>0){ fDot(X,Y+12,80+140*fEase(b/.25),C,Math.max(0,1-b/.5),(80+140*fEase(b/.25))*.42); fDot(X,cy,55+60*b,W,.7*Math.max(0,1-b/.18));
+        for(const [sp,wd] of [[1,5],[.65,2]]){ const a=Math.max(0,1-b/.55), r=24+190*sp*fEase(b/.4); if(a){ ctx.globalAlpha=a; ctx.strokeStyle=sp<1?'#fff':`rgb(${C})`; ctx.lineWidth=wd*a+1; ctx.beginPath(); ctx.ellipse(X,Y+14,r,r*.45,0,0,6.283); ctx.stroke(); } }
+        for(let i=0;i<(LO?12:30);i++){ const an=fH(i+60)*6.283, v=60+150*fH(i+2), d=v*(1-Math.exp(-b*4))/1.5, up=(50+130*fH(i+8))*Math.sin(Math.min(1,b*1.7)*2.4); fDot(X+Math.cos(an)*d,Y+14+Math.sin(an)*d*.45-up,3+3*fH(i),i%4?C:M,1-b/.7); } }
+      nor(); if(u>.12&&t<1.5&&minions.includes(mn)){ const q=fEase((u-.12)/.35); fImg('mn_fusion',mn.x,mn.y+10-34*(1-q),120,fEase((u-.12)/.16),1-fEase((u-.22)/.5)); } } }
+  ctx.restore(); }
 function drawEfx(t,ly,one){ ly=ly|0;
   for(const e of one?[one]:efx){ if(efLay(e)!==ly)continue; const p=e.t/e.life;
     if(e.k==='slash'){ const L=e.len, head=-L+2*L*Math.min(1,p*4), tail=-L+2*L*Math.max(0,(p-.3)/.7), al=1-p*p, w=1-p*.6;   /* 치명타: X자 베기 선 (선 4개만 그림) */
@@ -11931,6 +11959,7 @@ function drawEfx(t,ly,one){ ly=ly|0;
     else if(e.k==='soulhit')soulHitDraw(e);
     else if(e.k==='soulback')soulBackDraw(e);
     else if(e.k==='lordrise')lordRise(e);
+    else if(e.k==='fuse')fuseFx(e);
     else if(e.k==='eshit')esDraw(e);
     else if(e.k==='mgrift')riftDraw(e);
     else if(e.k==='mgchain')mgChainDraw(e);
