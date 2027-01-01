@@ -1769,7 +1769,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
 .stx .plus{width:46px;height:42px;padding:0 0 1px;border:solid transparent;border-width:7px 9px;border-radius:0;border-image:url(img/ui_btnb.webp) 26 34 fill/7px 11px stretch;background:none;box-shadow:0 3px 0 #0b0705,0 5px 6px #0009;font:700 17px/1 var(--f-disp);color:#fff0c8;text-shadow:0 1px 2px #000;display:flex;align-items:center;justify-content:center}.stx .plus:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0705}
 .stx .plus[data-off]{border-image-source:url(img/ui_btng.webp);opacity:.45;color:#b5a992;box-shadow:none;border-color:transparent}
 .stx .sr{display:grid;grid-template-columns:minmax(0,1fr) auto 46px 46px;align-items:center;column-gap:8px;margin:0;padding:10px 0;border:0;border-bottom:1px solid #3a322a}.stx .sr .tot{font:700 27px/1 var(--f-disp);padding-right:3px;color:#efe4cf}
-.stx .sdn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;white-space:nowrap;width:100%;min-width:0;min-height:44px;padding:0;text-decoration:none}.stx .sdn b,.stx .skn{font:700 19px/1.25 var(--f-disp);color:#efe4cf}.stx .sdn small{font-size:12.5px;line-height:1.3;color:#a89a83}.stx .sdd small{display:block;font-size:12px;line-height:1.35;color:#a89a83;margin-bottom:2px}
+.stx .sdn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;white-space:nowrap;width:100%;min-width:0;min-height:44px;padding:0;text-decoration:none}.stx .sdn b,.stx .skn{font:700 19px/1.25 var(--f-disp);color:#efe4cf}.stx .sdn small{font-size:12.5px;line-height:1.3;color:#a89a83}.stx .sks{font-size:12.5px;line-height:1.35;color:#a89a83;margin-top:3px}.stx .sdd small{display:block;font-size:12px;line-height:1.35;color:#a89a83;margin-bottom:2px}
 .stx .sdn b::after,.stx .skn::after{content:"";display:inline-block;margin-left:7px;border:4px solid transparent;border-top:5px solid #8d806d;vertical-align:-1px}
 .stx .sdd{grid-column:1/-1;padding:4px 0 2px;font-size:13px;color:#c9bca5}
 .stx .zr{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:33px;color:#c9bca5}.stx .zr>b{font:700 17px/1.2 var(--f-disp);color:#efe4cf;text-align:right}.stx .zr>b small,.stx .zr>b span{font:500 12px var(--f-body)}
@@ -2029,7 +2029,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1298</div>
+    <div class="ver" id="verT">v0.8.0.1299</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -2243,6 +2243,20 @@ const isRv=k=>k.charCodeAt(0)===114&&k.charCodeAt(1)===118; /* 'rv1'~'rv3' = 까
 const NRM=.8, NRG=v=>Math.round(v*NRM); /* 강령술사 사정거리 배율 (일반공격·스킬 사거리에 곱함) */
 /* 스킬 설명: V(x)로 감싼 숫자는 레벨에 따라 바뀌는 값이라 초록(#9fd18b)으로 표시돼요. RR(기본반경,레벨)은 스킬 범위 배율을 곱한 반경 */
 const V=x=>'\u0001'+x+'\u0002', VG=x=>'\u0003'+x+'\u0004', RR=(b,l)=>V(Math.round(b*RS0(l)));
+/* 스킬창 접힌 상태의 핵심 수치 한 줄: [설명에서 수치를 찾는 식, 문구($1,$2)] — 못 찾으면 쿨만 보여요. 설명 문구를 바꾸면 여기도 확인 */
+const SKSUM={
+  fireball:[/기본 피해 (\d+)/,'피해 $1'],arcane:[/마나 회복 \+([\d.]+%).*?대기시간 -([\d.]+%)/,'마나 회복 +$1 · 재사용 -$2'],mshield:[/피해의 ([\d.]+%)를/,'피해 $1를 마나로'],frostnova:[/솟을 때 (\d+) \+ 터질 때 (\d+)/,'피해 $1 + $2'],teleport:[/최대 거리 (\d+)/,'거리 $1'],
+  chain:[/(\d+)번 튀는.*?기본 피해 (\d+)/,'피해 $2 · $1번 튐'],barrier:[/받는 피해 -([\d.]+%)/,'받는 피해 -$1'],meteor:[/기본 피해 (\d+)/,'피해 $1'],armageddon:[/유성 (\d+)개.*?피해 (\d+)/,'유성 $1개 · 피해 $2'],blizzard:[/0\.5초마다 피해 (\d+)/,'0.5초마다 $1'],
+  bash:[/무기 피해 (\d+%)/,'무기 $1'],ironbody:[/받는 피해 -([\d.]+%).*?회복 \+([\d.]+%)/,'받는 피해 -$1 · 회복 +$2'],swift:[/이동 속도 \+([\d.]+%)/,'이동 +$1'],rend:[/무기 피해 (\d+%)/,'무기 $1'],shout:[/피해 \+([\d.]+%)/,'피해 +$1'],whirl:[/무기 피해 (\d+%)/,'무기 $1 + 출혈'],leap:[/무기 피해 (\d+%)/,'무기 $1'],
+  berserk:[/공격 속도 \+([\d.]+%), 피해 \+([\d.]+%)/,'공속 +$1 · 피해 +$2'],ragnarok:[/무기 피해 (\d+%)/,'무기 $1 · 폭주'],quake:[/무기 피해 (\d+%)/,'무기 $1'],
+  smite:[/무기 피해 (\d+%) \+ 신성 피해 (\d+)/,'무기 $1 + $2'],bulwark:[/막기 확률 \+([\d.]+%)/,'막기 +$1'],holyfire:[/반경 (\d+).*?공격 피해 (\d+%)/,'공격 $2 · 반경 $1'],healaura:[/초당 ([\d.]+) 회복/,'초당 $1 회복'],hammer:[/망치 (\d+)개 · 기본 피해 (\d+)/,'망치 $1개 · 피해 $2'],
+  might:[/주는 피해 \+([\d.]+%), 공격 속도 \+([\d.]+%)/,'피해 +$1 · 공속 +$2'],guard:[/받는 피해 -([\d.]+%)/,'받는 피해 -$1'],zeal:[/스킬 피해 \+([\d.]+%), 지속시간 \+([\d.]+%)/,'스킬 +$1 · 지속 +$2'],divine:[/일반 몬스터 ([\d.]+%)/,'적 현재 생명력 -$1'],judgment:[/최대 (\d+)명.*?기본 피해 (\d+)/,'$1명 · 피해 $2'],
+  soulbolt:[/기본 피해 (\d+)/,'피해 $1'],soullink:[/소환수 피해 \+([\d.]+%)/,'소환수 피해 +$1'],guardian:[/기본 피해 (\d+)/,'피해 $1 · 도발'],spiritcaster:[/기본 피해 (\d+)/,'피해 $1 · 원거리'],resonance:[/공격 속도 \+([\d.]+%).*?피해의 ([\d.]+%)/,'소환수 공속 +$1 · 회복 $2'],
+  soulburst:[/범위 피해 (\d+)/,'피해 $1+ · 기절'],execute:[/받는 피해를 \+([\d.]+%)/,'받는 피해 +$1'],colossus:[/범위 피해 (\d+)/,'거인 피해 $1'],lord:[/범위 피해 (\d+)/,'0.5초마다 $1'],fusion:[/([\d.]+)초간/,'$1초 합체'],
+  raven:[/까마귀 (\d+)마리.*?피해 (\d+)/,'$1마리 · 피해 $2'],wildblood:[/최대 생명력 \+([\d.]+%)/,'생명력 +$1'],bearform:[/생명력 \+([\d.]+%).*?받는 피해 -([\d.]+%)/,'생명력 +$1 · 받는 피해 -$2'],communion:[/까마귀 피해 \+([\d.]+%)/,'까마귀 피해 +$1'],bite:[/무기 피해 (\d+%)/,'무기 $1 · 기절'],
+  roar:[/공격 속도를 \d+초간 -([\d.]+%)/,'도발 · 적 속도 -$1'],fury:[/주는 피해 \+([\d.]+%).*?무기 피해 (\d+%)/,'피해 +$1 · 충격파 $2'],spirit:[/주는 피해 \+([\d.]+%), 공격 속도 \+([\d.]+%)/,'피해 +$1 · 공속 +$2'],hunt:[/범위 피해 (\d+).*?무기 피해 (\d+%)/,'까마귀 $1 / 곰 $2'],bears:[/([\d.]+)초간/,'$1초 곰 가족']};
+function skSum(k,d,use){ const e=SKSUM[k], m=e&&d.replace(/<[^>]*>/g,'').match(e[0]), cd=use.match(/쿨 [\d.]+초/);
+  return [m?e[1].replace(/\$(\d)/g,(_,i)=>m[i]):'',cd?cd[0]:''].filter(Boolean).join(' · '); }
 const skdHtml=t=>esc(t).replace(/\u0001/g,'<span class="sv">').replace(/\u0002/g,'</span>').replace(/\u0003/g,'<span style="color:#9fd18b">').replace(/\u0004/g,'</span>');
 /* 다음 레벨 변화: 설명 문장 속 레벨 따라 변하는 숫자(V)를 현재/다음 레벨끼리 비교해서 '항목 ▶ 값'으로 보여줘요. 항목 이름은 숫자 바로 앞 낱말에서 자동으로 뽑고, 스킬의 lb:[…]로 덮어써요('' 이면 숨김) */
 const NXM=/\u0001([^\u0002]*)\u0002/g;
@@ -8334,8 +8348,7 @@ if(SKM){
   for(const s of SK[me.cls].filter(s=>!!s.passive===PAS).sort((x,y)=>x.req-y.req)){
     const b=me.skills[s.k]||0, eff=skLv(me,s.k), bonus=eff-b, can=me.skillPts>0&&me.lvl>=s.req&&b<20, lk=me.lvl<s.req, pn=wpPen(me), rc=s.passive?0:synBonus(me,s.k), gv=s.passive?'':(SYN[me.cls][s.k]||[]).map(x=>SKBY[x].n).join(', '), nx=nxHtml(s,b,eff);
     const use=[s.aura?'오라':'',s.cd>=1?`쿨 ${s.k==='roar'&&def2On()?+roarCd(Math.max(1,eff||1)).toFixed(1):s.cd}초`:'',s.mp?`마나 ${mpCost(s,eff||1)}`:''].filter(Boolean).join(', ');
-    const more=[b&&bonus?`직접 올린 레벨 ${b}, 추가 ${bonus>0?'+':''}${bonus}${rc?` (시너지 +${rc} 포함)`:''}`:(rc?`받는 시너지 +${rc}`:''),gv?`10레벨마다 ${gv}도 +1 강해져요`:'',lk?'':`레벨 ${s.req}에 열린 스킬`].filter(Boolean).join('<br>');
-    h+=`<div class="skrow ${lk?'lock':''}"><div class="skic${hasSkImg(s)?' img':''}"${b?` data-lv="${b>=20?'MAX':b}"`:''} style="color:${s.el};font-size:24px">${skIco(s)}</div><div class="skb" data-sd="${s.k}" role="button" tabindex="0" aria-label="${esc(s.n)} 자세히 보기"><div class="skn">${esc(s.n)}${b?`<em${bonus<0?' class="neg"':''}>Lv ${b+bonus}</em>`:''}${synFrom(s.k).length?`<button type="button" class="synchip" data-syn="${s.k}">시너지 +${synBonus(me,s.k)} ›</button>`:''}</div><div class="skd">${zt(skdHtml(s.d(Math.max(1,eff||1))))}${use?`, ${use}`:''}</div>${pn&&pn.sk.includes(s.k)?'<div class="zw">대검·전투 도끼를 끼고 있어서 효과가 없어요</div>':''}${s.k==='bulwark'?`<div class="zn">현재 막기 확률 ${me.D.blk}% / ${me.D.blkMax||BLKMAX}%${me.D.blk>=(me.D.blkMax||BLKMAX)?', 최대라 더 올려도 효과 없음':''}</div>`:''}${lk?`<div class="zn">레벨 ${s.req}에 배울 수 있어요</div>`:!b?'<div class="zn">아직 배우지 않았어요</div>':nx?`<div class="zn">${zt(nx.replace('다음Lv : ','다음 레벨: '))}</div>`:''}<div class="sdd" data-sdd="${s.k}" hidden>${more}</div></div>${lk||b>=20?'<span></span>':`<button class="plus" data-sk="${s.k}" ${can?'':'data-off'} aria-label="${esc(s.n)} 올리기">+1</button>`}</div>`;
+    h+=`<div class="skrow ${lk?'lock':''}"><div class="skic${hasSkImg(s)?' img':''}"${b?` data-lv="${b>=20?'MAX':b}"`:''} style="color:${s.el};font-size:24px">${skIco(s)}</div><div class="skb" data-sd="${s.k}" role="button" tabindex="0" aria-label="${esc(s.n)} 자세히 보기"><div class="skn">${esc(s.n)}${b?`<em${bonus<0?' class="neg"':''}>Lv ${b+bonus}</em>`:''}${synFrom(s.k).length?`<button type="button" class="synchip" data-syn="${s.k}">시너지 +${synBonus(me,s.k)} ›</button>`:''}</div><div class="sks">${skSum(s.k,skdHtml(s.d(Math.max(1,eff||1))),use||'')}</div>${pn&&pn.sk.includes(s.k)?'<div class="zw">대검·전투 도끼를 끼고 있어서 효과가 없어요</div>':''}${lk?`<div class="zn">레벨 ${s.req}에 배울 수 있어요</div>`:!b?'<div class="zn">아직 배우지 않았어요</div>':''}<div class="sdd" data-sdd="${s.k}" hidden><div class="skd">${zt(skdHtml(s.d(Math.max(1,eff||1))))}${use?`, ${use}`:''}</div>${s.k==='bulwark'?`<div class="zn">현재 막기 확률 ${me.D.blk}% / ${me.D.blkMax||BLKMAX}%${me.D.blk>=(me.D.blkMax||BLKMAX)?', 최대라 더 올려도 효과 없음':''}</div>`:''}${!lk&&b&&nx?`<div class="zn">${zt(nx.replace('다음Lv : ','다음 레벨: '))}</div>`:''}</div></div>${lk||b>=20?'<span></span>':`<button class="plus" data-sk="${s.k}" ${can?'':'data-off'} aria-label="${esc(s.n)} 올리기">+1</button>`}</div>`;
   }
 }
   const bo=$('#sheetB'); bo.className='sbody stats stx'+(SKM?' sk1':''); bo.innerHTML=h;
