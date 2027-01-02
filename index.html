@@ -2036,7 +2036,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1315</div>
+    <div class="ver" id="verT">v0.8.0.1316</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3949,7 +3949,6 @@ const BIC={fall:.62,hit:.98,rise:1.5,roar:1.85,end:3.2}, BIA={hit:1.45,rise:.45,
 const BI=new Proxy({}, {get:(_,k)=>(G.bin&&G.bin.k==='awk'?BIA:G.bin&&G.bin.k==='sib'?BIB:BIC)[k]});
 const binSib=()=>['war','sorc','shd'].map(k=>G.mobs.find(q=>!q.dead&&q.rk===k));
 const binHas=m=>{ const B=G.bin; return !!B&&(B.m===m||(B.k==='sib'&&(m.rk==='war'||m.rk==='sorc'||m.rk==='shd'))); };
-const binAir=m=>{ const B=G.bin; if(!B||!binHas(m))return false; if(B.k!=='sib')return !B.hit; const w=m.rk==='war'?.28:m.rk==='sorc'?.05:.5; return B.t<BIB[m.rk]+w||(B.t>=BIB.go&&B.t<BIB.re+w); };
 /* 각성 그림자: 검은 웅덩이 → 솟아오름 → 눈을 뜨고 포효 → 배리어 */
 function binAwk(dt){ const B=G.bin, m=B.m, t=B.t, fy=m.y+m.r*.5; if(m.dead||t>BIA.end){ m.biP=undefined; G.bin=null; return; }
   if(t<BIA.hit){ G.shake=Math.max(G.shake,.06+.1*t); if(t>.25&&Math.random()<dt*46){ const a=Math.random()*6.283, d=rand(20,95); parts.push({x:m.x+Math.cos(a)*d,y:fy+Math.sin(a)*d*.5,vx:rand(-8,8),vy:-rand(40,120),dm:.97,t:0,life:rand(.5,1),col:Math.random()<.6?'#120820':'#4a2a9a',r:rand(2.5,6)}); } }
@@ -5165,7 +5164,7 @@ function summon(b){ for(let i=0;i<5;i++){const a=i/5*Math.PI*2; spawnMob(i%2?2:0
 
 function applyDmg(m,dmg,slow,fx){
   if(m.dead||m.gob||!(dmg>0))return;
-  if(binAir(m))return; if(m.inv>0||m.shield>0)return;   /* 각성 그림자: 시전·페이즈 전환 중 무적, 배리어(지속 피해는 횟수에 안 셈) */
+  if(binHas(m))return; if(m.inv>0||m.shield>0)return;   /* 각성 그림자: 시전·페이즈 전환 중 무적, 배리어(지속 피해는 횟수에 안 셈) */
   if(m.leg)dmg=casLegDmg(m,dmg);
   if(!(dmg>0))return;
   if(m.scare)m.scLast=T;
@@ -5683,7 +5682,7 @@ function manualMove(){ return (joy.active&&hyp(joy.dx,joy.dy)>.08)||((keys.d||ke
 let autoCasting=false;
 function castStop(key){ if(key==='leap'||key==='teleport')return; me.castStop=CAST_STOP; me.castHard=!autoCasting; me.vx=me.vy=0; }
 function tryUse(key,hold){
-  if(me.dead||me.leap||!G.inGame||G.paused)return;
+  if(me.dead||me.leap||!G.inGame||G.paused||G.bin)return;   /* G.bin: 등장 장면 중에는 공격·스킬을 쓰지 않아요 */
   if(me.stun>0){ if(!hold)toast('기절 중!','#ffd84a'); return; }
   if(me.fear>0){ if(!hold)toast('😱 공포!','#ffb070'); return; }
   if(G.mine&&key!=='atk'){ if(!hold&&T-(G.mine.ts||-9)>2){ G.mine.ts=T; toast('⛏️ 광산에서는 기본 공격(채굴)만 쓸 수 있어요','#e0c080'); } return; }
@@ -5806,7 +5805,7 @@ function hitMob(m,r,slow,tn,fx){ propHit(m.x,m.y,m.r+22);   /* 곁에 있는 구
   if(r&&r.crit&&m.boss&&!G.train&&me&&me.D){ const red=bossCritRed(), c=me.D.crit||0; if(red>0){ const p=Math.min(1,c/100), p2=Math.min(1,Math.max(0,(c-red)/100)); if(p>0&&Math.random()<1-p2/p)r={...r,v:r.v/critMul(),crit:false}; } }   /* 보스 치명타 확률 감소: 터진 치명타 일부를 일반 공격으로 바꿔 최종 확률 = 내 치명타 − 감소치 */
   if(m.gob){ gobHit(m,0); return; }
   if((m.shield>0||m.inv>0)&&m.boss&&m.counter>0&&!(fx&&(fx.basic||fx.raw))&&!G.inProc)counterHit(m,r.v);   /* 배리어·무적이어도 반격 태세는 그대로 반사 */
-  if(binAir(m))return;   /* 등장 장면에서 떨어지는 중에는 맞지 않아요 */
+  if(binHas(m))return;   /* 등장 장면이 끝날 때까지 우두머리는 맞지 않아요 */
   if(m.shield>0){ awkShieldHit(m,G.mode!=='guest'); return; }   /* 각성 그림자 1페이즈 배리어 */
   if(m.inv>0){ if(T-(m._invN||-9)>.45){ m._invN=T; addNum(m.x,m.y-m.r-8,'무적','#b8a8ff',false); } return; }   /* 각성 그림자 무적 */
   if(m.gt>0){ const a=Math.atan2(me.y-m.y,me.x-m.x); let d=Math.abs(a-m.gfa); if(d>3.1416)d=6.283-d; if(d<CAS_CFG.gate.cone){ if(T-(m._gN||-9)>.3){ m._gN=T; addNum(m.x+Math.cos(a)*m.r,m.y+Math.sin(a)*m.r,'🚪 성문!','#ffd070',true); spark(m.x+Math.cos(a)*m.r,m.y+Math.sin(a)*m.r,'#ffd070',8); sfx('block'); } return; } m.gHit=T; }   /* 성문 닫기: 정면 공격은 모두 막힘 (뒤·옆에서만 들어감) — 피해가 들어가면 회복 멈춤 */
@@ -7024,7 +7023,7 @@ const AUTO_RULES={
 };
 function aReady(k,res){ const s=SKBY[k], lv=skLv(me,k); if(!s||s.passive||!lv||(me.cds[k]||0)>0||(PPR&&gcdT>0))return false; return s.aura||me.mp>=mpCost(s,lv)+me.D.maxMp*res; }
 function autoSkills(dt){
-  if(autoMode!==2||autoBlocked()||me.stun>0||me.leap||G.aim||manualMove())return;
+  if(autoMode!==2||G.bin||autoBlocked()||me.stun>0||me.leap||G.aim||manualMove())return;
   autoGap-=dt; if(autoGap>0)return;
   const ph=G.phase; if(ph!=='wave'&&ph!=='boss'&&ph!=='prep'&&!(ph==='clear'&&G.mobs.some(m=>!m.dead)))return;   /* 우두머리를 잡은 뒤(전리품 줍기)에도 졸개·정예가 남아 있으면 스킬을 써요 */
   const rules=AUTO_RULES[me.cls]; if(!rules)return; const c=autoCtx();
