@@ -1463,7 +1463,7 @@ body.land .sb::after{inset:-11%}body.land .sb .lvn{min-width:15px;height:15px;fo
 #hCastle{position:absolute;left:60px;top:35px;width:calc(var(--ue,292px) - 60px);gap:0}#hCastle>span{--s:21px!important;margin-right:-3px;z-index:2}
 #hWave{position:absolute;left:0;top:68px;width:calc(var(--ue,292px) - 3px);height:20px;display:flex;justify-content:flex-end;align-items:baseline;gap:6px;font-family:var(--f-body);letter-spacing:0;pointer-events:none}
 #hWave small{font-size:13px;font-weight:600;color:#cbbfa9}#hWave b{font-size:18px;font-weight:800;color:#f4e8d0}
-#hGold{height:20px;margin-top:-3px;padding-left:4px}#stGood{width:226px;height:34px;margin:2px 0 -2px;pointer-events:none}#stGood[hidden],body.mining #stGood{display:none}
+#hGold{display:none!important}#stGood{width:226px;height:34px;margin:-3px 0 0;pointer-events:none}#stGood[hidden],body.mining #stGood{display:none}
 /* 세로: 아래 메뉴(#dock)가 이미 안전 여백을 비워 두므로 구슬·물약은 메뉴 바로 위에 붙임 (여백이 두 번 들어가 스킬과 겹치던 문제) */
 body:not(.land) .orb{bottom:2px}
 body:not(.land) .qb{bottom:10px}
@@ -2036,7 +2036,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1316</div>
+    <div class="ver" id="verT">v0.8.0.1317</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3619,8 +3619,12 @@ function stRow(o,isMe,ic,x,y){ if(isMe)stHud(ic); if(!ic.length&&!stMx.has(o))re
   ctx.textBaseline='alphabetic'; }
 /* 좋은 효과: 왼쪽 위 골드 아래 (0.12초마다만 다시 그려요) */
 const stBad=q=>!q[4]&&!!STK[q[0]]&&STK[q[0]]!=='pow'; let stHt=0, stHm={};
-function stHud(ic){ const n=performance.now(); if(n-stHt<120)return; stHt=n; const e=$('#stGood'), G0=ic.filter(q=>!stBad(q)).slice(0,7); if(!G0.length){ stHm={}; e.hidden=true; return; } const g=e.getContext('2d'), M={}; e.hidden=false; g.setTransform(3,0,0,3,0,0); g.clearRect(0,0,226,34); g.textBaseline='middle';
-  G0.forEach((q,i)=>{ const k=stKey(q), v=+q[2]||0; M[k]=Math.max(stHm[k]||0,v); stDraw(g,k,'o',16+i*32,16,29,v,M[k],false,v||''); }); stHm=M; }
+const stAt={}; let stSeq=0;
+function stHud(ic){ const n=performance.now(); if(n-stHt<120)return; stHt=n; const e=$('#stGood'), G0=ic.filter(q=>!stBad(q)); if(!G0.length){ stHm={}; for(const k in stAt)delete stAt[k]; e.hidden=true; return; } const g=e.getContext('2d'), M={}, live={}; e.hidden=false; g.setTransform(3,0,0,3,0,0); g.clearRect(0,0,226,34); g.textBaseline='middle';
+  const L=G0.map(q=>{ const k=stKey(q), v=+q[2]||0; live[k]=1; if(!stAt[k]||v>stAt[k].v+.5)stAt[k]={s:++stSeq,v}; else stAt[k].v=v; M[k]=Math.max(stHm[k]||0,v); return {k,v,s:stAt[k].s}; }).sort((a,b)=>b.s-a.s); for(const k in stAt)if(!live[k])delete stAt[k];   /* 새로 걸렸거나 다시 건 버프가 앞으로 */
+  const old=L.slice(3), st=old.length>1?Math.min(10,100/(old.length-1)):0;   /* 최근 3개만 크게, 나머지는 작은 구슬로 겹쳐서 (오래된 것부터 아래에 깔림) */
+  for(let i=old.length-1;i>=0;i--){ const q=old[i]; stDraw(g,q.k,'o',108+i*st,16,18,q.v,M[q.k],false,''); }
+  L.slice(0,3).forEach((q,i)=>stDraw(g,q.k,'o',16+i*32,16,29,q.v,M[q.k],false,q.v||'')); stHm=M; }
 setInterval(()=>{ if(performance.now()-stHt>600){ const e=$('#stGood'); if(e&&!e.hidden)e.hidden=true; } },700);   /* 캐릭터가 안 그려질 때(사망·나가기) 숨김 */
 const EMOS=[{e:'🆘',l:'도와줘!'},{e:'👍',l:'최고!'},{e:'🙏',l:'감사!'},{e:'😂',l:'ㅋㅋㅋ'},{e:'😢',l:'ㅠㅠ'},{e:'🔥',l:'가자!'}];
 function myMinionsNet(){ if(!me||(me.cls!=='necro'&&me.cls!=='druid')||!minions.length)return undefined; return minions.filter(q=>q.rez<=0).slice(0,6).map(q=>[MNIDX.indexOf(q.k),Math.round(q.x),Math.round(q.y),Math.max(1,Math.round(q.hp/q.mh*100)),Math.round((q.face||0)*100)]); }
