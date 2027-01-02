@@ -2032,7 +2032,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1328</div>
+    <div class="ver" id="verT">v0.8.0.1329</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -7950,7 +7950,7 @@ document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#g
 /* 골드 받기: 캐릭터가 가진 골드를 공유보관함으로 가져와요 (캐릭터별 [받기] / 맨 위 [일괄 받기] → 확인 팝업). 온라인 플레이 중인 현재 캐릭터는 제외 */
 function takeGold(){
   const S=getStore(), online=G.mode!=='solo'&&!G.titleSheet&&G.inGame;
-  const L=charIds().map(id=>{ const c=id===me.id?me:loadChar(id); return c?{k:'c',id,o:c,lock:c===me&&online}:null; }).filter(Boolean);
+  const L=charIds().map(id=>{ const c=id===me.id?me:loadChar(id); return c&&!c.hc?{k:'c',id,o:c,lock:c===me&&online}:null; }).filter(Boolean);   /* 하드코어 캐릭터는 주기·받기 모두 불가 (targetsFor 와 같음) */
   if(!L.length){ sheetToast('가져올 캐릭터가 없어요','#ff8a7a'); return; }
   const tot=L.reduce((a,t)=>a+(t.lock?0:t.o.gold|0),0), rows=L.map(t=>{ const g=t.o.gold|0, off=t.lock||g<=0; return `<div class="q-w${off?' z':''}">${qFace(t)}<span><span class="nm">${esc(dispName(t.o))}<small>Lv ${t.o.lvl}${t.lock?', 플레이 중':''}</small></span><span class="q-n q-g">${nf(g)}</span></span><button class="q-p g sm gtOne" data-id="${t.id}"${off?' disabled':''}>받기</button></div>`; }).join('');
   qWin('골드 받기',`<div class="q-s" style="margin-bottom:4px">캐릭터의 골드를 공유보관함으로 옮겨요.</div>${rows}`,`<div class="q-call"><span>모두 합쳐</span><b class="q-g">${qGold}${nf(tot)}</b></div><div class="q-bt"><button class="q-p" id="gtAll"${tot<=0?' disabled':''}>모두 받기</button></div>`,m=>{
