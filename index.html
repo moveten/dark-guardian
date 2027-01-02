@@ -2036,7 +2036,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1318</div>
+    <div class="ver" id="verT">v0.8.0.1319</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4959,6 +4959,7 @@ function updateMobs(dt){
     const sf0=m.slowT>0?.45:1, sf=m.rT>0?Math.min(sf0,1-(m.rM||0)):sf0;   /* 포효(새 방어 공식): 이동 속도 감소는 sf 에, 공격 속도 감소는 공격 대기시간 흐름에만 */
     m.cd-=dt*sf0*(m.rT>0?1-(m.rA||0):1); m.atk=Math.max(0,m.atk-dt); m.flash=Math.max(0,m.flash-dt); m.anim+=dt*sf;
     if(m.stunImm>0)m.stunImm-=dt; if(m.casHsI>0)m.casHsI-=dt;
+    if(m.hs&&sibStop(m)){ m.dvx=m.dvy=0; m.bt-=dt; if(m.hvT!=null)m.hvT-=dt; m.sq=Math.max(0,(m.sq||0)-dt); continue; }   /* 삼남매 피격 경직: 이동만 멈추고 공격·기술 대기시간은 계속 흘러요(난이도 유지) → 차례가 되면 제자리로 온 직후 공격 */
     if(m.casHs>0){ m.casHs-=dt; if(!bossBusy(m)){ m.dvx=m.dvy=0; m.cd=Math.max(m.cd||0,.25); continue; } }   /* 수문장 피격 경직: 잠깐 이동·공격을 멈춰요 (피격 자세 그림) */
     if(m.scare){ trScareTick(m,dt); continue; }
     if(m.stunT>0){ if(bossBusy(m)&&!m.stunHard){ m.stunT=0; } else { m.stunT-=dt; if(m.stunT<=0)m.stunHard=0; m.cd=Math.max(m.cd,.3); continue; } }   /* 회전 기술 중에는 기절해도 멈추지 않아요 (멈추면 빨간 칸만 남고 피해가 안 들어가요) */
@@ -5803,6 +5804,18 @@ const shockF=m=>1+(m.shockT>0?((PPR&&m.shockB)?m.shockB:SHOCKB-1):0)+(m.shockP>0
 const GMC_AOE=.5;
 function hitA(m,r,slow,tn,fx){ if(m&&m.gmc){ r=Object.assign({},r); r.v*=GMC_AOE; if(fx&&fx.bd)fx=Object.assign({},fx,{bd:fx.bd*GMC_AOE}); } return hitMob(m,r,slow,tn,fx); }
 const CAS_HS={t:.25,cd:4,pct:.005};
+/* 삼남매 피격: 맞는 순간 굳고(fz) → 뒤로 살짝 밀렸다가(push) → 제자리로 돌아와요. 그림만 움직이고 실제 위치는 그대로라 예고 범위·판정이 어긋나지 않아요.
+   약(평타)=움찔만 · 강(치명타·스킬)=그동안 이동이 멈추고 공격은 돌아온 뒤로 미뤄짐(cd초에 한 번, 기술 준비·시전 중엔 안 멈춤) */
+const SIBH={lo:{fz:.05,out:.07,t:.3,push:14},hi:{fz:.09,out:.1,t:.5,push:36},cd:1.6};
+const isSib=m=>m.rk==='war'||m.rk==='sorc'||m.rk==='shd';
+function sibHit(m,r,fx){ if(m.wake>0||m.counter>0)return; const hi=(r.crit||!(fx&&fx.basic))&&!(T<(m.hsN||0)), h=m.hs, K=hi?SIBH.hi:SIBH.lo; if(h&&T-h.t0<h.K.t&&(!hi||h.K===SIBH.hi))return;
+  m.hs={t0:T,a:Math.atan2(m.y-me.y,m.x-me.x),K,stop:hi&&!bossBusy(m)}; m.jk=null; if(hi){ m.hsN=T+K.t+SIBH.cd; if(m.hs.stop)m.atk=0; G.shake=Math.max(G.shake,.4); } }
+const sibStop=m=>{ const h=m.hs; if(!h)return false; if(T-h.t0>=h.K.t){ m.hs=null; return false; } return h.stop&&!bossBusy(m); };
+function sibPose(m){ const h=m.hs, K=h.K, q=T-h.t0; if(q>=K.t)return; let p;
+  if(q<K.fz){ p=0; ctx.translate(Math.sin(q*190)*(K===SIBH.hi?3:1.6),0); }   /* 굳음: 부르르 */
+  else if(q<K.fz+K.out){ const u=(q-K.fz)/K.out; p=1-(1-u)*(1-u); }   /* 밀림 */
+  else { const u=(q-K.fz-K.out)/(K.t-K.fz-K.out); p=1-u*u*(3-2*u); }   /* 제자리로 */
+  ctx.translate(Math.cos(h.a)*K.push*p,Math.sin(h.a)*K.push*p*.8); }
 const CRIT_KB={d:30,v:150};   /* 치명타 넉백: 30px를 초속 150px로 (0.2초) — 일반 몬스터만 (정예·보스 제외) */
 function hitMob(m,r,slow,tn,fx){ propHit(m.x,m.y,m.r+22);   /* 곁에 있는 구조물도 함께 맞아요 */
   if(m.ore){ oreHit(m,fx); return; }   /* 광산 광석: 채굴력으로만 깎여요 */
@@ -5836,6 +5849,7 @@ function hitMob(m,r,slow,tn,fx){ propHit(m.x,m.y,m.r+22);   /* 곁에 있는 구
   spark(m.x,m.y,r.crit?'#ffd34d':'#ffb08a',r.crit?12:5);
   if(r.crit&&!(fx&&fx.sm))critSlash(m);
   if(G.mode!=='guest'&&!m.boss&&!m.elite&&!m.dev&&!m.leg&&!m.gmc&&!m.gmg&&!m.gmo&&!m.gmp){ const kx=m.x-me.x,ky=m.y-me.y,kd=hyp(kx,ky)||1; if(r.crit){ m.ckx=kx/kd*CRIT_KB.v; m.cky=ky/kd*CRIT_KB.v; m.ckT=CRIT_KB.d/CRIT_KB.v; } else { m.kx=(m.kx||0)+kx/kd*55; m.ky=(m.ky||0)+ky/kd*55; } }
+  if(isSib(m)&&!(fx&&fx.raw))sibHit(m,r,fx);
   if(m.rk==='cas'&&G.mode!=='guest'&&!(m.casHsI>0)&&!(m.inv>0)&&!bossBusy(m)&&(r.crit||(!(fx&&fx.basic)&&dmg>=m.max*CAS_HS.pct))){ m.casHs=CAS_HS.t; m.casHsI=CAS_HS.cd; }   /* 수문장 피격 경직(B안): 치명타나 최대 체력 0.5% 이상 스킬에 맞으면 0.25초 움찔 (4초에 한 번, 기술 준비·시전·무적 중엔 안 걸림) */
   const smh=!!(fx&&fx.sm);
   const nhs=!!(fx&&fx.nohs);   /* 타격 정지(화면 멈춤)는 모든 공격에서 제거 — 여러 번 맞는 스킬에서 끊김처럼 보였음 */
@@ -11487,8 +11501,8 @@ function drawMob(m,t){
   if(m.obj||MT[m.type].obj){ drawObj(m,t); return; }
   const x=m.x,y=m.y,r=m.r;
   ctx.save(); if(m.fz>T&&m.fz-T<.2)ctx.translate(Math.sin(T*150)*2.2,Math.cos(T*170)*.8);   /* 맞는 순간 제자리에서 부르르 */
-  if(m.jk){ const q=(T-m.jk.t)/.2; if(q<-1||q>=1)m.jk=null; else if(q>=0){ const d=m.jk.v*(m.boss?.3:1)*(1-q)*(1-q); ctx.translate(Math.cos(m.jk.a)*d,Math.sin(m.jk.a)*d*.7); } }   /* 맞은 쪽으로 움찔 밀렸다 돌아옴(그림만, 실제 위치는 그대로) */
-  if(m.sq>0){ const sk=m.boss?.3:1; ctx.translate(x,y); if(m.sqa!=null){ ctx.rotate(m.sqa); ctx.scale(1-m.sq*1.8*sk,1+m.sq*1.4*sk); ctx.rotate(-m.sqa); } else ctx.scale(1+m.sq*2.2*sk,1-m.sq*1.4*sk); ctx.translate(-x,-y);}  /* 맞은 방향으로 눌렸다 돌아옴 · 보스는 몸집이 커서 30%만 */
+  if(m.hs)sibPose(m);   /* 기울이거나 찌그러뜨리지 않고 선 자세 그대로 밀려요 */ else if(m.jk){ const q=(T-m.jk.t)/.2; if(q<-1||q>=1)m.jk=null; else if(q>=0){ const d=m.jk.v*(m.boss?.3:1)*(1-q)*(1-q); ctx.translate(Math.cos(m.jk.a)*d,Math.sin(m.jk.a)*d*.7); } }   /* 맞은 쪽으로 움찔 밀렸다 돌아옴(그림만, 실제 위치는 그대로) */
+  if(m.sq>0&&!m.hs){ const sk=m.boss?.3:1; ctx.translate(x,y); if(m.sqa!=null){ ctx.rotate(m.sqa); ctx.scale(1-m.sq*1.8*sk,1+m.sq*1.4*sk); ctx.rotate(-m.sqa); } else ctx.scale(1+m.sq*2.2*sk,1-m.sq*1.4*sk); ctx.translate(-x,-y);}  /* 맞은 방향으로 눌렸다 돌아옴 · 보스는 몸집이 커서 30%만 */
   if(m.elite){ const R=r*2.3; ctx.globalAlpha=.8+.2*Math.sin(t*4); ctx.drawImage(lootIm('g','#6f8cff'),x-R,y+r*.8-R*.5,R*2,R); ctx.globalAlpha=1; }   /* 정예: 발밑에 번지는 푸른 빛 */
   const GT=mobGait(m,t), fa=m.fa||0, ca=Math.cos(fa), sa=Math.sin(fa), bob=Math.sin(m.anim*8)*1.2*GT.wa, lunge=GT.ak*5;
   const X=x+ca*lunge, Y=y+sa*lunge+bob*.3, px=-sa, py=ca;
