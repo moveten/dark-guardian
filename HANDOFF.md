@@ -45,6 +45,7 @@
 
 ## 8. 최근 작업
 <!-- 최근 작업 -->
+- **0.8.0.1326 각성 그림자 배리어** — v1326: 배리어 awkShDraw(맞은 쪽 반응 돔, A안). 봉인 결정 시전 중 보스 공격(awkAI 의 c.at, 3초마다 lines/aoe). 등불·심장 파편 중에는 공격 안 함
 - **0.8.0.1325 파괴 미션 자동 조준** — v1325: 각성 그림자 파괴 미션 중 조준(awkObjOn/awkSkip): nearestMob·execTarget·autoCtx·autoPickTgt 가 무적 보스 제외. 심장 파편은 보스에 가까운 것부터. 다음: 배리어 연출 A/B(/tmp/mk/sh) 선택 대기
 - **0.8.0.1324 자동 스킬 조건 삭제** — v1324: AUTO_RULES 적 수 조건 삭제(사용자: 조건을 두지마). 전 직업 사거리 안 1마리면 사용. 남긴 것: 궁극기 A_ULT, 이미 소환·변신·표식 중이면 안 씀, 마나 예비율
 - **0.8.0.1323 보스전 자동 스킬** — v1323: AUTO_RULES 에 c.boss(거리) 조건 추가 (sorc chain 270·frostnova 반경·blizzard 300, war rend 120, druid roar 180). 순간이동은 자동에서 계속 제외

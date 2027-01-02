@@ -2032,7 +2032,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1325</div>
+    <div class="ver" id="verT">v0.8.0.1326</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -3662,7 +3662,7 @@ function hostNet(){
     if(m.gob){ gobHit(m,1); continue; }
     let dm=clamp(+e[2]||0,0,99999);
     if(m.boss)addThreat(m,2,dm*(TMUL[ally&&ally.cls]||1)+(e[4]?m.max*.04:0)); if(e[4])m.taunt={i:2,t:5};
-    if(m.shield>0){ awkShieldHit(m,true); continue; }   /* 동료 공격도 배리어 1회 */
+    if(m.shield>0){ awkShieldHit(m,true,ally); continue; }   /* 동료 공격도 배리어 1회 */
     applyDmg(m,dm,clamp(+e[3]||0,0,5),(e[5]|0)||(e[6]|0)?{stun:clamp((+e[5]||0)/10,0,4),burn:clamp((+e[6]||0)/10,0,1.5),bd:clamp(+e[7]||0,0,dm*.7)}:null); }
 }
 /* guest reads host */
@@ -4174,9 +4174,11 @@ function awkAI(m,dt,pls,sf,best,bd,tau){
   if(m.fake){ m.life-=dt; const R=G.mobs.find(o=>o.id===m.realId&&!o.dead); if(!R||m.life<=0||R.cast){ m.dead=true; burst(m.x,m.y,'#2a1a4a',22,240); spark(m.x,m.y,'#8a6cff',12); return true; } m.ph=R.ph; m.dmg=R.dmg; m.bzk=R.bzk; m.shield=R.shield|0; }   /* 분신도 배리어가 같아 보여야 구분이 안 됨 */
   else {
     const np=m.hp<=m.max*AWK.ph[2]?3:m.hp<=m.max*AWK.ph[1]?2:1; if(np>(m.ph||1)){ awkPhase(m,(m.ph||1)+1); return true; }
-    if(m.cast){ const c=m.cast; c.t+=dt; m.inv=c.dur-c.t+.2; if(G.awc)G.awc.t=c.t; m.dvx=m.dvy=0; m.fa=Math.atan2(best.y-m.y,best.x-m.x);
+    if(m.cast){ const c=m.cast; c.t+=dt; m.inv=c.dur-c.t+.2;
+      if(c.k==='seal'&&!m.tel&&c.t>=(c.at==null?1.8:c.at)&&c.dur-c.t>1.6){ c.at=c.t+3; c.n=(c.n|0)+1; const a=Math.atan2(best.y-m.y,best.x-m.x);   /* 봉인 결정 중에도 서서 공격: 그림자 파동 ↔ 발밑 폭발 */
+        m.tel=c.n%2?{k:'slam',kind:'lines',x:m.x,y:m.y,as:[a-.5,a-.17,a+.17,a+.5],len:560,w:56,t:0,dur:1.1,mul:1.2,st:'slow',sd:1.2,col:'#9a7dff',nm:'🌊 그림자 파동'}:{k:'slam',kind:'aoe',x:best.x,y:best.y,r:105,t:0,dur:1.2,mul:1.3,st:0,sd:0,col:'#8a6cff',nm:'🌑 그림자 폭발'}; } if(G.awc)G.awc.t=c.t; m.dvx=m.dvy=0; m.fa=Math.atan2(best.y-m.y,best.x-m.x);
       const left=G.mobs.filter(o=>!o.dead&&o.obj&&o.own===m.id).length; if(G.awc)G.awc.n=left;
-      if(c.t>=c.dur||left===0)awkSealEnd(m); return true; }
+      if(c.t>=c.dur||left===0){ if(c.k==='seal')m.tel=null; awkSealEnd(m); return true; } return !m.tel; }   /* 예고가 떠 있으면 bossAI 가 이어서 처리 */
     if(!m.tel&&!m.charge&&!(m.counter>0)){
       m.sealT-=dt; m.cloneT-=dt;
       if(m.sealT<=0&&m.bt<=.5){ awkSeal(m); return true; }
@@ -5794,7 +5796,18 @@ let HUDS={}; try{ HUDS=JSON.parse(lsGet('dkdef2.hud')||'{}')||{}; }catch(e){ HUD
 const hudOn=k=>HUDS[k]!==0;
 function applyHud(){ for(const k of ['combo','rank'])document.body.classList.toggle('hud-no'+k,!hudOn(k)); dmgRkHtml=''; try{renderDmgRank();}catch(e){} }
 function hudSet(k,on){ HUDS[k]=on?1:0; lsSet('dkdef2.hud',JSON.stringify(HUDS)); applyHud(); }
-function awkShieldHit(m,host){ if(host){ m.shield--; m.shF=.2; } addNum(m.x,m.y-m.r-8,m.shield>0?`막힘 · ${m.shield}`:'배리어 파괴!','#c0a8ff',m.shield<=0); spark(m.x,m.y-m.r*.5,'#c0a8ff',6);
+/* ===== 각성 그림자 배리어: 맞은 쪽만 반응 ===== */
+function awkShMark(m,o){ const a=Math.atan2(o.y-(m.y-m.r*.9),o.x-m.x)+rand(-.45,.45), R=m.shR||(m.shR=[]); if(T-(m._shH||-9)<.05)return; m._shH=T; R.push({a,d:rand(.5,.86),t:T}); if(R.length>6)R.shift(); }
+let SHHEX=null;
+function shHex(){ if(SHHEX)return SHHEX; const p=SHHEX=new Path2D(), h=.19; for(let gy=-1.1,row=0;gy<1.2;gy+=h*1.5,row++)for(let gx=-1.1-(row%2?h*.87:0);gx<1.2;gx+=h*1.732){ for(let i=0;i<6;i++){ const a=i*Math.PI/3+Math.PI/6; i?p.lineTo(gx+Math.cos(a)*h,gy+Math.sin(a)*h):p.moveTo(gx+Math.cos(a)*h,gy+Math.sin(a)*h); } p.closePath(); } return p; }
+function awkShDraw(m,x,cy,rr,t){ const R=(m.shR||[]).filter(h=>T-h.t<.6), pu=.5+.5*Math.sin(t*2.6); ctx.save(); ctx.translate(x,cy); ctx.scale(rr,rr);
+  { {   /* 평소엔 은은한 육각 무늬, 맞은 쪽만 빛 물결 */
+      ctx.save(); const g=ctx.createRadialGradient(0,0,.35,0,0,1); g.addColorStop(0,'rgba(110,80,220,0)'); g.addColorStop(.78,`rgba(120,90,235,${.1+.03*pu})`); g.addColorStop(1,`rgba(175,145,255,${.3+.06*pu})`); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,1,0,6.283); ctx.fill(); ctx.clip(); const H=shHex(); ctx.strokeStyle='rgba(190,165,255,.15)'; ctx.lineWidth=.014; ctx.stroke(H);
+      for(const h of R){ const p=(T-h.t)/.6, q=1-p, px=Math.cos(h.a)*.9, py=Math.sin(h.a)*.9, r=.28+.62*(1-q*q); const f=ctx.createRadialGradient(px,py,0,px,py,r); f.addColorStop(0,`rgba(240,230,255,${.85*q})`); f.addColorStop(.4,`rgba(150,110,255,${.55*q})`); f.addColorStop(1,'rgba(120,80,255,0)'); ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.fillStyle=f; ctx.beginPath(); ctx.arc(px,py,r,0,6.283); ctx.fill(); ctx.clip(); ctx.strokeStyle=`rgba(225,210,255,${.85*q})`; ctx.lineWidth=.024; ctx.stroke(H); ctx.restore(); }
+      ctx.restore(); ctx.strokeStyle=`rgba(190,165,255,${.42+.12*pu})`; ctx.lineWidth=.02; ctx.beginPath(); ctx.arc(0,0,1,0,6.283); ctx.stroke();
+      for(const h of R){ const q=1-(T-h.t)/.6, w=.35+.75*(1-q); ctx.strokeStyle=`rgba(240,230,255,${q})`; ctx.lineWidth=.02+.05*q; ctx.lineCap='round'; ctx.beginPath(); ctx.arc(0,0,1+.03*q,h.a-w,h.a+w); ctx.stroke(); } } }
+  ctx.restore(); }
+function awkShieldHit(m,host,by){ awkShMark(m,by||me); if(host){ m.shield--; m.shF=.2; } addNum(m.x,m.y-m.r-8,m.shield>0?`막힘 · ${m.shield}`:'배리어 파괴!','#c0a8ff',m.shield<=0); spark(m.x,m.y-m.r*.5,'#c0a8ff',6);
   if(host&&m.shield<=0){ burst(m.x,m.y,'#c0a8ff',40,360); efx.push({k:'ring',x:m.x,y:m.y,r0:20,r1:150,t:0,life:.5,col:'#c0a8ff',w:10}); G.shake=Math.max(G.shake,.6); sfx('crit'); announce('🛡️ 그림자 배리어가 깨졌어요!','#c0a8ff'); pushEv(['ash0',1]); } }
 /* 감전 추가 피해 배율: 마법사 감전 +33% (🥨 빼빼로: 30+3×연쇄 번개 Lv %) · 펫 감전 +12% (합연산) */
 const shockF=m=>1+(m.shockT>0?((PPR&&m.shockB)?m.shockB:SHOCKB-1):0)+(m.shockP>0?SHOCKP:0);
@@ -11600,9 +11613,8 @@ function drawMob(m,t){
   ctx.restore();
   if((m.boss||m.cnD)&&m.counter>0){ const pu=.5+.5*Math.sin(t*14); ctx.save(); ctx.strokeStyle=`rgba(255,170,60,${.6+.35*pu})`; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(x,y,r+12+pu*4,0,6.283); ctx.stroke(); ctx.globalCompositeOperation='lighter'; circle(x,y,r+8,`rgba(255,140,30,${.18+.12*pu})`); ctx.restore();
     ctx.save(); ctx.lineJoin='round'; bbTxt('반격 태세',x,y-r*2.6-14,17,'#ffc070','center',1); ctx.restore(); }
-  if(m.shield>0){ const pu=.5+.5*Math.sin(t*5), rr=m.r*2.1, cy=y-m.r*.9; ctx.save(); ctx.globalCompositeOperation='lighter'; const g=ctx.createRadialGradient(x,cy,rr*.4,x,cy,rr); g.addColorStop(0,'rgba(140,110,255,0)'); g.addColorStop(.8,`rgba(150,120,255,${.12+.06*pu+(m.shF>0?.25:0)})`); g.addColorStop(1,`rgba(200,180,255,${.45+.2*pu})`); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,cy,rr,0,6.283); ctx.fill();
-    ctx.strokeStyle=`rgba(210,190,255,${.6+.3*pu})`; ctx.lineWidth=2; ctx.beginPath(); for(let i=0;i<=6;i++){ const a=i/6*6.283+t*.4; const px=x+Math.cos(a)*rr*.98, py=cy+Math.sin(a)*rr*.98; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.stroke(); ctx.restore(); if(m.shF>0)m.shF-=1/60;
-    if(!bbOn){ ctx.save(); ctx.font='800 13px "Noto Sans KR",sans-serif'; ctx.textAlign='center'; ctx.lineWidth=3.5; ctx.strokeStyle='#000'; const tx=`배리어 ${m.shield}`; ctx.strokeText(tx,x,cy-rr-6); ctx.fillStyle='#d8c8ff'; ctx.fillText(tx,x,cy-rr-6); ctx.restore(); } }   /* 남은 횟수는 보스 막대에 표시 */
+  if(m.shield>0){ const rr=m.r*2.1, cy=y-m.r*.9; awkShDraw(m,x,cy,rr,t); if(m.shF>0)m.shF-=1/60;
+    if(!bbOn&&m.shield>0){ ctx.save(); ctx.font='800 13px "Noto Sans KR",sans-serif'; ctx.textAlign='center'; ctx.lineWidth=3.5; ctx.strokeStyle='#000'; const tx=`배리어 ${m.shield}`; ctx.strokeText(tx,x,cy-rr-6); ctx.fillStyle='#d8c8ff'; ctx.fillText(tx,x,cy-rr-6); ctx.restore(); } }   /* 남은 횟수는 보스 막대에 표시 */
   const R0=m.fake?G.mobs.find(o=>o.id===m.realId&&!o.dead):null;   /* 분신은 본체 체력을 그대로 보여줌 */
   const hpp=Math.max(0,Math.min(1,m.hpp!==undefined?m.hpp/100:R0?R0.hp/R0.max:m.hp/m.max));
   /* 이름표: 일반 몹은 이름 없이, 맞은 뒤에만 얇은 체력 막대. 정예·훈련장 허수아비는 이름 유지. 보스는 화면 위 보스 막대에 나오면 생략 */
