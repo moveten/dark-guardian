@@ -2032,7 +2032,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1324</div>
+    <div class="ver" id="verT">v0.8.0.1325</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5666,12 +5666,14 @@ function pickUp(g){
 }
 
 /* ================= SKILLS ================= */
+/* 각성 그림자 파괴 미션(봉인 결정·등불·심장 파편) 중: 부술 물건이 남아 있으면 무적인 보스는 노리지 않아요 */
+const awkObjOn=()=>!!G.awc&&G.mobs.some(o=>o.obj&&!o.dead), awkSkip=m=>m.boss&&m.inv>0&&awkObjOn();
 function nearestMob(x,y,range,skip){
-  let best=null,bd=range; for(const m of G.mobs){ if(m.dead||m.hide||(skip&&skip.has(m)))continue; const d=hyp(m.x-x,m.y-y)-m.r; if(d<bd){bd=d;best=m;} } return best;
+  let best=null,bd=range; for(const m of G.mobs){ if(m.dead||m.hide||(skip&&skip.has(m))||awkSkip(m))continue; const d=hyp(m.x-x,m.y-y)-m.r; if(d<bd){bd=d;best=m;} } return best;
 }
 /* 처형 명령 대상: 범위 안에 여럿이면 우두머리 > 정예 > 일반 순, 같은 등급이면 가까운 적 */
 const mobHpP=m=>m.hpp!==undefined?m.hpp/100:m.hp/Math.max(1,m.max);   /* 남은 체력 비율 (협동 게스트는 퍼센트만 받음) */
-function execTarget(x,y,range,lowHp){ let best=null,bk=-1,bd=1e9,bp=2; for(const m of G.mobs){ if(m.dead)continue; const d=hyp(m.x-x,m.y-y)-m.r; if(d>=range)continue; const k=m.boss?4:m.gms?3:m.gmg?2:m.elite?1:0, p=lowHp?Math.round(mobHpP(m)*1000):0;
+function execTarget(x,y,range,lowHp){ let best=null,bk=-1,bd=1e9,bp=2; for(const m of G.mobs){ if(m.dead||awkSkip(m))continue; const d=hyp(m.x-x,m.y-y)-m.r; if(d>=range)continue; const k=m.boss?4:m.gms?3:m.gmg?2:m.elite?1:0, p=lowHp?Math.round(mobHpP(m)*1000):0;
     if(k>bk||(k===bk&&(p<bp||(p===bp&&d<bd)))){ best=m; bk=k; bd=d; bp=p; } } return best; }   /* 우두머리>정예>일반, 같은 등급이면(lowHp) 남은 체력%가 가장 낮은 적, 비슷하면 가까운 적 */
 function mobsIn(x,y,r){return G.mobs.filter(m=>!m.dead&&hyp(m.x-x,m.y-y)<r+m.r);}
 function mpCost(s,lv){ return s.mp?Math.round(s.mp*(1+.15*(Math.max(1,lv)-1))*(me&&me.D&&me.D.sp&&(me.D.sp.tome||me.D.sp.hoff_sorc)?.85:1)*(me&&me.D&&me.D.sp&&me.D.sp.rvoid?.9:1)*(me&&me.D&&me.D.sp&&me.D.sp.awoff_sorc?.8:1)*(me&&me.D&&me.D.sp&&me.D.sp.csoff_sorc?.75:1)*(me&&me.D&&me.D.sp&&me.D.sp.gmoff_sorc?.72:1)):0; }
@@ -6971,6 +6973,7 @@ function lavaSteer(d){ if(!d)return d; let dx=d[0],dy=d[1];   /* 용암 웅덩�
     let tx=dx-nx*dot, ty=dy-ny*dot; const tl=hyp(tx,ty); if(tl<.25){ const sg=(dx*-ny+dy*nx)>=0?1:-1; tx=-ny*sg; ty=nx*sg; } else { tx/=tl; ty/=tl; } dx=tx; dy=ty; }
   const l=hyp(dx,dy)||1; return [dx/l,dy/l]; }
 function autoPickTgt(rg){
+  if(awkObjOn()){ const B=G.mobs.find(q=>q.boss&&!q.fake&&!q.dead), L=G.mobs.filter(q=>q.obj&&!q.dead), c=G.awc.k==='heart'&&B?B:me; if(!(autoTgt&&autoTgt.obj&&!autoTgt.dead)){ let b=L[0]; for(const q of L)if(hyp(q.x-c.x,q.y-c.y)<hyp(b.x-c.x,b.y-c.y))b=q; autoTgt=b; autoTgtT=performance.now()/1000; autoHoldT=0; } return autoTgt; }   /* 파괴 미션: 하나씩 끝까지 부숴요. 심장 파편은 보스에 가장 가까운(급한) 것부터 */
   const now=performance.now()/1000;
   for(const [m,t] of autoBan){ if(t<now||m.dead)autoBan.delete(m); }
   const cand=m=>!m.dead&&(m.boss||hyp(m.x-VX,m.y-VY)<=480)&&!autoBan.has(m);
@@ -7020,11 +7023,11 @@ function autoDir0(){
   return null;   /* 가까운 적이 없으면 그 자리에 머물러요 (성·가운데 회복 포털로 자동 복귀하지 않음) */
 }
 /* 자동 스킬 규칙: [스킬, 시전 뒤 남겨 둘 마나 비율, 조건(c)] — 위에서부터 첫 번째로 쓸 수 있는 하나만. 적 수는 따지지 않고 사거리 안에 하나라도 있으면 바로 써요(사용자 결정, 궁극기만 A_ULT). 유지(소환·오라) > 약화/표식 > 광역·단일 딜 > 궁극기 > 필러 순 */
-function autoCtx(){ const x=me.x,y=me.y, ms=G.mobs.filter(m=>!m.dead), ed=m=>hyp(m.x-x,m.y-y)-m.r;
+function autoCtx(){ const x=me.x,y=me.y, ms=G.mobs.filter(m=>!m.dead&&!awkSkip(m)), ed=m=>hyp(m.x-x,m.y-y)-m.r;
   return {hr:me.hp/me.D.maxHp, ms,
     n:r=>{let k=0; for(const m of ms) if(ed(m)<r)k++; return k;},
     big:r=>ms.some(m=>(m.boss||m.elite)&&ed(m)<r), boss:r=>ms.some(m=>m.boss&&ed(m)<r), any:(f,r)=>ms.some(m=>ed(m)<r&&f(m))}; }
-const A_ULT=c=>c.boss(480)||c.n(420)>=9||(c.big(420)&&c.n(420)>=5);
+const A_ULT=c=>c.boss(480)||(awkObjOn()&&c.n(420)>=1)||c.n(420)>=9||(c.big(420)&&c.n(420)>=5);
 const rvLive=()=>minions.some(q=>isRv(q.k)&&q.rez<=0);
 const palAura=c=>{ const has=k=>skLv(me,k)>0; if(has('healaura')&&(c.hr<.5||(me.aura==='healaura'&&c.hr<.8)))return 'healaura'; return ['might','holyfire','guard','healaura'].find(has)||''; };
 const palSw=(k,c)=>{ const w=palAura(c); return w===k&&me.aura!==k&&(!me.aura||k==='healaura'||me.aura==='healaura'); };   /* 직접 켠 오라는 두고, 비어 있거나 위급(치유)·복귀 때만 바꿔요 */
