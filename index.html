@@ -2032,7 +2032,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1326</div>
+    <div class="ver" id="verT">v0.8.0.1327</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -4174,11 +4174,9 @@ function awkAI(m,dt,pls,sf,best,bd,tau){
   if(m.fake){ m.life-=dt; const R=G.mobs.find(o=>o.id===m.realId&&!o.dead); if(!R||m.life<=0||R.cast){ m.dead=true; burst(m.x,m.y,'#2a1a4a',22,240); spark(m.x,m.y,'#8a6cff',12); return true; } m.ph=R.ph; m.dmg=R.dmg; m.bzk=R.bzk; m.shield=R.shield|0; }   /* 분신도 배리어가 같아 보여야 구분이 안 됨 */
   else {
     const np=m.hp<=m.max*AWK.ph[2]?3:m.hp<=m.max*AWK.ph[1]?2:1; if(np>(m.ph||1)){ awkPhase(m,(m.ph||1)+1); return true; }
-    if(m.cast){ const c=m.cast; c.t+=dt; m.inv=c.dur-c.t+.2;
-      if(c.k==='seal'&&!m.tel&&c.t>=(c.at==null?1.8:c.at)&&c.dur-c.t>1.6){ c.at=c.t+3; c.n=(c.n|0)+1; const a=Math.atan2(best.y-m.y,best.x-m.x);   /* 봉인 결정 중에도 서서 공격: 그림자 파동 ↔ 발밑 폭발 */
-        m.tel=c.n%2?{k:'slam',kind:'lines',x:m.x,y:m.y,as:[a-.5,a-.17,a+.17,a+.5],len:560,w:56,t:0,dur:1.1,mul:1.2,st:'slow',sd:1.2,col:'#9a7dff',nm:'🌊 그림자 파동'}:{k:'slam',kind:'aoe',x:best.x,y:best.y,r:105,t:0,dur:1.2,mul:1.3,st:0,sd:0,col:'#8a6cff',nm:'🌑 그림자 폭발'}; } if(G.awc)G.awc.t=c.t; m.dvx=m.dvy=0; m.fa=Math.atan2(best.y-m.y,best.x-m.x);
+    if(m.cast){ const c=m.cast; c.t+=dt; m.inv=c.dur-c.t+.2; if(G.awc)G.awc.t=c.t; m.dvx=m.dvy=0; m.fa=Math.atan2(best.y-m.y,best.x-m.x);
       const left=G.mobs.filter(o=>!o.dead&&o.obj&&o.own===m.id).length; if(G.awc)G.awc.n=left;
-      if(c.t>=c.dur||left===0){ if(c.k==='seal')m.tel=null; awkSealEnd(m); return true; } return !m.tel; }   /* 예고가 떠 있으면 bossAI 가 이어서 처리 */
+      if(c.t>=c.dur||left===0)awkSealEnd(m); return true; }
     if(!m.tel&&!m.charge&&!(m.counter>0)){
       m.sealT-=dt; m.cloneT-=dt;
       if(m.sealT<=0&&m.bt<=.5){ awkSeal(m); return true; }
