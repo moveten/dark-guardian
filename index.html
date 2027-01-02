@@ -2036,7 +2036,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1314</div>
+    <div class="ver" id="verT">v0.8.0.1315</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5966,7 +5966,17 @@ function bossBurst(m,im){ const c0=m._shc, fw=im.width, fh=im.height, h=c0.h*fh/
   efx.push({k:'ring',x:X,y:cy,r0:14,r1:h*1.5,t:0,life:.42,col:'#e8dcff',w:12});
   for(let k=0;k<(G.lowFx?26:70);k++){ const a=Math.random()*6.283, v=rand(160,520); parts.push({x:X,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.75-60,g:520,dm:.95,t:0,life:rand(.45,1),col:['#4a2441','#cdbf9a','#7a1a22','#9dbb5a'][k%4],r:rand(2,5.5)}); }
   chipFx(X,cy,G.lowFx?8:20,420,['#cdbf9a','#4a2441','#2b1426']); later(.55,()=>{ dustFx(X,Y-6,m.r*3.4,12); sfx('slam'); }); return true; }
-function bossShat(m){ const c0=m._shc, bk=(G.stg&&G.stg.bs)||'mob_'+SPRN[m.type], C=BSHAT[bk]; if(!C||!c0||m.rk||m.gmb||MT[m.type].raid)return false;
+/* 2-3 트렌가가 쓰러진 자리에 어린 나무가 자라요: 재가 다 흩어진 뒤(4.1초)부터 0.75초마다 한 단계 */
+const TREE={d:4.1,st:.75,w:220,h:262};
+function treeDraw(){ const o=G.tree, e=T-o.t0-TREE.d, im=uiIm('trengga_tree.webp'); if(e<0||!im)return; const f=Math.min(3,e/TREE.st), i=Math.floor(f), u=f-i, k=.62, W=TREE.w*k, H=TREE.h*k, row=0;
+  const grow=clamp(u/.45,0,1), pop=i>0&&u<.5?Math.sin(u/.5*Math.PI)*.09:0, sway=f>=3?Math.sin(T*1.6)*.012:0, a0=i===0?clamp(e/.35,0,1):1;
+  ctx.save(); const S=shIm(); ctx.globalAlpha=.55*a0; ctx.drawImage(S,o.x-W*.42,o.y-W*.11,W*.84,W*.24);
+  if(f>1.5){ const al=clamp((f-1.5)/1.5,0,1)*(.2+.05*Math.sin(T*2)), g=ctx.createRadialGradient(o.x,o.y-H*.5,0,o.x,o.y-H*.5,H*.6); g.addColorStop(0,'rgba(190,255,150,'+al+')'); g.addColorStop(1,'rgba(190,255,150,0)'); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1; ctx.fillStyle=g; ctx.fillRect(o.x-H*.6,o.y-H*1.1,H*1.2,H*1.2); ctx.globalCompositeOperation='source-over'; }
+  ctx.translate(o.x,o.y); ctx.transform(1,0,-sway,1,0,0);
+  const dr=(n,al,sy)=>{ ctx.globalAlpha=al; ctx.drawImage(im,n*TREE.w,row*TREE.h,TREE.w,TREE.h,-W/2*(2-sy),-H*sy,W*(2-sy),H*sy); };
+  if(i>0&&grow<1)dr(i-1,1-grow*grow,1); dr(i,i?grow:a0,1+pop-(i?(1-grow)*.12:0)); ctx.restore();
+  if(i>o.n){ o.n=i; for(let j=0;j<(G.lowFx?4:10);j++)parts.push({x:o.x+rand(-30,30),y:o.y-rand(10,40+i*30),vx:rand(-50,50),vy:-rand(30,100),g:160,dm:.97,t:0,life:rand(.5,.9),col:j<3?'#fff6d8':j&1?'#9fdc50':'#4f8a30',r:rand(1.8,3.4)}); } }
+function bossShat(m){ if(G.stg&&G.stg.id==='2-3'&&m.boss&&!m.rk)G.tree={x:m.x,y:m.y+m.r*.5,t0:T,n:0}; if(G.tree&&G.tree.t0===T)uiIm('trengga_tree.webp'); const c0=m._shc, bk=(G.stg&&G.stg.bs)||'mob_'+SPRN[m.type], C=BSHAT[bk]; if(!C||!c0||m.rk||m.gmb||MT[m.type].raid)return false;
   const im=sprGet(bk); if(!im)return false; if(bk==='mob_morg')return bossBurst(m,im); const fx=0, fw=im.width, fh=im.height, h=c0.h*fh/(c0.fr?c0.fr[2]:c0.im.height), sc=h/fh, w=fw*sc, fl=m._shf===undefined?1:m._shf, lo=G.lowFx, R=shardSet(im,fx,fw,fh,BSH.n), F=shardSet(im,fx,fw,fh,70); if(!R.q.length)return false;
   let x0=1e9,x1=0; for(const q of R.q){ x0=Math.min(x0,q[4]-q[2]/2); x1=Math.max(x1,q[4]+q[2]/2); } const bw=Math.min((x1-x0)*sc,h*1.15), P=[], top=R.q.reduce((a,b)=>b[5]<a[5]&&b[6]>200?b:a);
   const mk=(q,bit,n)=>{ const ox=(q[4]-fw/2)*sc*fl, oy=-h+q[5]*sc, head=!bit&&q===top, low=!bit&&n%5<2, u=bit?(Math.random()<.5?-1:1)*rand(.3,1.15):clamp((Math.random()+Math.random()+Math.random()-1.5)/1.1,-1,1)*(low?.7:1), tx=head?rand(-.18,.18)*bw:u*BSH.wide*1.2*bw, gz=head?rand(.06,.11)*h:rand(-.09,.09)*h, up=bit||head||low?0:Math.pow(Math.max(0,1-Math.abs(u)*1.05),1.1)*BSH.high*h*rand(.15,1), gy=gz-up;
@@ -6035,7 +6045,7 @@ function corpseFx(m){ if(m.boss){ if(!m.gmb)bloodFx(m); if(dyHold(m))return; if(
   const n=E?(lo?12:34):lo?3:now>150?5:10, sp=E?1.7:1; for(let k=0;k<n;k++)parts.push({x:m.x+rand(-.3,.3)*w,y:m.y-rand(0,h*.6),vx:(dx*rand(20,170)+rand(-60,60))*sp,vy:-rand(30,190)*sp,g:560,dm:.95,t:0,life:rand(.35,.7)*(E?1.4:1),col:C[k&1],r:rand(1.6,3.6)*(E?1.3:1)});
   if(E){ dustFx(m.x,m.y+m.r*.4,m.r*2.6,lo?5:9); chipFx(m.x,m.y,lo?5:12,260,[C[0],C[1],'#e8dcc0']); } }
 const CPT=1.25;
-function cpsPush(actors){ for(let i=CPS.length-1;i>=0;i--){ const c=CPS[i]; if(c.t>=c.L){ CPS.splice(i,1); continue; } if(c.x+130<camX||c.x-130>camX+VW/ZOOM||c.y<camY-60||c.y-160>camY+VH/ZOOM)continue; actors.push({y:c.y-c.h*.12-2,f:()=>{ cpsDraw(c); if(c.bm)boomDraw(c); }}); if(c.bm)actors.push({y:-1e9,f:()=>boomGround(c)}); } }
+function cpsPush(actors){ if(G.tree)actors.push({y:G.tree.y-4,f:treeDraw}); for(let i=CPS.length-1;i>=0;i--){ const c=CPS[i]; if(c.t>=c.L){ CPS.splice(i,1); continue; } if(c.x+130<camX||c.x-130>camX+VW/ZOOM||c.y<camY-60||c.y-160>camY+VH/ZOOM)continue; actors.push({y:c.y-c.h*.12-2,f:()=>{ cpsDraw(c); if(c.bm)boomDraw(c); }}); if(c.bm)actors.push({y:-1e9,f:()=>boomGround(c)}); } }
 function cpsTick(dt){ for(let i=CPS.length-1;i>=0;i--){ const c=CPS[i]; if(c.hold>0)c.hold-=dt; else c.t+=dt; if(c.bm){ boomTick(c); if(c.t>c.B.at+3.6)CPS.splice(i,1); continue; } if(c.ml)icmPrep(c,1); if(c.e){ if(!c.bk)c.bk=.25+Math.max(...c.ps.map(p=>p.tl)); if(c.t>c.bk){ CPS.splice(i,1); if(c.ml)icmStart(c); else cpsBake(c); } } } }
 function dbrTick(dt){ for(let i=DBR.length-1;i>=0;i--){ const d=DBR[i]; d.t+=dt; if(!d.b&&d.t>DBK.s)DBR.splice(i,1); } }
 function cpsDraw(c,g=ctx){ const t=c.t, sc=c.sc, NL=g!==ctx?12:G.lowFx?3:6, a=t<c.L-.45?1:Math.max(0,1-(t-c.L+.45)/.45), M=g.getTransform(), z=M.a, ox=c.x*z+M.e, oy=c.y*z+M.f; g.save();
@@ -9234,7 +9244,7 @@ function noticeShow(){ if(lsGet(NT_KEY)===ntDay())return;
       m.onclick=e=>{ if(e.target===m)go(); }; }); }).catch(()=>{}); }
 window.__noticeShow=noticeShow;
 function prepMe(){ me=loadChar(selId); me.D=derive(me); spawnMe(); }
-function resetWorld(){ G.props=[]; G.amb=null; G.propPot=0; G.casDeath=null; G.ash=[]; ICM=null;
+function resetWorld(){ G.tree=null; G.props=[]; G.amb=null; G.propPot=0; G.casDeath=null; G.ash=[]; ICM=null;
   G.mine=null; worldSet(null); gmWipe();   /* 7스테이지 흔적(절벽·이동 제한·돌이 된 정예·부서진 성문 등)이 광산·다른 모드로 넘어가지 않게 */ { const mh=$('#mineHud'); if(mh)mh.hidden=true; document.body.classList.remove('mining'); dockSkill(null); } GB=null; G.gobRoll=false; G.train=0; G.trNoAtk=false; G.trNoPet=false; G.trPet=null; trUi();
   storyStop(); G.stZ=0; G.aim=null; G.lostBoss=false; G.castle=null; G.lostCastle=false; G.awz=null; G.awc=null; { const ac=$('#awCut'); if(ac)ac.classList.remove('on'); for(const q of ['#casAl','#casMs','#gmVg','#gmWb','#gmUc']){ const z=$(q); if(z)z.classList.remove('on'); } const hc=$('#hCastle'); if(hc)hc.classList.remove('atk'); } if(me){ me.erode=me.hblk=me.mblk=me.hbStrict=me.bleed=me.bleedN=0; me.hpLk=me.mpLk=null; }
   projs.length=zones.length=timers.length=parts.length=nums.length=ground.length=efx.length=0; G.casWreck=[]; G.casDvLv={};   /* 6스테이지 공성탑 잔해는 다른 스테이지로 넘어가지 않게 */
