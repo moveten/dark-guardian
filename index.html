@@ -2032,7 +2032,7 @@ body.land #banner b{font-size:20px}body.land #banner u{width:190px;height:13px}
   </section>
   <section class="screen" id="sTitle">
     <div id="hmBoss" aria-hidden="true"></div>
-    <div class="ver" id="verT">v0.8.0.1331</div>
+    <div class="ver" id="verT">v0.8.0.1332</div>
     <button class="gearT" id="bSet" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="mnew" id="menuB" hidden>NEW</i></button>
     <button class="gearT" id="bFull" aria-label="전체화면" hidden></button>
     <div class="eyebrow">DARK GUARDIAN</div>
@@ -5988,7 +5988,7 @@ function shardSet(im,fx,fw,fh,N){ let M=SHRDC.get(im); if(!M)SHRDC.set(im,M=new 
 function shardDark(R){ if(R.dk)return R.dk; const dk=document.createElement('canvas'); dk.width=R.cv.width; dk.height=R.cv.height; const g=dk.getContext('2d'); g.drawImage(R.cv,0,0); g.globalCompositeOperation='source-atop'; g.fillStyle='rgba(12,8,8,.76)'; g.fillRect(0,0,dk.width,dk.height); return R.dk=dk; }
 /* 우두머리 파편: 큰 덩어리로 부서져 가운데가 높은 무더기로 쌓여요. 조각마다 아래로 두께(어두운 옆면)와 그림자가 있어요 */
 const BSH={n:15,k:[1.02,1.25],wide:.46,high:.3,thick:.036,bits:26};
-/* 용암의 거인(2-2): 부서져 쌓인 파편이 달아올랐다가 폭발해 사라짐. 화염·연기는 미리 렌더링한 30장 그림(img/fx_boom_*.webp) */
+/* 용암의 거인(2-2)·잿불장군 라그나(3-1): 부서져 쌓인 파편이 달아올랐다가 폭발해 사라짐. 화염·연기는 미리 렌더링한 30장 그림(img/fx_boom_*.webp) */
 function exFrame(im,f,x,y,sz,al,rot,mir){ if(!im||al<=0)return; f=clamp(f,0,29); const i=f|0, u=f-i, put=(n,a)=>{ if(a<.01)return; ctx.globalAlpha=a; ctx.drawImage(im,(n%6)*240,(n/6|0)*240,240,240,-sz/2,-sz/2,sz,sz); };
   ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0); ctx.scale(mir||1,1); put(i,al*Math.min(1,2-2*u)); if(i<29)put(i+1,al*Math.min(1,2*u)); ctx.restore(); }
 function boomTick(c){ uiIm('fx_boom_fire.webp'); uiIm('fx_boom_ash.webp'); const t=c.t; if(!c.B){ const rest=Math.max(...c.ps.map(p=>p.tl)), B=c.B={hot:rest+.4,at:rest+1.25,sr:c.sr};
@@ -6047,7 +6047,7 @@ function bossShat(m){ if(G.stg&&G.stg.id==='2-3'&&m.boss&&!m.rk)G.tree={x:m.x,y:
   const mk=(q,bit,n)=>{ const ox=(q[4]-fw/2)*sc*fl, oy=-h+q[5]*sc, head=!bit&&q===top, low=!bit&&n%5<2, u=bit?(Math.random()<.5?-1:1)*rand(.3,1.15):clamp((Math.random()+Math.random()+Math.random()-1.5)/1.1,-1,1)*(low?.7:1), tx=head?rand(-.18,.18)*bw:u*BSH.wide*1.2*bw, gz=head?rand(.06,.11)*h:rand(-.09,.09)*h, up=bit||head||low?0:Math.pow(Math.max(0,1-Math.abs(u)*1.05),1.1)*BSH.high*h*rand(.15,1), gy=gz-up;
     const vy=-rand(50,230)*(.4+(1-q[5]/fh)), tl=(-vy+Math.sqrt(vy*vy+4*430*Math.max(1,gy-oy)))/860; P.push({q,a:bit?F:R,ox,oy,vx:(tx-ox)/(tl+.07),vy,tl,vr:(head?rand(-.5,.5):rand(-1.8,1.8))/tl,k:bit?rand(.7,1.2):rand(BSH.k[0],BSH.k[1]),z:gz+up*.75}); };
   R.q.forEach((q,n)=>mk(q,0,n)); for(let b=0;b<(lo?8:BSH.bits)&&F.q.length;b++)mk(pick(F.q),1,b); P.sort((a,b)=>a.z-b.z); shardDark(R); shardDark(F);
-  CPS.push({sc,th:h*BSH.thick,sr:bw*.62,x:m._shx,y:m.y+m.r*.5+h*.12,w,h,fl,dx:0,dy:0,t:0,e:2,L:99,ps:P,hold:.12,ml:bk==='boss_2_1',bm:bk==='boss_2_2'});
+  CPS.push({sc,th:h*BSH.thick,sr:bw*.62,x:m._shx,y:m.y+m.r*.5+h*.12,w,h,fl,dx:0,dy:0,t:0,e:2,L:99,ps:P,hold:.12,ml:bk==='boss_2_1',bm:bk==='boss_2_2'||bk==='boss_3_1'});
   dustFx(m.x,m.y+m.r*.4,m.r*2.4,lo?6:12); later(.6,()=>{ dustFx(m.x,m.y+m.r*.5,m.r*3,lo?5:12); G.shake=Math.max(G.shake,.6); sfx('slam'); });
   for(let k=0;k<(lo?20:56);k++)parts.push({x:m.x+rand(-.35,.35)*w,y:m.y-rand(0,h*.8),vx:rand(-240,240),vy:-rand(60,360),g:620,dm:.96,t:0,life:rand(.5,1.1),col:C[k&1],r:rand(2,5)}); return true; }
 /* 바닥 핏자국: 살이 있는 몸만 피가 튀어요. 해골·얼음·미라는 없음, 용암 몸은 용암, 나무 괴물은 초록 수액
